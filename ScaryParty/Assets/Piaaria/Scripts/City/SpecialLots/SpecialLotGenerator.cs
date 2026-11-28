@@ -43,7 +43,7 @@ namespace ScaryParty.City.SpecialLots
                     }
                     else
                     {
-                        go = CreateFallbackLotRoot(lot, groundY, courtsGroup);
+                        go = CourtAssembler.AssembleCourt(lot, config, groundY, courtsGroup);
                     }
                 }
                 else
