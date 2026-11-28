@@ -540,7 +540,7 @@ public class CityGenerator : NetworkBehaviour
         _navWorldManager = _cityRoot.GetComponent<ScaryParty.Navigation.Core.NavigationWorldManager>() ?? _cityRoot.AddComponent<ScaryParty.Navigation.Core.NavigationWorldManager>();
         _navWorldManager.OnNavigationReady -= HandleCityNavMeshReadyForSpawns;
         _navWorldManager.OnNavigationReady += HandleCityNavMeshReadyForSpawns;
-        _navWorldManager.BuildCityNavMesh();
+        _navWorldManager.BuildCityNavMesh(CityData.pizzariaPosition, pizzeriaPrefab != null);
 
         MinimapRouteManager routeManager = FindObjectOfType<MinimapRouteManager>();
         if (routeManager != null) routeManager.Initialize(_pathfinder);
@@ -562,10 +562,6 @@ public class CityGenerator : NetworkBehaviour
         }
 #endif
 
-        if (_navWorldManager.IsReady)
-        {
-            TeleportPlayersToSpawn();
-        }
         OnCityGenerated?.Invoke();
         RequestClosures();
     }
@@ -578,6 +574,16 @@ public class CityGenerator : NetworkBehaviour
         }
         TeleportPlayersToSpawn();
     }
+
+#if UNITY_EDITOR
+    public bool TryGenerateEditorWithSeed(int seed)
+    {
+        if (Application.isPlaying || config == null || seed == 0) return false;
+        ClearLocalCity();
+        GenerateLocally(seed);
+        return true;
+    }
+#endif
 
     public int LastValidatedRooftopCount { get; private set; }
     public int LastReachableDeliveryCount { get; private set; }

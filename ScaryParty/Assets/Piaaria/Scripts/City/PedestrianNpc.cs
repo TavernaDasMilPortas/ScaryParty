@@ -249,7 +249,8 @@ public class PedestrianNpc : MonoBehaviour
 
     public void SpawnAt(Vector3 position, Quaternion rotation)
     {
-        if (NavMesh.SamplePosition(position, out var navHit, 4.0f, NavMesh.AllAreas))
+        if (Motor != null && Motor.Agent != null) Motor.Agent.areaMask = ScaryParty.Navigation.Core.NavigationRegion.GetPedestrianAreaMask();
+        if (ScaryParty.Navigation.Core.NavigationWorldManager.TrySampleNear(position, out var navHit, 1.25f, ScaryParty.Navigation.Core.NavigationRegion.GetPedestrianAreaMask()))
             position = navHit.position;
         transform.position = position;
         transform.rotation = rotation;
@@ -263,13 +264,13 @@ public class PedestrianNpc : MonoBehaviour
     private bool TryResolveReachableNavMeshPoint(Vector3 desired, out Vector3 safeDest)
     {
         safeDest = desired;
-        if (!NavMesh.SamplePosition(desired, out var hit, 4.0f, NavMesh.AllAreas))
+        if (!ScaryParty.Navigation.Core.NavigationWorldManager.TrySampleNear(desired, out var hit, 1.25f, ScaryParty.Navigation.Core.NavigationRegion.GetPedestrianAreaMask()))
             return false;
 
         if (Motor != null && Motor.Agent != null && Motor.Agent.isOnNavMesh)
         {
             var path = new NavMeshPath();
-            if (!NavMesh.CalculatePath(transform.position, hit.position, NavMesh.AllAreas, path) ||
+            if (!NavMesh.CalculatePath(transform.position, hit.position, ScaryParty.Navigation.Core.NavigationRegion.GetPedestrianAreaMask(), path) ||
                 path.status != NavMeshPathStatus.PathComplete)
             {
                 return false;
