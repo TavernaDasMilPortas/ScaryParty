@@ -43,6 +43,9 @@ public class CityGenerator : NetworkBehaviour
     private NetworkVariable<int> _networkSeed = new NetworkVariable<int>(
         0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+    private readonly NetworkVariable<uint> _networkUrbanSignature = new NetworkVariable<uint>(
+        0u, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
     public event Action OnCityGenerated;
     public event Action OnCityCleared;
 
@@ -178,11 +181,13 @@ public class CityGenerator : NetworkBehaviour
     private ScaryParty.City.UrbanProps.StreetNameRegistry _lastStreetNames;
     private ScaryParty.City.UrbanProps.UrbanPropPlacementReport _lastUrbanPropReport;
     private ScaryParty.City.UrbanProps.UrbanPropPlacementPlan _lastUrbanPropPlan;
+    private bool _urbanNavRecoveryRan;
 
     public ScaryParty.City.SpecialLots.SpecialLotPlanReport LastSpecialLotReport => _lastSpecialLotReport;
     public ScaryParty.City.UrbanProps.StreetNameRegistry LastStreetNames => _lastStreetNames;
     public ScaryParty.City.UrbanProps.UrbanPropPlacementReport LastUrbanPropReport => _lastUrbanPropReport;
     public ScaryParty.City.UrbanProps.UrbanPropPlacementPlan LastUrbanPropPlan => _lastUrbanPropPlan;
+    public ScaryParty.City.UrbanProps.CityGenerationManifest LastManifest { get; private set; }
 
     public static bool IsUrbanExpansionEnabled(CityConfig cfg)
     {
@@ -202,6 +207,7 @@ public class CityGenerator : NetworkBehaviour
             // Isso garante que qualquer cliente que entrar depois (late-join) consiga ler
             // a seed e gerar a cidade localmente sem precisar do ClientRpc.
             int useSeed = config.seed == 0 ? UnityEngine.Random.Range(1, int.MaxValue) : config.seed;
+            _networkUrbanSignature.Value = ScaryParty.City.UrbanProps.CityGenerationManifest.ComputeConfigAndCatalogSignature(config);
             _networkSeed.Value = useSeed;
             _blockedEdges.Clear();
             _closureRevision.Value++;
@@ -224,7 +230,8 @@ public class CityGenerator : NetworkBehaviour
             // Por isso verificamos o valor atual agora e geramos se necessÃ¡rio.
             if (_networkSeed.Value != 0)
             {
-                Debug.Log($"[CityGenerator] Late-join detectado â€” gerando cidade com seed {_networkSeed.Value}");
+                VerifyClientUrbanSignature();
+                Debug.Log($"[CityGenerator] Late-join detectado — gerando cidade com seed {_networkSeed.Value}");
                 GenerateLocally(_networkSeed.Value);
             }
             else
@@ -262,10 +269,22 @@ public class CityGenerator : NetworkBehaviour
 
         if (CityData != null && CurrentSeed == newValue) return;
 
-        Debug.Log($"[CityGenerator] Seed recebida via NetworkVariable ({newValue}) â€” gerando cidade.");
+        Debug.Log($"[CityGenerator] Seed recebida via NetworkVariable ({newValue}) — gerando cidade.");
+        VerifyClientUrbanSignature();
         DestroyStaticCity();
         ClearLocalCity();
         GenerateLocally(newValue);
+    }
+
+    private void VerifyClientUrbanSignature()
+    {
+        if (!IsSpawned || IsServer || config == null) return;
+        uint serverSig = _networkUrbanSignature.Value;
+        uint localSig = ScaryParty.City.UrbanProps.CityGenerationManifest.ComputeConfigAndCatalogSignature(config);
+        if (serverSig != 0u && serverSig != localSig)
+        {
+            Debug.LogError($"[CityGenerator] Divergência de versão/catálogo urbano detectada entre Servidor (0x{serverSig:X8}) e Cliente (0x{localSig:X8})! Verifique CityConfig e UrbanPropCatalog.");
+        }
     }
 
     private void OnEnable()
@@ -350,6 +369,7 @@ public class CityGenerator : NetworkBehaviour
             if (IsServer)
             {
                 _blockedEdges.Clear();
+                _networkUrbanSignature.Value = ScaryParty.City.UrbanProps.CityGenerationManifest.ComputeConfigAndCatalogSignature(config);
                 _networkSeed.Value = useSeed;
                 _closureRevision.Value++;
                 GenerateLocally(useSeed);
@@ -370,6 +390,7 @@ public class CityGenerator : NetworkBehaviour
         if (IsSpawned)
         {
             _blockedEdges.Clear();
+            _networkUrbanSignature.Value = 0u;
             _networkSeed.Value = 0;
             _closureRevision.Value++;
             ClearCityClientRpc();
@@ -435,6 +456,8 @@ public class CityGenerator : NetworkBehaviour
         _lastStreetNames = null;
         _lastUrbanPropReport = null;
         _lastUrbanPropPlan = null;
+        LastManifest = null;
+        _urbanNavRecoveryRan = false;
         CityBuildingRegistry.Instance?.Clear();
         _populationDirector?.ClearPopulation();
         _populationDirector = null;
@@ -468,6 +491,7 @@ public class CityGenerator : NetworkBehaviour
             if (IsServer)
             {
                 _blockedEdges.Clear();
+                _networkUrbanSignature.Value = ScaryParty.City.UrbanProps.CityGenerationManifest.ComputeConfigAndCatalogSignature(config);
                 _networkSeed.Value = useSeed;
                 _closureRevision.Value++;
                 GenerateLocally(useSeed);
@@ -632,8 +656,10 @@ public class CityGenerator : NetworkBehaviour
 
         if (_navWorldManager.IsReady)
         {
+            ValidateUrbanNavigationAfterBake();
             TeleportPlayersToSpawn();
         }
+        LastManifest = ScaryParty.City.UrbanProps.CityGenerationManifest.Build(this);
         OnCityGenerated?.Invoke();
         RequestClosures();
     }
@@ -644,7 +670,96 @@ public class CityGenerator : NetworkBehaviour
         {
             _navWorldManager.OnNavigationReady -= HandleCityNavMeshReadyForSpawns;
         }
+        ValidateUrbanNavigationAfterBake();
         TeleportPlayersToSpawn();
+    }
+
+    private void ValidateUrbanNavigationAfterBake()
+    {
+        if (_navWorldManager == null || CityData == null || !IsUrbanExpansionEnabled(config)) return;
+
+        var blockedPoints = new List<Vector3>();
+        Vector3 origin = CityData.pizzariaPosition;
+
+        if (CityData.specialLots != null)
+        {
+            for (int i = 0; i < CityData.specialLots.Count; i++)
+            {
+                var lot = CityData.specialLots[i];
+                if (lot == null || lot.anchors == null) continue;
+
+                Vector3 entrancePos = lot.worldCenter;
+                for (int a = 0; a < lot.anchors.Count; a++)
+                {
+                    if (lot.anchors[a].kind == "Entrance")
+                    {
+                        entrancePos = lot.anchors[a].worldPosition;
+                        break;
+                    }
+                }
+
+                if (!_navWorldManager.CalculatePath(origin, entrancePos, out _))
+                {
+                    blockedPoints.Add(entrancePos);
+                }
+
+                if (lot.lotType == ScaryParty.City.SpecialLots.SpecialLotType.Court)
+                {
+                    if (!_navWorldManager.CalculatePath(entrancePos, lot.worldCenter, out _))
+                    {
+                        blockedPoints.Add(lot.worldCenter);
+                    }
+                }
+                else
+                {
+                    for (int a = 0; a < lot.anchors.Count; a++)
+                    {
+                        if (lot.anchors[a].kind == "Seat")
+                        {
+                            if (!_navWorldManager.CalculatePath(entrancePos, lot.anchors[a].worldPosition, out _))
+                            {
+                                blockedPoints.Add(lot.anchors[a].worldPosition);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (blockedPoints.Count > 0 && !_urbanNavRecoveryRan && _urbanPropsRoot != null)
+        {
+            _urbanNavRecoveryRan = true;
+            bool removedAny = false;
+            var toRemove = new List<GameObject>();
+            foreach (Transform catGroup in _urbanPropsRoot.transform)
+            {
+                foreach (Transform propTf in catGroup)
+                {
+                    for (int b = 0; b < blockedPoints.Count; b++)
+                    {
+                        if ((propTf.position - blockedPoints[b]).sqrMagnitude <= 3.5f * 3.5f)
+                        {
+                            toRemove.Add(propTf.gameObject);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            for (int i = 0; i < toRemove.Count; i++)
+            {
+                if (toRemove[i] == null) continue;
+                Debug.LogWarning($"[CityGenerator] Removendo prop '{toRemove[i].name}' que bloqueou rota NavMesh urbana.");
+                if (Application.isPlaying) Destroy(toRemove[i]);
+                else DestroyImmediate(toRemove[i]);
+                removedAny = true;
+            }
+
+            if (removedAny)
+            {
+                _navWorldManager.BuildCityNavMesh();
+            }
+        }
     }
 
     public int LastValidatedRooftopCount { get; private set; }

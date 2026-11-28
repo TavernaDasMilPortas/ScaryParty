@@ -76,6 +76,7 @@ namespace ScaryParty.UI.Piaria.Exceptions
         private RenderTexture _texture;
         private CityGenerator _city;
         private bool _drag;
+        private bool _showStreetNamesInFullscreen;
         private int _pointer, _hoveredAddress = -1;
         private Vector2 _last;
         private float _refresh, _nextDiscovery;
@@ -166,6 +167,7 @@ namespace ScaryParty.UI.Piaria.Exceptions
             AddMapControlButton("Zoom -", () => ZoomStep(1.5f));
             AddMapControlButton("Jogador", () => routeManager?.CenterOnPlayer());
             AddMapControlButton("Cidade", () => routeManager?.FitCity());
+            AddMapControlButton("Ruas", () => _showStreetNamesInFullscreen = !_showStreetNamesInFullscreen);
             AddMapControlButton("Fechar [M]", Close);
             _container.Add(_fullscreenControls);
 
@@ -510,10 +512,44 @@ namespace ScaryParty.UI.Piaria.Exceptions
                     showLabel);
             }
 
-            // 3. Render Pizzaria Marker
+            // 3. Render Pizzaria & Special Lots Markers
             if (_city?.CityData != null)
             {
                 AddBannerMarker("pizzeria", "Pizzaria", _city.CityData.pizzariaPosition, new Color(1f, 0.85f, 0.2f), size);
+
+                if (_city.CityData.specialLots != null && (routeManager.IsFullscreen || isCloseZoom))
+                {
+                    for (int i = 0; i < _city.CityData.specialLots.Count; i++)
+                    {
+                        var lot = _city.CityData.specialLots[i];
+                        if (lot == null) continue;
+                        bool isPlaza = lot.lotType == ScaryParty.City.SpecialLots.SpecialLotType.Plaza;
+                        AddBannerMarker(
+                            "lot_" + lot.lotId,
+                            isPlaza ? "Praça" : "Quadra",
+                            lot.worldCenter,
+                            isPlaza ? new Color(0.32f, 0.88f, 0.42f) : new Color(0.28f, 0.78f, 1.0f),
+                            size);
+                    }
+                }
+
+                if (routeManager.IsFullscreen && _showStreetNamesInFullscreen &&
+                    _city.LastStreetNames != null && _city.CityData.streetGraph != null)
+                {
+                    var graph = _city.CityData.streetGraph;
+                    var streets = _city.LastStreetNames.Streets;
+                    for (int s = 0; s < streets.Count; s++)
+                    {
+                        var st = streets[s];
+                        if (st == null || st.edgeIds == null || st.edgeIds.Count == 0) continue;
+                        int midEdgeId = st.edgeIds[st.edgeIds.Count / 2];
+                        if (midEdgeId < 0 || midEdgeId >= graph.edges.Count) continue;
+                        var e = graph.edges[midEdgeId];
+                        if (e.nodeA < 0 || e.nodeA >= graph.nodes.Count || e.nodeB < 0 || e.nodeB >= graph.nodes.Count) continue;
+                        Vector3 mid = (graph.nodes[e.nodeA].worldPosition + graph.nodes[e.nodeB].worldPosition) * 0.5f;
+                        AddBannerMarker("st_" + st.logicalStreetId, st.streetName, mid, new Color(0.86f, 0.90f, 0.96f), size);
+                    }
+                }
             }
 
             // 4. Render Players

@@ -11,6 +11,7 @@ namespace Piaaria.TrailerStudio
         public int seed = 20261125;
         public float defaultLightingHour = 19f;
         public CityConfig cityConfig;
+        public bool enableUrbanExpansion = true;
         public GameObject pizzeriaPrefab;
 
         [Header("Cast & Vehicles")]
