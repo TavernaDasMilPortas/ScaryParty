@@ -246,6 +246,22 @@ namespace Piaaria.TrailerStudio.Editor
             Debug.Log("[TrailerStudioRecorder] Gravação em lote concluída:\n" + string.Join("\n", summary));
         }
 
+        [MenuItem("Tools/Scary Party/Uso Comum/Trailer Studio/Recalibrar Câmeras Padrão", false, 196)]
+        public static void RecalibrateCanonicalCamerasMenu()
+        {
+            TrailerStudioProfile profile = AssetDatabase.LoadAssetAtPath<TrailerStudioProfile>("Assets/Piaaria/TrailerStudio/Profiles/TrailerStudioProfile.asset");
+            if (profile == null)
+            {
+                Debug.LogError("[TrailerStudioRecorder] TrailerStudioProfile.asset não encontrado.");
+                return;
+            }
+            profile.ResetCamerasToCanonicalDefaults();
+            profile.EnsureRuntimeDefaults();
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[TrailerStudioRecorder] Câmeras canônicas recalibradas em TrailerStudioProfile.asset.");
+        }
+
         public static List<string> RecordAllTakesSync(
             TrailerDirector director,
             bool includeAltCameras = true,

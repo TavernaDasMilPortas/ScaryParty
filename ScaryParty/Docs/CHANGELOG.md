@@ -13,6 +13,15 @@ Para alterações rotineiras de código, consulte o histórico do Git (`git log`
 ---
 
 
+## [2026-11-28] — Gravação Automática em MP4 1080p60 e Calibração Visual do Trailer Studio (`T01`–`T15`)
+- **Escopo:** `Packages/manifest.json` (`com.unity.recorder@5.1.8`), `TrailerStudioRecorder.cs`, `TrailerTake.cs`, `TrailerActor.cs`, `TrailerStudioProfile.cs`, `TrailerDirector.cs`, `TrailerStudioProfile.asset`.
+- **Resumo:**
+  - Adicionado `com.unity.recorder@5.1.8` via UPM e implementado `TrailerStudioRecorder` (`Tools/Scary Party/Uso Comum/Trailer Studio/Gravar Take Atual em MP4 (1080p60)` e `Gravar Todos os Takes em MP4 (1080p60)`) sobre `UnityEditor.Media.MediaEncoder` (`1920x1080`, `60 FPS`, H.264 High `24 Mbps`) + `TrailerDirector.StepSimulation`.
+  - Corrigidos achados da inspeção visual real: fallback `Universal Render Pipeline/Lit` em `Visual_PizzaBox` (que tinha `shader=none`), limpeza imediata `SetActive(false)` de props/mochila entre takes, offset Y `-0.36 m` no `RiderSeatAnchor` da moto, trava de `FloorSurfaceWorldY` impedindo raycast sobre bancadas, cliente receptor em `T14` e pizza assada caindo em `T15`.
+  - Renderizados os **21 clipes MP4** (`15` Câmera A + `6` Câmera B) e respectivos quadros PNG de validação em `ScaryParty/Recordings/Trailer/`.
+
+---
+
 ## [2026-11-27] — Correção e Completação do Trailer Studio (`T01`–`T15`)
 - **Escopo:** `TrailerTake.cs`, `TrailerStudioProfile.cs`, `TrailerActor.cs`, `TrailerStageHelper.cs`, `TrailerDirector.cs`, `TrailerStudioBuilder.cs`, `TrailerStudioValidator.cs`, `TrailerStudioProfile.asset`, `TrailerCityConfig.asset`, `TrailerStudioTests.cs`, `README_GRAVACAO.md`.
 - **Resumo:**

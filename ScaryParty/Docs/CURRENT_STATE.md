@@ -2,7 +2,7 @@
 
 **Última Revisão:** 27/11/2026
 **Branch Atual:** `main` (`c9fccd25` + Trailer Studio offline)
-**Último Bloco Concluído:** **Correção completa do Trailer Studio (`Assets/Piaaria/TrailerStudio/`): bootstrap/validação estrita de cidade e âncoras sem fallback `(0,0,0)`, resolução determinística por função/pátio/rotas viárias, elenco e moto filtrados por take, relógio local exact-once com `0.75 s` de pré/pós-roll e cobertura dos 15 takes (`T01`–`T15`) incluindo pilotos `T03`/`T07`/`T12`. Validação visual no Unity Editor aberto pendente (`UNITY_EXECUTION=MANUAL_ONLY`).**
+**Último Bloco Concluído:** **Correção, validação visual e gravação batch 1080p60 do Trailer Studio (`Assets/Piaaria/TrailerStudio/`): pacote `com.unity.recorder@5.1.8` instalado, `TrailerStudioRecorder` (`MediaEncoder` H.264 High 24 Mbps, 1920x1080 @ 60 FPS), correção de material URP em `Visual_PizzaBox`, assento em `RiderSeatAnchor` (`-0.36 m`), trava de piso interno (`FloorSurfaceWorldY`) e geração dos 21 clipes MP4 (`T01`–`T15` + 6 câmeras B) em `ScaryParty/Recordings/Trailer/`.**
 **Pipeline de Renderização:** Universal Render Pipeline (URP) com Cel Shading / Toon Shader
 
 

@@ -100,6 +100,26 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             existing.localPosition=point;socketName=name;customLocal=point;endpoint=AttachmentEndpoint.Socket;
             EditorUtility.SetDirty(endpointProfile);AssetDatabase.SaveAssets();RefreshPose();
         }
+        [VerticalGroup("Main/Controls"), Button("Salvar bone padrão global da mão"), ShowIf(nameof(ShowGlobalHandSave)), GUIColor(.8f,.92f,1f)]
+        [Tooltip("Define o bone e endpoint atuais como padrão global para esta mão no perfil do rig.")]
+        private void SaveGlobalHand()
+        {
+            if(!HasCalibration || ResolveSelectedBone()==null)return;
+            Undo.RecordObject(endpointProfile,"Salvar bone padrão global da mão");
+            var b=CurrentBinding;b.enabled=true;
+            endpointProfile.SetDefaultHand(IsLeft?0:1,b);
+            EditorUtility.SetDirty(endpointProfile);
+            foreach(var p in StudioAssetPicker.Find(typeof(ItemPresentationProfile)).OfType<ItemPresentationProfile>())
+            {
+                if(p==null)continue;
+                bool changed=false;
+                if(p.remoteRightAttachment.endpointProfile==null){p.remoteRightAttachment.endpointProfile=endpointProfile;changed=true;}
+                if(p.remoteLeftAttachment.endpointProfile==null){p.remoteLeftAttachment.endpointProfile=endpointProfile;changed=true;}
+                if(changed)EditorUtility.SetDirty(p);
+            }
+            AssetDatabase.SaveAssets();
+            RefreshPose();
+        }
         [VerticalGroup("Main/Controls"), Title("4. Pose do objeto"), OnValueChanged(nameof(RefreshPose)), SerializeField]
         [Tooltip("Posição local, rotação Euler em graus e escala. Independente da âncora escolhida.")]
         private ItemPoseOffset pose=ItemPoseOffset.Identity;
@@ -109,27 +129,38 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         private void SaveProfile()
         {
             if(!CanSave)return;
-            Undo.RecordObject(Profile,"Salvar encaixe");
-            switch(context)
+            var targets=string.IsNullOrEmpty(Profile.presentationKey)
+                ? new[]{Profile}
+                : StudioAssetPicker.Find(typeof(ItemPresentationProfile)).OfType<ItemPresentationProfile>()
+                    .Where(a=>a!=null && a.presentationKey==Profile.presentationKey).ToArray();
+            if(targets.Length==0)targets=new[]{Profile};
+            Undo.RecordObjects(targets,"Salvar encaixe");
+            foreach(var p in targets)
             {
-                case Context.RemoteRight: Profile.remoteRightHandPose=pose;Profile.remoteRightAttachment=CurrentBinding;break;
-                case Context.RemoteLeft: Profile.remoteLeftHandPose=pose;Profile.remoteLeftAttachment=CurrentBinding;break;
-                case Context.FirstPersonRight: Profile.fpRightHandPose=pose;break;
-                case Context.FirstPersonLeft: Profile.fpLeftHandPose=pose;break;
+                switch(context)
+                {
+                    case Context.RemoteRight: p.remoteRightHandPose=pose;p.remoteRightAttachment=CurrentBinding;break;
+                    case Context.RemoteLeft: p.remoteLeftHandPose=pose;p.remoteLeftAttachment=CurrentBinding;break;
+                    case Context.FirstPersonRight: p.fpRightHandPose=pose;break;
+                    case Context.FirstPersonLeft: p.fpLeftHandPose=pose;break;
+                }
+                EditorUtility.SetDirty(p);
             }
-            EditorUtility.SetDirty(Profile);AssetDatabase.SaveAssets();PizzeriaContentStudioSession.NotifySessionChanged();
+            AssetDatabase.SaveAssets();PizzeriaContentStudioSession.NotifySessionChanged();
         }
         [VerticalGroup("Main/Controls"), Button("Recarregar do asset"), Tooltip("Descarta alterações ainda não salvas no item.")]
         private void LoadDraft()
         {
             var b=Profile!=null && IsRemote?Profile.RemoteAttachment(IsLeft?0:1):default;
-            overrideBone=b.enabled;bonePath=b.bonePath;endpoint=b.endpoint;tailLocal=b.tailLocal;customLocal=b.customLocal;
+            overrideBone=b.enabled;
             endpointProfile=b.endpointProfile!=null && b.endpointProfile.characterPrefab==Character?b.endpointProfile:BoneEndpointBaker.FindProfile(Character);
-            useSharedTail=b.useSharedTail && HasCalibration;socketName=b.socketName;
+            var active=!overrideBone && IsRemote && HasCalibration?endpointProfile.DefaultHand(IsLeft?0:1):b;
+            bonePath=active.bonePath;endpoint=active.endpoint;tailLocal=active.tailLocal;customLocal=active.customLocal;
+            useSharedTail=active.useSharedTail && HasCalibration;socketName=active.socketName;
             pose=Profile==null?ItemPoseOffset.Identity:IsRemote?(IsLeft?Profile.remoteLeftHandPose:Profile.remoteRightHandPose):
                 (IsLeft?Profile.fpLeftHandPose:Profile.fpRightHandPose);
             Rebuild();
-            if(IsRemote && overrideBone && ResolveSelectedBone()!=null && tailLocal.sqrMagnitude<1e-10f && !useSharedTail)
+            if(IsRemote && (overrideBone || HasCalibration) && ResolveSelectedBone()!=null && tailLocal.sqrMagnitude<1e-10f && !useSharedTail)
             {
                 var estimate=EstimateFor(bonePath);if(estimate!=null)tailLocal=estimate.tailLocal;
                 useSharedTail=SharedEntry!=null && SharedEntry.source!=BoneEndpointSource.Unknown;
@@ -177,7 +208,8 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         private float dragWorldPerPixel;
         private bool IsRemote=>context==Context.RemoteLeft || context==Context.RemoteRight;
         private bool IsLeft=>context==Context.RemoteLeft || context==Context.FirstPersonLeft;
-        private bool ShowBones=>IsRemote && overrideBone;
+        private bool ShowBones=>IsRemote && (overrideBone || HasCalibration);
+        private bool ShowGlobalHandSave=>IsRemote && !overrideBone && HasCalibration;
         private bool ShowTail=>ShowBones && (endpoint==AttachmentEndpoint.Tail || endpoint==AttachmentEndpoint.Center);
         private bool ShowManualTail=>ShowTail && (!useSharedTail || SharedEntry==null || SharedEntry.source==BoneEndpointSource.Unknown);
         private bool ShowCustom=>ShowBones && endpoint==AttachmentEndpoint.Custom;
@@ -223,8 +255,13 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         private ValueDropdownList<ItemPresentationProfile> Profiles()
         {
             var list=new ValueDropdownList<ItemPresentationProfile>();
-            foreach(var a in StudioAssetPicker.Find(typeof(ItemPresentationProfile)).OfType<ItemPresentationProfile>())
-                list.Add(a.presentationKey+" / "+a.name,a);
+            var all=StudioAssetPicker.Find(typeof(ItemPresentationProfile)).OfType<ItemPresentationProfile>().Where(a=>a!=null);
+            foreach(var g in all.GroupBy(a=>string.IsNullOrEmpty(a.presentationKey)?a.name:a.presentationKey).OrderBy(g=>g.Key))
+            {
+                var rep=g.FirstOrDefault(a=>a.name=="Profile_"+a.presentationKey) ?? g.First();
+                var count=g.Count();
+                list.Add(count>1?$"{g.Key} ({count} perfis)":g.Key,rep);
+            }
             return list;
         }
         private ValueDropdownList<BoneEndpointProfile> EndpointProfiles()

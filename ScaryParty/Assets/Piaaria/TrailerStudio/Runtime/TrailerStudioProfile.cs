@@ -107,7 +107,7 @@ namespace Piaaria.TrailerStudio
                     SetMetadataIfEmpty(def, 6f, false, 48f, 60f, TrailerAnchorKey.OVEN_ENTRY,
                         new[] { TrailerActorId.ActorC }, false, false,
                         new[] { TrailerAnchorKey.OVEN_ENTRY, TrailerAnchorKey.OVEN_SLOT, TrailerAnchorKey.OVEN_FRONT });
-                    SetCameraIfZero(def, new Vector3(-1.85f, 0.36f, 0.45f), new Vector3(-1.42f, 0.28f, 0.28f), Vector3.zero);
+                    SetCameraIfZero(def, new Vector3(0.55f, 0.42f, -2.05f), new Vector3(0.35f, 0.30f, -1.55f), Vector3.zero);
                     break;
                 case TrailerTakeId.T07_Packaging:
                     SetMetadataIfEmpty(def, 6f, true, 46f, 52f, TrailerAnchorKey.PACKAGING,
@@ -119,7 +119,7 @@ namespace Piaaria.TrailerStudio
                     SetMetadataIfEmpty(def, 5f, false, 48f, 60f, TrailerAnchorKey.TICKETS,
                         new[] { TrailerActorId.ActorD }, false, false,
                         new[] { TrailerAnchorKey.TICKETS, TrailerAnchorKey.ASSEMBLY });
-                    SetCameraIfZero(def, new Vector3(-0.85f, 0.10f, 1.25f), new Vector3(-0.68f, 0.06f, 0.95f), Vector3.zero);
+                    SetCameraIfZero(def, new Vector3(0.15f, -0.05f, -1.45f), new Vector3(0.05f, -0.02f, -1.05f), Vector3.zero);
                     break;
                 case TrailerTakeId.T09_KitchenChaos:
                     SetMetadataIfEmpty(def, 10f, true, 58f, 68f, TrailerAnchorKey.ASSEMBLY,
@@ -131,7 +131,7 @@ namespace Piaaria.TrailerStudio
                     SetMetadataIfEmpty(def, 6f, false, 50f, 60f, TrailerAnchorKey.OVEN_ENTRY,
                         new[] { TrailerActorId.ActorB, TrailerActorId.ActorC }, false, false,
                         new[] { TrailerAnchorKey.OVEN_ENTRY, TrailerAnchorKey.OVEN_SLOT, TrailerAnchorKey.OVEN_FRONT, TrailerAnchorKey.ASSEMBLY });
-                    SetCameraIfZero(def, new Vector3(-1.75f, 0.42f, 0.55f), new Vector3(-2.15f, 0.62f, 0.85f), Vector3.zero);
+                    SetCameraIfZero(def, new Vector3(0.65f, 0.45f, -1.95f), new Vector3(0.95f, 0.65f, -2.45f), Vector3.zero);
                     break;
                 case TrailerTakeId.T11_Backpack:
                     SetMetadataIfEmpty(def, 6f, false, 52f, 60f, TrailerAnchorKey.DISPATCH,

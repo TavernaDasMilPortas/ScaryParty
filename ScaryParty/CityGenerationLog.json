@@ -2,121 +2,127 @@
     "blocks": [
         {
             "blockIndex": 0,
-            "area": 19748.666015625,
-            "vertexCount": 9,
+            "area": 11564.3095703125,
+            "vertexCount": 4,
             "edges": []
         },
         {
             "blockIndex": 1,
-            "area": 7514.8623046875,
+            "area": 11581.1904296875,
             "vertexCount": 6,
             "edges": []
         },
         {
             "blockIndex": 2,
-            "area": 2882.649658203125,
+            "area": 3232.613525390625,
             "vertexCount": 5,
             "edges": []
         },
         {
             "blockIndex": 3,
-            "area": 4726.60009765625,
+            "area": 9193.6142578125,
             "vertexCount": 7,
             "edges": []
         },
         {
             "blockIndex": 4,
-            "area": 1669.5909423828125,
-            "vertexCount": 4,
+            "area": 5522.458984375,
+            "vertexCount": 8,
             "edges": []
         },
         {
             "blockIndex": 5,
-            "area": 13396.052734375,
-            "vertexCount": 6,
+            "area": 6513.1396484375,
+            "vertexCount": 7,
             "edges": []
         },
         {
             "blockIndex": 6,
-            "area": 3223.9267578125,
-            "vertexCount": 6,
+            "area": 3410.57861328125,
+            "vertexCount": 5,
             "edges": []
         },
         {
             "blockIndex": 7,
-            "area": 24220.884765625,
-            "vertexCount": 24,
+            "area": 1278.4296875,
+            "vertexCount": 4,
             "edges": []
         },
         {
             "blockIndex": 8,
-            "area": 1998.4759521484375,
+            "area": 2083.803466796875,
             "vertexCount": 4,
             "edges": []
         },
         {
             "blockIndex": 9,
-            "area": 3043.064453125,
-            "vertexCount": 5,
+            "area": 5084.306640625,
+            "vertexCount": 6,
             "edges": []
         },
         {
             "blockIndex": 10,
-            "area": 4105.3037109375,
-            "vertexCount": 5,
+            "area": 1567.2054443359375,
+            "vertexCount": 4,
             "edges": []
         },
         {
             "blockIndex": 11,
-            "area": 991.07373046875,
+            "area": 3212.95849609375,
             "vertexCount": 4,
             "edges": []
         },
         {
             "blockIndex": 12,
-            "area": 3428.01416015625,
-            "vertexCount": 7,
+            "area": 6168.09033203125,
+            "vertexCount": 8,
             "edges": []
         },
         {
             "blockIndex": 13,
-            "area": 5391.5634765625,
-            "vertexCount": 6,
+            "area": 4201.80712890625,
+            "vertexCount": 5,
             "edges": []
         },
         {
             "blockIndex": 14,
-            "area": 839.0719604492188,
+            "area": 2964.4677734375,
             "vertexCount": 4,
             "edges": []
         },
         {
             "blockIndex": 15,
-            "area": 2165.422119140625,
+            "area": 3158.610595703125,
             "vertexCount": 4,
             "edges": []
         },
         {
             "blockIndex": 16,
-            "area": 4307.73388671875,
-            "vertexCount": 4,
+            "area": 10110.837890625,
+            "vertexCount": 8,
             "edges": []
         },
         {
             "blockIndex": 17,
-            "area": 2642.7890625,
-            "vertexCount": 4,
+            "area": 3029.91015625,
+            "vertexCount": 6,
             "edges": []
         },
         {
             "blockIndex": 18,
-            "area": 2641.139404296875,
-            "vertexCount": 5,
+            "area": 1939.735107421875,
+            "vertexCount": 4,
             "edges": []
         },
         {
             "blockIndex": 19,
-            "area": 942.4201049804688,
+            "area": 1175.3450927734375,
+            "vertexCount": 4,
+            "edges": []
+        },
+        {
+            "blockIndex": 20,
+            "area": 1270.2095947265625,
             "vertexCount": 4,
             "edges": []
         }

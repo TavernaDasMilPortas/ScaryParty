@@ -393,7 +393,7 @@ namespace ScaryParty.Pizzeria.Presentation
                             ? (profile != null ? profile.remoteLeftHandPose : ItemPoseOffset.Identity)
                             : (profile != null ? profile.remoteRightHandPose : ItemPoseOffset.Identity);
 
-                        if (profile != null) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.RemoteAttachment(tool.SlotId), ref pose);
+                        if (profile != null) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.RemoteAttachment(tool.SlotId), ref pose, tool.SlotId);
 
                         wrapper.AttachTo(socket, pose, 0);
                     }
@@ -407,7 +407,7 @@ namespace ScaryParty.Pizzeria.Presentation
                             ? (profile != null ? profile.remoteLeftHandPose : ItemPoseOffset.Identity)
                             : (profile != null ? profile.remoteRightHandPose : ItemPoseOffset.Identity);
 
-                        if (profile != null) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.RemoteAttachment(tool.SlotId), ref pose);
+                        if (profile != null) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.RemoteAttachment(tool.SlotId), ref pose, tool.SlotId);
 
                         wrapper.AttachTo(socket, pose, 0);
                     }
@@ -732,7 +732,7 @@ namespace ScaryParty.Pizzeria.Presentation
                             ? (profile != null ? profile.remoteLeftHandPose : ItemPoseOffset.Identity)
                             : (profile != null ? profile.remoteRightHandPose : ItemPoseOffset.Identity);
 
-                        if (profile != null) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.RemoteAttachment(item.SlotId), ref pose);
+                        if (profile != null) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.RemoteAttachment(item.SlotId), ref pose, item.SlotId);
 
                         wrapper.AttachTo(socket, pose, 0, useSupportPoint: false);
                     }
@@ -746,7 +746,7 @@ namespace ScaryParty.Pizzeria.Presentation
                             ? (profile != null ? profile.remoteLeftHandPose : ItemPoseOffset.Identity)
                             : (profile != null ? profile.remoteRightHandPose : ItemPoseOffset.Identity);
 
-                        if (profile != null) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.RemoteAttachment(item.SlotId), ref pose);
+                        if (profile != null) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.RemoteAttachment(item.SlotId), ref pose, item.SlotId);
 
                         wrapper.AttachTo(socket, pose, 0, useSupportPoint: false);
                     }

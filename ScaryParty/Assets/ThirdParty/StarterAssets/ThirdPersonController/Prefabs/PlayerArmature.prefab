@@ -48,7 +48,7 @@ Transform:
   - {fileID: 8338988566280778637}
   - {fileID: 7993187827951182671}
   - {fileID: 548000194950942801}
-  - {fileID: 7403110987484180766}
+  - {fileID: 7528438615048520274}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &4416926081852918491
@@ -150,8 +150,8 @@ MonoBehaviour:
   BottomClamp: -30
   CameraAngleOverride: 0
   LockCameraPosition: 0
-  _explicitAnimator: {fileID: 3974025040740014587}
-  _visualController: {fileID: 8166354263638993260}
+  _explicitAnimator: {fileID: 4170847311315135159}
+  _visualController: {fileID: 9192962704996227616}
 --- !u!114 &5885216827943657505
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -350,7 +350,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   NetworkAnimatorExpanded: 0
   AuthorityMode: 0
-  m_Animator: {fileID: 3974025040740014587}
+  m_Animator: {fileID: 4170847311315135159}
   TransitionStateInfoList: []
   AnimatorParameterEntries:
     ParameterEntries:
@@ -554,8 +554,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponController
   pistolPrefab: {fileID: 3311485812756139665, guid: 2187096be82611f469ed612c9f9e7d31, type: 3}
   shotgunPrefab: {fileID: 94254705452596145, guid: 1d4179f13d2014444873b391da997482, type: 3}
-  rightHandAttachment: {fileID: 5206705327090680503}
-  animator: {fileID: 3974025040740014587}
+  rightHandAttachment: {fileID: 5081942574698852859}
+  animator: {fileID: 4170847311315135159}
   tpc: {fileID: 0}
 --- !u!114 &7761476708585225109
 MonoBehaviour:
@@ -936,7 +936,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2070925441746177912, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
   m_PrefabInstance: {fileID: 8237336938384206903}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &8861388766827628253
+--- !u!1001 &8376338043172418961
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -993,25 +993,25 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
---- !u!95 &3974025040740014587 stripped
+--- !u!95 &4170847311315135159 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5611318671876366118, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
-  m_PrefabInstance: {fileID: 8861388766827628253}
+  m_PrefabInstance: {fileID: 8376338043172418961}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &5206705327090680503 stripped
+--- !u!4 &5081942574698852859 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3654693958115263594, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
-  m_PrefabInstance: {fileID: 8861388766827628253}
+  m_PrefabInstance: {fileID: 8376338043172418961}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &7403110987484180766 stripped
+--- !u!4 &7528438615048520274 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2036990539784320963, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
-  m_PrefabInstance: {fileID: 8861388766827628253}
+  m_PrefabInstance: {fileID: 8376338043172418961}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8166354263638993260 stripped
+--- !u!114 &9192962704996227616 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 841414251428392881, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
-  m_PrefabInstance: {fileID: 8861388766827628253}
+  m_PrefabInstance: {fileID: 8376338043172418961}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1

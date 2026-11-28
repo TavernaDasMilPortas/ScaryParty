@@ -31,6 +31,21 @@ namespace ScaryParty.Pizzeria.Presentation
         public List<BoneEndpointEntry> bones = new List<BoneEndpointEntry>();
         public List<NamedBoneSocket> sockets = new List<NamedBoneSocket>();
 
+        [Header("Encaixe padrão global das mãos")]
+        [Tooltip("Bone e endpoint padrão global para a mão direita quando o item não sobrescreve.")]
+        public BoneAttachmentBinding defaultRightHand;
+        [Tooltip("Bone e endpoint padrão global para a mão esquerda quando o item não sobrescreve.")]
+        public BoneAttachmentBinding defaultLeftHand;
+
+        public BoneAttachmentBinding DefaultHand(int handIndex) =>
+            handIndex == 0 ? defaultLeftHand : defaultRightHand;
+
+        public void SetDefaultHand(int handIndex, BoneAttachmentBinding binding)
+        {
+            if (handIndex == 0) defaultLeftHand = binding;
+            else defaultRightHand = binding;
+        }
+
         public BoneEndpointEntry FindBone(string path) =>
             bones?.Find(b => b != null && b.bonePath == path);
 

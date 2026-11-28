@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10ca26a87eb840e79bd83adbd3bc4719, type: 3}
+  m_Name: BoneEndpoints_CharacterVisual
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.Pizzeria.Presentation.BoneEndpointProfile
+  characterPrefab: {fileID: 452243275446179792, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
+  calibrationReport: 'Blender: Armature | 16/17 bones | +X,+Z,+Y | erro 0,00000 m
+    | escala 1'
+  bones:
+  - bonePath: Armature/central
+    tailLocal: {x: 0, y: 0.24490705, z: 0}
+    source: 2
+  - bonePath: Armature/central/chest
+    tailLocal: {x: 0, y: 0.28968108, z: 0}
+    source: 2
+  - bonePath: Armature/central/chest/neck
+    tailLocal: {x: 0, y: 0.108962074, z: 0}
+    source: 2
+  - bonePath: Armature/central/chest/neck/head
+    tailLocal: {x: 0, y: 0.45445424, z: 0}
+    source: 2
+  - bonePath: Armature/central/chest/shoulder.l
+    tailLocal: {x: -0.0000002477318, y: 0.16289741, z: 0.0000000021424484}
+    source: 2
+  - bonePath: Armature/central/chest/shoulder.l/arm1.l
+    tailLocal: {x: 0, y: 0.24842744, z: 0.000000023566976}
+    source: 2
+  - bonePath: Armature/central/chest/shoulder.l/arm1.l/arm2.l
+    tailLocal: {x: -0.00000020116568, y: 0.2617589, z: 0.000000033921935}
+    source: 2
+  - bonePath: Armature/central/chest/shoulder.r
+    tailLocal: {x: 0.0000002477318, y: 0.16289741, z: 0.0000000021424484}
+    source: 2
+  - bonePath: Armature/central/chest/shoulder.r/arm1.r
+    tailLocal: {x: 0, y: 0.24842744, z: 0.000000023566976}
+    source: 2
+  - bonePath: Armature/central/chest/shoulder.r/arm1.r/arm2.r
+    tailLocal: {x: 0.00000020116568, y: 0.2617589, z: 0.000000033921935}
+    source: 2
+  - bonePath: Armature/central/hip.l
+    tailLocal: {x: -0.000000015059562, y: 0.14892195, z: 0.00000020628798}
+    source: 2
+  - bonePath: Armature/central/hip.l/leg1.l
+    tailLocal: {x: 0.000000060025656, y: 0.24455889, z: 0.00000013411045}
+    source: 2
+  - bonePath: Armature/central/hip.l/leg1.l/leg2.l
+    tailLocal: {x: 0.0000000270778, y: 0.20198008, z: -0.00000007124618}
+    source: 2
+  - bonePath: Armature/central/hip.r
+    tailLocal: {x: 0.000000015059562, y: 0.14892195, z: 0.00000020628798}
+    source: 2
+  - bonePath: Armature/central/hip.r/leg1.r
+    tailLocal: {x: -0.000000060025656, y: 0.24455889, z: 0.00000013411045}
+    source: 2
+  - bonePath: Armature/central/hip.r/leg1.r/leg2.r
+    tailLocal: {x: -0.0000000270778, y: 0.20198008, z: -0.00000007124618}
+    source: 2
+  sockets: []

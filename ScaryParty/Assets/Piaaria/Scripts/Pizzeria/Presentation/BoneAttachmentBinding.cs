@@ -56,13 +56,21 @@ namespace ScaryParty.Pizzeria.Presentation
             return characterRoot.Find(bonePath);
         }
 
-        public static Transform ResolveRemote(Transform legacyHand, BoneAttachmentBinding binding, ref ItemPoseOffset pose)
+        public static Transform ResolveRemote(Transform legacyHand, BoneAttachmentBinding binding, ref ItemPoseOffset pose, int handIndex = 1)
         {
-            if (!binding.enabled || legacyHand == null) return legacyHand;
+            if (legacyHand == null) return legacyHand;
+            var active = binding;
+            if (!active.enabled)
+            {
+                if (active.endpointProfile == null) return legacyHand;
+                active = active.endpointProfile.DefaultHand(handIndex);
+                if (!active.enabled) return legacyHand;
+                if (active.endpointProfile == null) active.endpointProfile = binding.endpointProfile;
+            }
             var character = legacyHand.GetComponentInParent<CharacterVisualController>(true);
-            var bone = binding.Resolve(character != null ? character.transform : null);
+            var bone = active.Resolve(character != null ? character.transform : null);
             if (bone == null) return legacyHand;
-            pose.position += binding.Point;
+            pose.position += active.Point;
             return bone;
         }
     }
