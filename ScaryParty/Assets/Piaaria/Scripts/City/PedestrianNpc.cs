@@ -65,7 +65,7 @@ public class PedestrianNpc : MonoBehaviour
         away.Normalize();
 
         Vector3 sideStep = transform.position + away * 2.2f;
-        if (NavMesh.SamplePosition(sideStep, out var navHit, 2.5f, NavMesh.AllAreas))
+        if (ScaryParty.Navigation.Core.NavigationWorldManager.TrySampleNear(sideStep, out var navHit, 1f, ScaryParty.Navigation.Core.NavigationRegion.GetPedestrianAreaMask()))
             sideStep = navHit.position;
         Motor.MoveTo(sideStep);
     }
@@ -116,7 +116,7 @@ public class PedestrianNpc : MonoBehaviour
 
         if (hadAgent && agent != null && agent.enabled)
         {
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit navHit, 3.5f, NavMesh.AllAreas))
+            if (ScaryParty.Navigation.Core.NavigationWorldManager.TrySampleNear(transform.position, out NavMeshHit navHit, 1.25f, agent.areaMask))
             {
                 agent.Warp(navHit.position);
             }
@@ -249,7 +249,8 @@ public class PedestrianNpc : MonoBehaviour
 
     public void SpawnAt(Vector3 position, Quaternion rotation)
     {
-        if (NavMesh.SamplePosition(position, out var navHit, 4.0f, NavMesh.AllAreas))
+        if (Motor != null && Motor.Agent != null) Motor.Agent.areaMask = ScaryParty.Navigation.Core.NavigationRegion.GetPedestrianAreaMask();
+        if (ScaryParty.Navigation.Core.NavigationWorldManager.TrySampleNear(position, out var navHit, 1.25f, ScaryParty.Navigation.Core.NavigationRegion.GetPedestrianAreaMask()))
             position = navHit.position;
         transform.position = position;
         transform.rotation = rotation;
@@ -263,13 +264,13 @@ public class PedestrianNpc : MonoBehaviour
     private bool TryResolveReachableNavMeshPoint(Vector3 desired, out Vector3 safeDest)
     {
         safeDest = desired;
-        if (!NavMesh.SamplePosition(desired, out var hit, 4.0f, NavMesh.AllAreas))
+        if (!ScaryParty.Navigation.Core.NavigationWorldManager.TrySampleNear(desired, out var hit, 1.25f, ScaryParty.Navigation.Core.NavigationRegion.GetPedestrianAreaMask()))
             return false;
 
         if (Motor != null && Motor.Agent != null && Motor.Agent.isOnNavMesh)
         {
             var path = new NavMeshPath();
-            if (!NavMesh.CalculatePath(transform.position, hit.position, NavMesh.AllAreas, path) ||
+            if (!NavMesh.CalculatePath(transform.position, hit.position, ScaryParty.Navigation.Core.NavigationRegion.GetPedestrianAreaMask(), path) ||
                 path.status != NavMeshPathStatus.PathComplete)
             {
                 return false;
@@ -287,7 +288,7 @@ public class PedestrianNpc : MonoBehaviour
         _preCrosswalkState = PedestrianState.Travelling;
         _lastCompletedCrossing = null;
         State = PedestrianState.Travelling;
-        if (TryResolveReachableNavMeshPoint(target.entrancePosition, out var safeDest))
+        if (TryResolveReachableNavMeshPoint(target.sidewalkApproachAnchor != null ? target.sidewalkApproachAnchor.position : target.entrancePosition, out var safeDest))
         {
             TargetPosition = safeDest;
             Motor.MoveTo(TargetPosition);

@@ -169,7 +169,7 @@ Material:
     - _ClipTriplanar: 1
     - _ColorNumbers: 20
     - _Cull: 2
-    - _CullMode: 0
+    - _CullMode: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1

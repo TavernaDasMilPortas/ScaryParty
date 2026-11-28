@@ -130,13 +130,16 @@ namespace ScaryParty.Pizzeria.Presentation
         public void ValidateOrRebuildNavMesh()
         {
             var navMgr = ScaryParty.Navigation.Core.NavigationWorldManager.Instance;
-            if (navMgr != null && !navMgr.IsReady)
+            if (navMgr != null)
             {
+                if (navMgr.IsReady) return;
                 navMgr.OnNavigationReady -= OnWorldNavigationReady;
                 navMgr.OnNavigationReady += OnWorldNavigationReady;
                 return;
             }
 
+            // The procedural world owns its bake even before the manager exists.
+            if (FindFirstObjectByType<CityGenerator>() != null) return;
             var root = PizzeriaRoot.Instance != null ? PizzeriaRoot.Instance.transform : transform;
             Vector3 checkPos = root.position + Vector3.up * 0.2f;
             if (UnityEngine.AI.NavMesh.SamplePosition(checkPos, out _, 3.5f, UnityEngine.AI.NavMesh.AllAreas))
@@ -277,6 +280,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
             // Garantir que todos os balcões, bancadas e equipamentos da pizzaria possuam NavMeshObstacle com carving ativo
             // (preservando livre a portinhola de passagem "abertura" / "balcaopabertura")
+            bool usesManagedCity = FindFirstObjectByType<CityGenerator>() != null;
             var allSceneTransforms = root.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < allSceneTransforms.Length; i++)
             {
@@ -286,7 +290,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 if (lower.Contains("abertura"))
                 {
                     var existingObs = t.GetComponent<NavMeshObstacle>();
-                    if (existingObs != null) Destroy(existingObs);
+                    if (existingObs != null) { existingObs.enabled = false; Destroy(existingObs); }
                     continue;
                 }
 
@@ -301,6 +305,9 @@ namespace ScaryParty.Pizzeria.Presentation
                                            lower.StartsWith("prateleira");
                 if (isBlockingFurniture)
                 {
+                    // The managed bake already includes real static colliders. Avoid an extra
+                    // generated bounding box over the same geometry (especially rotated counters).
+                    if (usesManagedCity && t.GetComponent<Collider>() != null) continue;
                     var obs = t.GetComponent<NavMeshObstacle>();
                     if (obs == null)
                     {
