@@ -125,7 +125,7 @@ namespace Piaaria.TrailerStudio.Editor
                 manifestLines.Add($"# Trailer Studio Batch Render — {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
                 manifestLines.Add(RunOperatorStressSequence(director));
 
-                var clipResults = RecordAllTakesSync(director, includeAltCameras: true, saveValidationPngs: true);
+                var clipResults = RecordAllTakesSync(director, includeAltCameras: true, saveValidationPngs: true, skipExisting: true);
                 manifestLines.AddRange(clipResults);
 
                 string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
@@ -249,7 +249,8 @@ namespace Piaaria.TrailerStudio.Editor
         public static List<string> RecordAllTakesSync(
             TrailerDirector director,
             bool includeAltCameras = true,
-            bool saveValidationPngs = true)
+            bool saveValidationPngs = true,
+            bool skipExisting = false)
         {
             var results = new List<string>();
             if (director == null || director.profile == null)
@@ -259,17 +260,27 @@ namespace Piaaria.TrailerStudio.Editor
             }
 
             DisablePointLightShadowsForCleanAtlas();
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string outDir = Path.Combine(projectRoot, "Recordings", "Trailer");
 
             foreach (TrailerTakeId id in Enum.GetValues(typeof(TrailerTakeId)))
             {
                 string stemA = $"{id}_A";
-                results.Add(RecordTakeSync(director, id, TrailerCameraMode.CameraA, stemA, saveValidationPngs));
+                string pathA = Path.Combine(outDir, stemA + ".mp4");
+                if (skipExisting && File.Exists(pathA) && new FileInfo(pathA).Length > 100 * 1024)
+                    results.Add($"{stemA}: SKIPPED_EXISTING sizeKB={new FileInfo(pathA).Length / 1024}, path={pathA}");
+                else
+                    results.Add(RecordTakeSync(director, id, TrailerCameraMode.CameraA, stemA, saveValidationPngs));
 
                 var def = director.profile.GetTake(id);
                 if (includeAltCameras && def != null && def.hasCameraB)
                 {
                     string stemB = $"{id}_B";
-                    results.Add(RecordTakeSync(director, id, TrailerCameraMode.CameraB_Alt, stemB, saveValidationPngs));
+                    string pathB = Path.Combine(outDir, stemB + ".mp4");
+                    if (skipExisting && File.Exists(pathB) && new FileInfo(pathB).Length > 100 * 1024)
+                        results.Add($"{stemB}: SKIPPED_EXISTING sizeKB={new FileInfo(pathB).Length / 1024}, path={pathB}");
+                    else
+                        results.Add(RecordTakeSync(director, id, TrailerCameraMode.CameraB_Alt, stemB, saveValidationPngs));
                 }
             }
 
