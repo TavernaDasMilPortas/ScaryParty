@@ -5,6 +5,15 @@ Para alterações rotineiras de código, consulte o histórico do Git (`git log`
 
 ---
 
+## [2026-11-28] — Expansão Procedural da Cidade (Quadras, Praças e Mobiliário Urbano)
+- **Escopo:** `Assets/Piaaria/Scripts/City/{SpecialLots,UrbanProps,Editor}`, `CityGenerator.cs`, `CityConfig.cs`, `IntersectionBuilder.cs`, `TrafficLight.cs`, `MinimapPresenter.cs`, `MinimapRouteManager.cs`, `TrailerStudio/`, `ScaryPartyStudioWindow.cs`, `ModularCityPreviewWindow.Urban.cs`, `Art/City/Urban/`, `ScriptableObjects/City/Urban/` e `Assets/Piaaria/Scripts/City/Editor/Tests/`.
+- **Resumo:**
+  - Importados e normalizados os 13 assets urbanos (recuperando `arvore1.fbx` de `arvore1.blend1` via Blender 4.5), criados 15 materiais compartilhados `ScaryParty/Illustrate Stylized/Opaque` (GPU Instancing) e 18 ScriptableObjects (`UrbanPropCatalog`, 13 `UrbanPropDefinition`s, `DefaultCourtProfile`, `DefaultPlazaProfile`, `DefaultUrbanPropProfile`, `UrbanPropProfile_LowDensity`).
+  - Integrado planejamento determinístico antes da alocação de edifícios (`SpecialLotPlanner` + `CourtAssembler` + `PlazaAssembler`), solver de mobiliário de calçada com mapa espacial de ocupação (`UrbanOccupancyMap` + `UrbanPropPlacementSolver` + `StreetNameRegistry`), semáforo multilentes (`TrafficLight.SetupMultiLens`) e assinatura/manifesto determinístico FNV-1a (`_networkUrbanSignature` + `CityGenerationManifest`) compatíveis com modo legado (`enableUrbanExpansion = false`).
+  - Atualizados `DefaultCityConfig.asset`, `City config.asset` e `TrailerCityConfig.asset`, minimapa (`Praça`/`Quadra` + toggle `"Ruas"`), wizards Odin (`ScaryPartyStudioWindow` e `ModularCityPreviewWindow`), 6 suítes NUnit e bateria pura de 120 seeds (`0` erros); detalhamento e checks pendentes em [RELATORIO_EXPANSAO_CIDADE.md](Release/RELATORIO_EXPANSAO_CIDADE.md).
+
+---
+
 ## [2026-11-28] — Animation Studio 3D (ferramenta externa)
 - Visualizador WebGL local (Three.js), biblioteca de GLBs, câmera compartilhada A/B, playback/scrubbing, grade, wireframe, ossos e PNG.
 - CLI Blender/Python para inventário de rig e pesos, importação de objetos, script de pose explícito, cópias editáveis e exportação de pose avaliada ou animação. Originais preservados; arquivos locais ignorados pelo Git.
