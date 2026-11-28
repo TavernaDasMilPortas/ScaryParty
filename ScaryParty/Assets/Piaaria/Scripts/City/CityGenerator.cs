@@ -175,8 +175,14 @@ public class CityGenerator : NetworkBehaviour
     private ScaryParty.Navigation.Core.NavigationWorldManager _navWorldManager;
     private CityPopulationDirector _populationDirector;
     private ScaryParty.City.SpecialLots.SpecialLotPlanReport _lastSpecialLotReport;
+    private ScaryParty.City.UrbanProps.StreetNameRegistry _lastStreetNames;
+    private ScaryParty.City.UrbanProps.UrbanPropPlacementReport _lastUrbanPropReport;
+    private ScaryParty.City.UrbanProps.UrbanPropPlacementPlan _lastUrbanPropPlan;
 
     public ScaryParty.City.SpecialLots.SpecialLotPlanReport LastSpecialLotReport => _lastSpecialLotReport;
+    public ScaryParty.City.UrbanProps.StreetNameRegistry LastStreetNames => _lastStreetNames;
+    public ScaryParty.City.UrbanProps.UrbanPropPlacementReport LastUrbanPropReport => _lastUrbanPropReport;
+    public ScaryParty.City.UrbanProps.UrbanPropPlacementPlan LastUrbanPropPlan => _lastUrbanPropPlan;
 
     public static bool IsUrbanExpansionEnabled(CityConfig cfg)
     {
@@ -426,6 +432,9 @@ public class CityGenerator : NetworkBehaviour
         CityData = null;
         CurrentSeed = 0;
         _lastSpecialLotReport = null;
+        _lastStreetNames = null;
+        _lastUrbanPropReport = null;
+        _lastUrbanPropPlan = null;
         CityBuildingRegistry.Instance?.Clear();
         _populationDirector?.ClearPopulation();
         _populationDirector = null;
@@ -577,6 +586,17 @@ public class CityGenerator : NetworkBehaviour
             points = TryRecoverDeliveryMinimumAfterSpecialLots(points, rng, placementResult, seed, out allBuildings);
         }
         CityData.DeliveryPointCount = points.Count;
+
+        if (IsUrbanExpansionEnabled(config) && _urbanPropsRoot != null && config.urbanPropProfile != null && config.urbanPropProfile.enabled)
+        {
+            _lastStreetNames = ScaryParty.City.UrbanProps.StreetNameRegistry.Build(graph, config.urbanPropProfile, seed);
+            var occupancy = new ScaryParty.City.UrbanProps.UrbanOccupancyMap(4.0f);
+            occupancy.PopulateFromCity(CityData, config, placementResult, allBuildings, points);
+            _lastUrbanPropPlan = ScaryParty.City.UrbanProps.UrbanPropPlacementSolver.Solve(
+                CityData, config, allBuildings, points, _lastStreetNames, occupancy, seed);
+            _lastUrbanPropReport = _lastUrbanPropPlan.Report;
+            ScaryParty.City.UrbanProps.UrbanPropGenerator.Generate(_lastUrbanPropPlan, config, _urbanPropsRoot.transform);
+        }
 
         _pathfinder.Initialize(graph);
         _pathfinder.MaxAccessDistance = Mathf.Max(config.streetWidth + config.sidewalkWidth, 20f);

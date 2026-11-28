@@ -86,8 +86,8 @@ public class IntersectionBuilder : MonoBehaviour
                 }
 
                 float stopRadius = Mathf.Max(5.5f, config.streetWidth * 0.75f);
-                var tlGroupA = PlaceTrafficLight(node.worldPosition, config.streetWidth, rng, interObj.transform, controller, 0, northSouthEdges.ToArray(), stopRadius, new Vector3(1f, 0f, 1f));
-                var tlGroupB = PlaceTrafficLight(node.worldPosition, config.streetWidth, rng, interObj.transform, controller, 1, eastWestEdges.ToArray(), stopRadius, new Vector3(-1f, 0f, -1f));
+                var tlGroupA = PlaceTrafficLight(node.worldPosition, config.streetWidth, config, rng, interObj.transform, controller, 0, northSouthEdges.ToArray(), stopRadius, new Vector3(1f, 0f, 1f));
+                var tlGroupB = PlaceTrafficLight(node.worldPosition, config.streetWidth, config, rng, interObj.transform, controller, 1, eastWestEdges.ToArray(), stopRadius, new Vector3(-1f, 0f, -1f));
                 if (tlGroupA != null && tlGroupB != null)
                 {
                     tlGroupA.pairedLight = tlGroupB;
@@ -125,6 +125,7 @@ public class IntersectionBuilder : MonoBehaviour
     private TrafficLight PlaceTrafficLight(
         Vector3 center,
         float size,
+        CityConfig config,
         System.Random rng,
         Transform parent,
         IntersectionTrafficController controller,
@@ -133,8 +134,53 @@ public class IntersectionBuilder : MonoBehaviour
         float stopRadius,
         Vector3 cornerSign)
     {
+        float timeOffset = (float)rng.NextDouble() * 10f;
+        float groundY = 0.02f + (config != null && config.sidewalkHeight > 0f ? config.sidewalkHeight : 0.15f);
+
         GameObject tlObj = new GameObject(groupIndex == 0 ? "TrafficLight_GroupA" : "TrafficLight_GroupB");
         tlObj.transform.SetParent(parent);
+        tlObj.transform.position = new Vector3(
+            center.x + cornerSign.x * (size / 2.2f),
+            groundY,
+            center.z + cornerSign.z * (size / 2.2f));
+
+        TrafficLight tlComp = tlObj.AddComponent<TrafficLight>();
+        tlComp.controller = controller;
+        controller.RegisterTrafficLight(tlComp);
+
+        // Tenta instanciar o semáforo urbano multi-lente quando habilitado no catálogo
+        if (config != null && config.enableUrbanExpansion &&
+            config.urbanPropProfile != null && config.urbanPropProfile.useUrbanTrafficLightVisual &&
+            config.urbanCatalog != null &&
+            config.urbanCatalog.TryGetEnabled(ScaryParty.City.UrbanProps.UrbanPropCatalog.IdStreetTrafficLight, out var tlDef))
+        {
+            float visualYaw = groupIndex == 0 ? 180f : 90f;
+            GameObject visualInstance = ScaryParty.City.UrbanProps.UrbanPrefabRuntimeFactory.InstantiateProp(
+                tlDef, tlObj.transform.position, Quaternion.Euler(0f, visualYaw, 0f), tlObj.transform);
+
+            if (visualInstance != null)
+            {
+                Renderer redLens = FindLensRenderer(visualInstance.transform, "Cube.003");
+                Renderer yellowLens = FindLensRenderer(visualInstance.transform, "Cube.002");
+                Renderer greenLens = FindLensRenderer(visualInstance.transform, "Cube.001");
+
+                if (redLens != null && yellowLens != null && greenLens != null)
+                {
+                    tlComp.SetupMultiLens(redLens, yellowLens, greenLens, timeOffset, edgeIds, groupIndex, center, stopRadius);
+                    return tlComp;
+                }
+
+                Debug.LogWarning("[IntersectionBuilder] Prefab de semáforo urbano sem as 3 lentes (Cube.001/002/003); revertendo para visual legado.");
+                if (Application.isPlaying) Destroy(visualInstance);
+                else DestroyImmediate(visualInstance);
+            }
+            else
+            {
+                Debug.LogWarning("[IntersectionBuilder] Falha ao instanciar semáforo urbano; revertendo para visual legado.");
+            }
+        }
+
+        // Visual legado (Cylinder + Sphere) preservado para feature-off e fallback seguro
         tlObj.transform.position = center + new Vector3(cornerSign.x * (size / 2.2f), 0f, cornerSign.z * (size / 2.2f));
 
         GameObject pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -163,13 +209,23 @@ public class IntersectionBuilder : MonoBehaviour
             if (lensMat != null) sphereRend.sharedMaterial = lensMat;
         }
 
-        TrafficLight tlComp = tlObj.AddComponent<TrafficLight>();
-        tlComp.controller = controller;
-        controller.RegisterTrafficLight(tlComp);
-        tlComp.Setup(sphereRend, (float)rng.NextDouble() * 10f, edgeIds, groupIndex, center, stopRadius);
+        tlComp.Setup(sphereRend, timeOffset, edgeIds, groupIndex, center, stopRadius);
 
         if (Application.isPlaying) { Destroy(pole.GetComponent<Collider>()); Destroy(sphere.GetComponent<Collider>()); }
         else { DestroyImmediate(pole.GetComponent<Collider>()); DestroyImmediate(sphere.GetComponent<Collider>()); }
         return tlComp;
+    }
+
+    private static Renderer FindLensRenderer(Transform root, string partialName)
+    {
+        Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] != null && renderers[i].name.Contains(partialName))
+            {
+                return renderers[i];
+            }
+        }
+        return null;
     }
 }
