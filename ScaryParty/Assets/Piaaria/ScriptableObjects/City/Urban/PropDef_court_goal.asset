@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e70f6b60c3c5a5e429f208e4bca03460, type: 3}
+  m_Name: PropDef_court_goal
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.UrbanProps.UrbanPropDefinition
+  propId: court_goal
+  displayName: Gol de Quadra
+  category: 0
+  enabled: 1
+  prefab: {fileID: 0}
+  sourceModelFallback: {fileID: 919132149155446097, guid: 2bdea7ed0171f82d74f37eda28328fc2, type: 3}
+  visualScale: {x: 1, y: 1, z: 1}
+  visualPositionOffset: {x: 0, y: 0, z: 0}
+  visualRotationOffset: {x: 0, y: 90, z: 0}
+  autoCenterChildName: GOL
+  footprintSize: {x: 2.98, y: 1.54}
+  supportFootprintSize: {x: 2.98, y: 1.54}
+  clearanceMargin: 0.35
+  minFreeHeadHeight: 2.05
+  canopyOverhangSize: {x: 0, y: 0}
+  canopyClearanceHeight: 0
+  placementSide: 2
+  collisionMode: 0
+  allowedZones: 00000000010000000200000003000000
+  selectionWeight: 1.0
+  minSpacing: 6.0
+  castShadows: 1
+  materialRole: 134
+  visualCategoryId: Props
+  primaryMaterial: {fileID: 2100000, guid: 09480f401daa8e2f361b61e8813e4294, type: 2}
+  secondaryMaterial: {fileID: 2100000, guid: da17a48e1a27aa786d12ab7fb43fe889, type: 2}
+  tertiaryMaterial: {fileID: 0}
+  colliders:
+  - name: Post_Left
+    kind: 1
+    localCenter: {x: -1.43, y: 1.02, z: 0.71}
+    localSize: {x: 0.12, y: 2.04, z: 0.12}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  - name: Post_Right
+    kind: 1
+    localCenter: {x: 1.43, y: 1.02, z: 0.71}
+    localSize: {x: 0.12, y: 2.04, z: 0.12}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  - name: Crossbar
+    kind: 1
+    localCenter: {x: 0, y: 1.98, z: 0.71}
+    localSize: {x: 2.98, y: 0.12, z: 0.12}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  - name: Net_Back
+    kind: 1
+    localCenter: {x: 0, y: 1.0, z: -0.68}
+    localSize: {x: 2.86, y: 2.0, z: 0.16}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  - name: Net_Left
+    kind: 1
+    localCenter: {x: -1.41, y: 1.0, z: -0.02}
+    localSize: {x: 0.12, y: 2.0, z: 1.4}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  - name: Net_Right
+    kind: 1
+    localCenter: {x: 1.41, y: 1.0, z: -0.02}
+    localSize: {x: 0.12, y: 2.0, z: 1.4}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  anchors:
+  - anchorName: MouthCenter
+    localPosition: {x: 0, y: 0, z: 0.77}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+  - anchorName: BackExtent
+    localPosition: {x: 0, y: 0, z: -0.77}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+  measuredLocalBoundsCenter: {x: 0, y: 0, z: 0}
+  measuredLocalBoundsSize: {x: 0, y: 0, z: 0}
+  importStatusNotes: Pending Unity Editor prefab bake (runtime fallback ready)

@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04618e09a80c3dec4e474758d6089296, type: 3}
+  m_Name: UrbanPropProfile_LowDensity
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.UrbanProps.UrbanPropProfile
+  enabled: 1
+  densityMultiplier: 0.5
+  minWalkableSidewalkCorridor: 1.2
+  maxLotRecessDepth: 1.6
+  enableBusStops: 1
+  preferAvenuesForBusStops: 1
+  busStopMinSpacing: 65
+  busStopMaxSpacing: 95
+  busStopMinIntersectionDistance: 11
+  busStopMinDoorDistance: 4.5
+  maxBusStopsPerCity: 6
+  enableBikeRacks: 1
+  bikeRackMinSpacing: 22
+  bikeRackMinCornerDistance: 6
+  maxBikeRacksPerCity: 8
+  enableStreetSigns: 1
+  generate3DStreetNameText: 1
+  maxStreetSignsPerIntersection: 1
+  streetSignCornerOffset: 1
+  enableTrafficSigns: 1
+  trafficSignApproachDistance: 10
+  trafficSignMinSpacingFromLights: 3.5
+  trafficSignPlacementProbability: 0.4
+  useUrbanTrafficLightVisual: 1
+  castShadowsOnSmallProps: 0
+  streetNames:
+  - Av. Central
+  - Av. da Pizzaria
+  - Av. do Comércio
+  - Av. das Palmeiras
+  - Rua das Oliveiras
+  - Rua do Forno
+  - Rua da Meia-Noite
+  - Rua dos Pinheiros
+  - Rua Bela Vista
+  - Rua da Praça
+  - Rua da Quadra
+  - Rua São Lourenço
+  - Rua das Flores
+  - Rua do Mirante
+  - Alameda dos Ipês
+  - Alameda do Sol
+  - Travessa do Moinho
+  - Travessa da Lua
+  - Rua Sete de Setembro
+  - Rua XV de Novembro
+  - Rua Dom Pedro
+  - Rua Santa Clara
+  - Rua Monte Verde
+  - Rua Porto Alegre

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e70f6b60c3c5a5e429f208e4bca03460, type: 3}
+  m_Name: PropDef_court_fence_hole_01
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.UrbanProps.UrbanPropDefinition
+  propId: court_fence_hole_01
+  displayName: Grade Furada Variante 1 (2m)
+  category: 1
+  enabled: 1
+  prefab: {fileID: 0}
+  sourceModelFallback: {fileID: 919132149155446097, guid: a99742289a69fc02701cea072fb9d606, type: 3}
+  visualScale: {x: 1, y: 1, z: 1}
+  visualPositionOffset: {x: 0, y: 0, z: 0}
+  visualRotationOffset: {x: 0, y: 90, z: 0}
+  autoCenterChildName: grade_furada1
+  footprintSize: {x: 2.0, y: 0.12}
+  supportFootprintSize: {x: 2.0, y: 0.12}
+  clearanceMargin: 0.1
+  minFreeHeadHeight: 3.0
+  canopyOverhangSize: {x: 0, y: 0}
+  canopyClearanceHeight: 0
+  placementSide: 2
+  collisionMode: 0
+  allowedZones: 00000000010000000200000003000000
+  selectionWeight: 0.11
+  minSpacing: 0.0
+  castShadows: 1
+  materialRole: 134
+  visualCategoryId: Props
+  primaryMaterial: {fileID: 2100000, guid: da17a48e1a27aa786d12ab7fb43fe889, type: 2}
+  secondaryMaterial: {fileID: 0}
+  tertiaryMaterial: {fileID: 0}
+  colliders:
+  - name: FenceWall
+    kind: 1
+    localCenter: {x: 0, y: 1.5, z: 0}
+    localSize: {x: 2.0, y: 3.0, z: 0.1}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  anchors:
+  - anchorName: SegmentStart
+    localPosition: {x: -1, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+  - anchorName: SegmentEnd
+    localPosition: {x: 1, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+  measuredLocalBoundsCenter: {x: 0, y: 0, z: 0}
+  measuredLocalBoundsSize: {x: 0, y: 0, z: 0}
+  importStatusNotes: Pending Unity Editor prefab bake (runtime fallback ready)

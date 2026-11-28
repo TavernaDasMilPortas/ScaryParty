@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f70fda87f06fb1a32cdbd55ab00973a, type: 3}
+  m_Name: DefaultPlazaProfile
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.SpecialLots.PlazaProfile
+  enabled: 1
+  targetBlockShare: 0.12
+  minTargetCount: 1
+  minSameTypeDistance: 40
+  allowMixedBlocks: 1
+  allowedZones: 01000000000000000200000003000000
+  presets:
+  - presetId: Plaza_Linear
+    archetype: 0
+    usableLength: 20
+    usableWidth: 10
+    externalMargin: 1
+    selectionWeight: 0.25
+  - presetId: Plaza_Central
+    archetype: 1
+    usableLength: 22
+    usableWidth: 16
+    externalMargin: 1
+    selectionWeight: 0.3
+  - presetId: Plaza_Cross
+    archetype: 2
+    usableLength: 24
+    usableWidth: 18
+    externalMargin: 1
+    selectionWeight: 0.25
+  - presetId: Plaza_Corner
+    archetype: 3
+    usableLength: 16
+    usableWidth: 14
+    externalMargin: 1
+    selectionWeight: 0.2
+  walkwayWidth: 2
+  minBenches: 2
+  maxBenches: 6
+  minTreeSpacing: 3.5
+  minTreeEntranceClearance: 2.5
+  treeScaleMin: 0.92
+  treeScaleMax: 1.08
+  tree01Weight: 0.34
+  tree02Weight: 0.33
+  tree03Weight: 0.33
+  walkwayMaterial: {fileID: 2100000, guid: f64507ebaf23d8465fbf37bf2c50e57c, type: 2}
+  grassBedMaterial: {fileID: 2100000, guid: 55894ac5ee7dbd49aba89cf64c7ba9c2, type: 2}
+  curbMaterial: {fileID: 2100000, guid: e10e25597e8ad7a18d3256b15c30929b, type: 2}
