@@ -301,7 +301,11 @@ public class PlayerInteraction : NetworkBehaviour
         if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.fKey.isPressed)
             return true;
 #endif
+#if ENABLE_LEGACY_INPUT_MANAGER
         return Input.GetKey(KeyCode.F);
+#else
+        return false;
+#endif
     }
 
     private bool IsInteractEKeyHeld()
@@ -310,7 +314,11 @@ public class PlayerInteraction : NetworkBehaviour
         if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.eKey.isPressed)
             return true;
 #endif
+#if ENABLE_LEGACY_INPUT_MANAGER
         return Input.GetKey(KeyCode.E);
+#else
+        return false;
+#endif
     }
 
     private void StopAssistAlly()
@@ -648,20 +656,47 @@ public class PlayerInteraction : NetworkBehaviour
             }
         }
 
+        bool rawInteractOrWorkPressed = false;
+        bool rawPrimaryClickPressed = false;
 #if ENABLE_INPUT_SYSTEM
-        bool rawFCheck = (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.fKey.wasPressedThisFrame) || Input.GetKeyDown(KeyCode.F);
-#else
-        bool rawFCheck = Input.GetKeyDown(KeyCode.F);
+        if (UnityEngine.InputSystem.Keyboard.current != null &&
+            (UnityEngine.InputSystem.Keyboard.current.eKey.wasPressedThisFrame ||
+             UnityEngine.InputSystem.Keyboard.current.fKey.wasPressedThisFrame))
+        {
+            rawInteractOrWorkPressed = true;
+        }
+        if (UnityEngine.InputSystem.Mouse.current != null &&
+            UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            rawPrimaryClickPressed = true;
+        }
 #endif
-        if (rawFCheck)
+#if ENABLE_LEGACY_INPUT_MANAGER
+        if (!rawInteractOrWorkPressed && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F)))
+        {
+            rawInteractOrWorkPressed = true;
+        }
+        if (!rawPrimaryClickPressed && Input.GetMouseButtonDown(0))
+        {
+            rawPrimaryClickPressed = true;
+        }
+#endif
+        if (!ScaryParty.Pizzeria.Presentation.GameplayInputGate.IsLocked &&
+            (Cursor.lockState != CursorLockMode.Locked || Cursor.visible) &&
+            rawPrimaryClickPressed)
+        {
+            ScaryParty.Pizzeria.Presentation.GameplayInputGate.TryRelockGameplayCursor();
+        }
+
+        if (rawInteractOrWorkPressed)
         {
             if (ScaryParty.Pizzeria.Presentation.GameplayInputGate.IsLocked)
             {
-                Debug.LogWarning("[PlayerInteraction] Tecla F pressionada mas GameplayInputGate estÃ¡ BLOQUEADO!");
+                Debug.LogWarning("[PlayerInteraction] Tecla E/F pressionada mas GameplayInputGate está BLOQUEADO!");
             }
             else if (Cursor.lockState != CursorLockMode.Locked || Cursor.visible)
             {
-                Debug.LogWarning($"[PlayerInteraction] Tecla F pressionada mas cursor nÃ£o estÃ¡ bloqueado na janela (lockState={Cursor.lockState}, visible={Cursor.visible})! Clique na tela do jogo.");
+                Debug.LogWarning($"[PlayerInteraction] Tecla E/F pressionada mas cursor não está bloqueado na janela (lockState={Cursor.lockState}, visible={Cursor.visible})! Clique na tela do jogo.");
             }
         }
 
@@ -1197,12 +1232,14 @@ public class PlayerInteraction : NetworkBehaviour
             if (UnityEngine.InputSystem.Keyboard.current.fKey.wasPressedThisFrame) workPressed = true;
             if (UnityEngine.InputSystem.Keyboard.current.iKey.wasPressedThisFrame) InspectBag();
         }
+#if ENABLE_LEGACY_INPUT_MANAGER
         else
         {
             if (Input.GetKeyDown(KeyCode.I)) InspectBag();
             if (Input.GetKeyDown(KeyCode.E)) interactPressed = true;
             if (Input.GetKeyDown(KeyCode.F)) workPressed = true;
         }
+#endif
 
         if (interactPressed && _currentInteractable != null)
         {

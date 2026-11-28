@@ -214,7 +214,30 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 using(new EditorGUI.DisabledScope(prop.name=="id"))
                     DrawProperty(prop);
             }
-            if (so.ApplyModifiedProperties()) PizzeriaContentStudioSession.NotifySessionChanged();
+            if (so.ApplyModifiedProperties())
+            {
+                if (Selected is IngredientDef editedIng)
+                {
+                    var stage = editedIng.requiresPrep
+                        ? ScaryParty.Pizzeria.Domain.Types.ProcessingStage.Raw
+                        : ScaryParty.Pizzeria.Domain.Types.ProcessingStage.Prepared;
+                    var existingProf = PizzaVisualCatalog.Instance.FindConfiguredProfile(editedIng.id, stage);
+                    if (existingProf != null && existingProf.unitPrefab != editedIng.pizzaVisualPrefab)
+                    {
+                        existingProf.unitPrefab = editedIng.pizzaVisualPrefab;
+                        EditorUtility.SetDirty(existingProf);
+                    }
+                    PizzaVisualCatalog.Instance.InvalidateCache();
+                    PizzaVisualPreviewWindow.NotifyProfileChanged();
+                }
+                else if (Selected is PizzaIngredientVisualProfile editedPizzaProf)
+                {
+                    PizzaVisualCatalog.SyncPizzaPrefabWithIngredientDef(editedPizzaProf.ingredientId, editedPizzaProf.unitPrefab);
+                    PizzaVisualCatalog.Instance.InvalidateCache();
+                    PizzaVisualPreviewWindow.NotifyProfileChanged();
+                }
+                PizzeriaContentStudioSession.NotifySessionChanged();
+            }
         }
         private static void DrawProperty(SerializedProperty prop)
         {

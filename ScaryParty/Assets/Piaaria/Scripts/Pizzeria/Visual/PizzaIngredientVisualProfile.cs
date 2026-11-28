@@ -20,13 +20,25 @@ namespace ScaryParty.Pizzeria.Visual
         [Header("Modo de Posicionamento Espacial")]
         public PizzaPlacementMode placementMode = PizzaPlacementMode.Sliced;
 
-        [Header("Prefab e Materiais")]
+        [Header("Prefab, Transformação Base e Materiais")]
+        [Tooltip("Modelo 3D posicionado na pizza (fatia unitária ou camada). Se vazio, usa pizzaVisualPrefab do IngredientDef ou malha procedural.")]
         public GameObject unitPrefab;
         public Material overrideMaterial;
+        [Tooltip("Deslocamento local adicional aplicado ao modelo 3D na pizza")]
+        public Vector3 unitPositionOffset = Vector3.zero;
+        [Tooltip("Rotação Euler adicional do modelo 3D (útil para corrigir eixo de exportação FBX/Blender)")]
+        public Vector3 unitRotationEulerOffset = Vector3.zero;
+        [Tooltip("Escala base multiplicadora aplicada ao modelo 3D na pizza")]
+        public Vector3 unitBaseScale = Vector3.one;
         public Color tintColor = Color.white;
         public Color bakedTintColor = new Color(0.85f, 0.65f, 0.40f);
         public Color burnedTintColor = new Color(0.15f, 0.12f, 0.12f);
         public bool tintOnBake = true;
+
+        public Vector3 EffectiveUnitBaseScale =>
+            (unitBaseScale.x == 0f && unitBaseScale.y == 0f && unitBaseScale.z == 0f)
+                ? Vector3.one
+                : unitBaseScale;
 
         [Header("Parâmetros do Modo Sliced (Fatiado)")]
         [Min(1)] public int piecesPerPortion = 4;
