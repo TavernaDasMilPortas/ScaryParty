@@ -170,8 +170,19 @@ public class CityGenerator : NetworkBehaviour
     private GameObject _markingsRoot;
     private GameObject _crosswalksRoot;
     private GameObject _pedestriansRoot;
+    private GameObject _specialLotsRoot;
+    private GameObject _urbanPropsRoot;
     private ScaryParty.Navigation.Core.NavigationWorldManager _navWorldManager;
     private CityPopulationDirector _populationDirector;
+    private ScaryParty.City.SpecialLots.SpecialLotPlanReport _lastSpecialLotReport;
+
+    public ScaryParty.City.SpecialLots.SpecialLotPlanReport LastSpecialLotReport => _lastSpecialLotReport;
+
+    public static bool IsUrbanExpansionEnabled(CityConfig cfg)
+    {
+        return cfg != null && cfg.enableUrbanExpansion &&
+               (cfg.urbanCatalog != null || cfg.courtProfile != null || cfg.plazaProfile != null || cfg.urbanPropProfile != null);
+    }
 
     public override void OnNetworkSpawn()
     {
@@ -414,11 +425,12 @@ public class CityGenerator : NetworkBehaviour
 
         CityData = null;
         CurrentSeed = 0;
+        _lastSpecialLotReport = null;
         CityBuildingRegistry.Instance?.Clear();
         _populationDirector?.ClearPopulation();
         _populationDirector = null;
         _navWorldManager = null;
-        _cityRoot = _streetsRoot = _blocksRoot = _intersectionsRoot = _deliveryPointsRoot = _trafficRoot = _eventsRoot = _markingsRoot = _crosswalksRoot = _pedestriansRoot = null;
+        _cityRoot = _streetsRoot = _blocksRoot = _intersectionsRoot = _deliveryPointsRoot = _trafficRoot = _eventsRoot = _markingsRoot = _crosswalksRoot = _pedestriansRoot = _specialLotsRoot = _urbanPropsRoot = null;
         _trafficManager = null;
         _eventManager = null;
 
@@ -430,6 +442,33 @@ public class CityGenerator : NetworkBehaviour
     {
         if (IsSpawned && !IsServer) return;
         GenerateCity();
+    }
+
+    /// <summary>
+    /// Regenera a cidade preservando a mesma seed (sem sortear uma nova e sem alterar o asset de config).
+    /// </summary>
+    public void RegenerateSameSeed(int? explicitSeed = null)
+    {
+        if (config == null || (IsSpawned && !IsServer)) return;
+
+        int useSeed = explicitSeed ?? (CurrentSeed != 0 ? CurrentSeed : (config.seed != 0 ? config.seed : 12345));
+        ClearLocalCity();
+
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            if (IsServer)
+            {
+                _blockedEdges.Clear();
+                _networkSeed.Value = useSeed;
+                _closureRevision.Value++;
+                GenerateLocally(useSeed);
+                ClientGenerateCityClientRpc(useSeed);
+            }
+        }
+        else
+        {
+            GenerateLocally(useSeed);
+        }
     }
 
     public CityGraphPathfinder GetPathfinder() => _pathfinder;
@@ -515,6 +554,11 @@ public class CityGenerator : NetworkBehaviour
             GeneratePizzariaLegacy();
         }
 
+        if (IsUrbanExpansionEnabled(config) && _specialLotsRoot != null && CityData.specialLots != null && CityData.specialLots.Count > 0)
+        {
+            ScaryParty.City.SpecialLots.SpecialLotGenerator.Generate(CityData.specialLots, config, _specialLotsRoot.transform);
+        }
+
         _intersectionBuilder.BuildIntersections(graph, config, rng, _intersectionsRoot.transform, resolvedIntersectionMat);
 
         if (_markingsRoot != null)
@@ -528,6 +572,10 @@ public class CityGenerator : NetworkBehaviour
 
         CityBuilding[] allBuildings = _blocksRoot.GetComponentsInChildren<CityBuilding>();
         List<DeliveryPoint> points = _deliveryPointPlacer.PlaceDeliveryPoints(CityData.blocks.ToArray(), allBuildings, config, rng, _deliveryPointsRoot.transform);
+        if (IsUrbanExpansionEnabled(config) && points.Count < config.minimumDeliveryPoints && CityData.specialLots != null && CityData.specialLots.Count > 0)
+        {
+            points = TryRecoverDeliveryMinimumAfterSpecialLots(points, rng, placementResult, seed, out allBuildings);
+        }
         CityData.DeliveryPointCount = points.Count;
 
         _pathfinder.Initialize(graph);
@@ -925,9 +973,8 @@ public class CityGenerator : NetworkBehaviour
                 pizzariaRot = Quaternion.LookRotation(entranceDir, Vector3.up)
                               * Quaternion.Inverse(Quaternion.LookRotation(frontLocal3, Vector3.up));
 
-                // Use world-space bounds so rotation of the old building doesn't matter.
-                Renderer rend = bestBuilding.GetComponent<Renderer>();
-                Bounds bnd = rend != null ? rend.bounds : new Bounds(buildingPos, bestBuilding.transform.localScale);
+                // Use world-space bounds (including modular child renderers) so rotation/scale don't matter.
+                Bounds bnd = ComputeCompositeRendererBounds(bestBuilding.gameObject, bestBuilding.transform.localScale);
 
                 // Farthest extent of the old building in entranceDir = street edge
                 float dotCenter = Vector3.Dot(bnd.center, entranceDir);
@@ -962,8 +1009,7 @@ public class CityGenerator : NetworkBehaviour
                 foreach (var b in remainingBuildings)
                 {
                     if (b == null) continue;
-                    Renderer bRend = b.GetComponent<Renderer>();
-                    Bounds bBounds = bRend != null ? bRend.bounds : new Bounds(b.transform.position, b.transform.localScale);
+                    Bounds bBounds = ComputeCompositeRendererBounds(b.gameObject, b.transform.localScale);
                     
                     if (pizzeriaBounds.Intersects(bBounds))
                     {
@@ -1256,6 +1302,8 @@ public class CityGenerator : NetworkBehaviour
         _markingsRoot = new GameObject("Markings");
         _crosswalksRoot = new GameObject("Crosswalks");
         _pedestriansRoot = new GameObject("Pedestrians");
+        _specialLotsRoot = new GameObject("SpecialLots");
+        _urbanPropsRoot = new GameObject("UrbanProps");
 
         _markingsRoot.transform.SetParent(_cityRoot.transform);
         _crosswalksRoot.transform.SetParent(_cityRoot.transform);
@@ -1267,6 +1315,8 @@ public class CityGenerator : NetworkBehaviour
         _deliveryPointsRoot.transform.SetParent(_cityRoot.transform);
         _trafficRoot.transform.SetParent(_cityRoot.transform);
         _eventsRoot.transform.SetParent(_cityRoot.transform);
+        _specialLotsRoot.transform.SetParent(_cityRoot.transform);
+        _urbanPropsRoot.transform.SetParent(_cityRoot.transform);
     }
 
     private void EnsureSubGenerators()
@@ -1338,6 +1388,8 @@ public class CityGenerator : NetworkBehaviour
         placementResult = null;
         CityGenLogger.StartLog();
         CityData.blocks = new List<BlockInfo>();
+        CityData.specialLots.Clear();
+        _lastSpecialLotReport = null;
 
         // PASS 1: Generate all BlockInfo geometry
         foreach (Vector3[] rawPoly in blockPolygons)
@@ -1400,6 +1452,8 @@ public class CityGenerator : NetworkBehaviour
             CityData.blocks.Add(block);
         }
 
+        int pizzeriaFallbackBlockIndex = -1;
+
         // Identify and reserve Pizzeria block before filling buildings
         if (config.pizzariaInsideBlock && CityData.blocks.Count > 0)
         {
@@ -1414,14 +1468,15 @@ public class CityGenerator : NetworkBehaviour
                 CityData.pizzariaRotation = placementResult.rotation;
                 CityData.bancadaPosition = placementResult.bancadaPosition;
                 CityData.hasPizzariaReserved = true;
-                Debug.Log($"[CityGenerator] âœ… Pizzaria reservada com sucesso na quadra {placementResult.blockIndex}!");
+                Debug.Log($"[CityGenerator] ✅ Pizzaria reservada com sucesso na quadra {placementResult.blockIndex}!");
             }
             else
             {
-                // Fallback legado de Ã­ndice se o solver nÃ£o encontrar quadra
+                // Fallback legado de índice se o solver não encontrar quadra
                 int bestBlock = FindBestPizzariaBlock();
                 if (bestBlock >= 0)
                 {
+                    pizzeriaFallbackBlockIndex = bestBlock;
                     BlockInfo pBlock = CityData.blocks[bestBlock];
                     pBlock.hasPizzaria = true;
                     CityData.blocks[bestBlock] = pBlock;
@@ -1430,18 +1485,165 @@ public class CityGenerator : NetworkBehaviour
             }
         }
 
-        // PASS 2: Fill Blocks (respeitando reservas da pizzaria)
+        bool urbanEnabled = IsUrbanExpansionEnabled(config);
+        int activeCitySeed = seedOverride ?? CurrentSeed;
+        if (urbanEnabled)
+        {
+            var plannedLots = ScaryParty.City.SpecialLots.SpecialLotPlanner.PlanLots(
+                CityData.blocks,
+                config,
+                placementResult,
+                pizzeriaFallbackBlockIndex,
+                activeCitySeed,
+                out _lastSpecialLotReport);
+            if (plannedLots != null && plannedLots.Count > 0)
+            {
+                CityData.specialLots.AddRange(plannedLots);
+            }
+        }
+
+        // PASS 2: Fill Blocks (respeitando reservas da pizzaria e lotes especiais sem mutar placementResult)
         for (int i = 0; i < CityData.blocks.Count; i++)
         {
             BlockInfo block = CityData.blocks[i];
             CityGenLogger.StartBlock(i, block.area, block.polygon.Length);
-            var reserved = (placementResult != null && placementResult.success && i == placementResult.blockIndex)
-                ? placementResult.reservedOBBs
-                : null;
-            _blockFiller.FillBlock(block, config, rng, _blocksRoot.transform, buildingMaterials, i, reserved, sidewalkMaterial, seedOverride ?? CurrentSeed);
+
+            List<BlockFiller.OBB2D> blockReserved;
+            if (!urbanEnabled)
+            {
+                blockReserved = (placementResult != null && placementResult.success && i == placementResult.blockIndex)
+                    ? placementResult.reservedOBBs
+                    : null;
+            }
+            else
+            {
+                blockReserved = BuildCombinedReservationsForBlock(i, placementResult, CityData.specialLots);
+            }
+
+            _blockFiller.FillBlock(block, config, rng, _blocksRoot.transform, buildingMaterials, i, blockReserved, sidewalkMaterial, activeCitySeed);
         }
         
         CityGenLogger.SaveLog();
+    }
+
+    private static List<BlockFiller.OBB2D> BuildCombinedReservationsForBlock(
+        int blockIndex,
+        ScaryParty.City.PlacementResult placementResult,
+        List<ScaryParty.City.SpecialLots.SpecialLotLayout> specialLots)
+    {
+        List<BlockFiller.OBB2D> copy = null;
+        if (placementResult != null && placementResult.success && blockIndex == placementResult.blockIndex && placementResult.reservedOBBs != null)
+        {
+            copy = new List<BlockFiller.OBB2D>(placementResult.reservedOBBs);
+        }
+
+        if (specialLots != null)
+        {
+            for (int s = 0; s < specialLots.Count; s++)
+            {
+                var lot = specialLots[s];
+                if (lot == null || lot.blockIndex != blockIndex) continue;
+                copy ??= new List<BlockFiller.OBB2D>();
+                copy.Add(lot.reservedLotOBB);
+                if (lot.accessCorridorOBBs != null)
+                {
+                    copy.AddRange(lot.accessCorridorOBBs);
+                }
+            }
+        }
+
+        return copy;
+    }
+
+    private static Bounds ComputeCompositeRendererBounds(GameObject target, Vector3 fallbackScale)
+    {
+        if (target == null) return new Bounds(Vector3.zero, fallbackScale);
+        Renderer direct = target.GetComponent<Renderer>();
+        if (direct != null) return direct.bounds;
+
+        Renderer[] children = target.GetComponentsInChildren<Renderer>(true);
+        if (children != null && children.Length > 0)
+        {
+            Bounds combined = children[0].bounds;
+            for (int i = 1; i < children.Length; i++)
+            {
+                if (children[i] != null) combined.Encapsulate(children[i].bounds);
+            }
+            return combined;
+        }
+        return new Bounds(target.transform.position, fallbackScale);
+    }
+
+    private List<DeliveryPoint> TryRecoverDeliveryMinimumAfterSpecialLots(
+        List<DeliveryPoint> currentPoints,
+        System.Random rng,
+        ScaryParty.City.PlacementResult placementResult,
+        int activeCitySeed,
+        out CityBuilding[] refreshedBuildings)
+    {
+        refreshedBuildings = _blocksRoot.GetComponentsInChildren<CityBuilding>();
+        if (CityData == null || CityData.specialLots == null || CityData.specialLots.Count == 0)
+        {
+            return currentPoints;
+        }
+
+        var affectedBlocks = new HashSet<int>();
+        while (CityData.specialLots.Count > 0)
+        {
+            var dropped = CityData.specialLots[CityData.specialLots.Count - 1];
+            CityData.specialLots.RemoveAt(CityData.specialLots.Count - 1);
+            if (dropped != null)
+            {
+                affectedBlocks.Add(dropped.blockIndex);
+                if (_specialLotsRoot != null)
+                {
+                    Transform existingLot = FindRecursive(_specialLotsRoot.transform, dropped.lotId);
+                    if (existingLot != null)
+                    {
+                        if (Application.isPlaying) Destroy(existingLot.gameObject);
+                        else DestroyImmediate(existingLot.gameObject);
+                    }
+                }
+            }
+        }
+
+        foreach (int blkIdx in affectedBlocks)
+        {
+            if (blkIdx < 0 || blkIdx >= CityData.blocks.Count) continue;
+            Transform oldBlk = _blocksRoot.transform.Find($"Block_{blkIdx}");
+            if (oldBlk != null)
+            {
+                if (Application.isPlaying) Destroy(oldBlk.gameObject);
+                else DestroyImmediate(oldBlk.gameObject);
+            }
+
+            List<BlockFiller.OBB2D> pizzeriaOnly = BuildCombinedReservationsForBlock(blkIdx, placementResult, null);
+            _blockFiller.FillBlock(CityData.blocks[blkIdx], config, rng, _blocksRoot.transform, buildingMaterials, blkIdx, pizzeriaOnly, sidewalkMaterial, activeCitySeed);
+        }
+
+        for (int i = 0; i < currentPoints.Count; i++)
+        {
+            if (currentPoints[i] == null) continue;
+            if (Application.isPlaying) Destroy(currentPoints[i].gameObject);
+            else DestroyImmediate(currentPoints[i].gameObject);
+        }
+
+        refreshedBuildings = _blocksRoot.GetComponentsInChildren<CityBuilding>();
+        Debug.LogWarning("[CityGenerator] Lotes especiais removidos em passagem única de recuperação para garantir mínimo de entregas.");
+        return _deliveryPointPlacer.PlaceDeliveryPoints(CityData.blocks.ToArray(), refreshedBuildings, config, rng, _deliveryPointsRoot.transform);
+    }
+
+    private static Transform FindRecursive(Transform root, string targetName)
+    {
+        if (root == null || string.IsNullOrEmpty(targetName)) return null;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform c = root.GetChild(i);
+            if (c.name == targetName) return c;
+            Transform nested = FindRecursive(c, targetName);
+            if (nested != null) return nested;
+        }
+        return null;
     }
 
     private Vector3[] InsetPolygon(Vector3[] poly, float inset)
