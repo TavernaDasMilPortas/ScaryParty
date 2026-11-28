@@ -300,6 +300,7 @@ public class CityGenerator : NetworkBehaviour
         GameObject staticCity = GameObject.Find("__City__");
         if (staticCity != null)
         {
+            staticCity.GetComponent<ScaryParty.Navigation.Core.NavigationWorldManager>()?.InvalidateNavigation();
             staticCity.SetActive(false);
             Destroy(staticCity);
         }
@@ -388,6 +389,7 @@ public class CityGenerator : NetworkBehaviour
         OnClosuresChanged?.Invoke();
         if (_cityRoot != null)
         {
+            _cityRoot.GetComponent<ScaryParty.Navigation.Core.NavigationWorldManager>()?.InvalidateNavigation();
             _cityRoot.SetActive(false);
             if (Application.isPlaying) Destroy(_cityRoot);
             else DestroyImmediate(_cityRoot);
@@ -396,6 +398,7 @@ public class CityGenerator : NetworkBehaviour
         GameObject oldCity = _cityRoot == null ? GameObject.Find("__City__") : null;
         if (oldCity != null)
         {
+            oldCity.GetComponent<ScaryParty.Navigation.Core.NavigationWorldManager>()?.InvalidateNavigation();
             oldCity.SetActive(false);
             if (Application.isPlaying) Destroy(oldCity);
             else DestroyImmediate(oldCity);

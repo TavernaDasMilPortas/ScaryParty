@@ -38,7 +38,11 @@ namespace ScaryParty.Navigation.Core
             InvalidateNavigation();
             if (Instance == this) Instance = null;
         }
-        private void OnDestroy() { if (Instance == this) Instance = null; }
+        private void OnDestroy()
+        {
+            InvalidateNavigation();
+            if (Instance == this) Instance = null;
+        }
 
         public static NavigationWorldManager EnsureInstance()
         {
@@ -151,7 +155,8 @@ namespace ScaryParty.Navigation.Core
                     size = new Vector3(Mathf.Max(1.2f, crossing.crossingWidth), 2f, delta.magnitude + 0.4f)
                 });
             }
-            if (ExteriorSources == 0 || (_expectPizzeria && InteriorSources == 0))
+            bool hasInteriorFloor = sources.Exists(x => x.area == NavMesh.GetAreaFromName(NavigationRegion.AreaPizzeriaInterior));
+            if (ExteriorSources == 0 || (_expectPizzeria && !hasInteriorFloor))
             {
                 LastBuildStatus = "Missing required navigation sources";
                 Debug.LogError("[Navigation] " + LastBuildStatus);
@@ -184,7 +189,7 @@ namespace ScaryParty.Navigation.Core
                 var identity = t.GetComponent<PizzeriaNodeIdentity>();
                 if (identity != null && identity.category == PizzeriaHierarchyCategory.Architecture_Floors) return true;
                 string n = t.name.ToLowerInvariant();
-                if (n == "floor" || n.StartsWith("floor_") || n.StartsWith("piso") || n.StartsWith("chao") || n.StartsWith("chão")) return true;
+                if (n == "parkinglotpad" || n == "floor" || n.StartsWith("floor_") || n.StartsWith("piso") || n.StartsWith("chao") || n.StartsWith("chão")) return true;
             }
             return false;
         }
@@ -198,7 +203,7 @@ namespace ScaryParty.Navigation.Core
                     identity.category == PizzeriaHierarchyCategory.Utensils ||
                     identity.category == PizzeriaHierarchyCategory.Anchors)) return true;
                 string n = t.name.ToLowerInvariant();
-                if (ContainsAny(n, "abertura", "ceiling", "tetosgerados", "roof_", "utensil", "ingredient", "ingrediente", "spawnanchor", "workpoint", "interactionanchor")) return true;
+                if (ContainsAny(n, "abertura", "ceiling", "tetosgerados", "roof_", "deliverymotorcycle", "stripeleft", "striperight", "utensil", "ingredient", "ingrediente", "spawnanchor", "workpoint", "interactionanchor")) return true;
             }
             return false;
         }
@@ -226,7 +231,7 @@ namespace ScaryParty.Navigation.Core
                 bool ground = !interior && (n.StartsWith("blockground") || n.StartsWith("sidewalk") ||
                     n.StartsWith("street") || n.StartsWith("road") || n.StartsWith("intersection") ||
                     n.Contains("parkingfloor") || n.Contains("courtground") || n.Contains("plazaground"));
-                int area = floor ? NavMesh.GetAreaFromName(NavigationRegion.AreaPizzeriaInterior) :
+                int area = floor ? NavMesh.GetAreaFromName(n == "parkinglotpad" ? NavigationRegion.AreaSidewalk : NavigationRegion.AreaPizzeriaInterior) :
                     ground ? NavMesh.GetAreaFromName(NavigationRegion.AreaSidewalk) : 1;
                 if (TryColliderSource(c, area, out var source))
                 {
@@ -312,6 +317,7 @@ namespace ScaryParty.Navigation.Core
         public void InvalidateNavigation()
         {
             _isReady = false;
+            LastBuildStatus = "Not built";
             StopAllCoroutines();
             if (_operation != null && !_operation.isDone && _data != null) NavMeshBuilder.Cancel(_data);
             _operation = null;

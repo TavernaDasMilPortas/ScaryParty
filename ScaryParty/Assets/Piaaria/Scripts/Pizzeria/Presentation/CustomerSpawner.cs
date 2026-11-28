@@ -280,6 +280,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
             // Garantir que todos os balcões, bancadas e equipamentos da pizzaria possuam NavMeshObstacle com carving ativo
             // (preservando livre a portinhola de passagem "abertura" / "balcaopabertura")
+            bool usesManagedCity = FindFirstObjectByType<CityGenerator>() != null;
             var allSceneTransforms = root.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < allSceneTransforms.Length; i++)
             {
@@ -306,7 +307,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 {
                     // The managed bake already includes real static colliders. Avoid an extra
                     // generated bounding box over the same geometry (especially rotated counters).
-                    if (FindFirstObjectByType<CityGenerator>() != null && t.GetComponent<Collider>() != null) continue;
+                    if (usesManagedCity && t.GetComponent<Collider>() != null) continue;
                     var obs = t.GetComponent<NavMeshObstacle>();
                     if (obs == null)
                     {

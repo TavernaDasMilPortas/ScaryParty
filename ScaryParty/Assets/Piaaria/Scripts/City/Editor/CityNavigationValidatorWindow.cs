@@ -52,7 +52,13 @@ namespace ScaryParty.City.Editor
         private static Vector3 FindEntrance()
         {
             var root = UnityEngine.Object.FindFirstObjectByType<ScaryParty.Pizzeria.Composition.PizzeriaRoot>();
-            return root != null && root.entranceAnchor != null ? root.entranceAnchor.position : Vector3.zero;
+            if (root == null) return Vector3.zero;
+            if (root.entranceAnchor != null) return root.entranceAnchor.position;
+            var footprint = root.GetComponent<ScaryParty.Pizzeria.Composition.PizzeriaFootprint>();
+            if (footprint != null && footprint.entranceAnchor != null) return footprint.entranceAnchor.position;
+            foreach (var child in root.GetComponentsInChildren<Transform>())
+                if (child.name == "EntranceAnchor") return child.position;
+            return Vector3.zero;
         }
 
         [Button("Validar Cidade Atual no Scene", ButtonSizes.Large)]
@@ -77,6 +83,8 @@ namespace ScaryParty.City.Editor
 
             Vector3 pizzeriaEntrance = FindEntrance();
 
+            var manager = NavigationWorldManager.Instance;
+            if (manager == null || !manager.IsReady) { validationStatus = "NavMesh não pronto. Reconstrua antes de validar."; return; }
             var report = NavigationValidationService.ValidateCityNavigation(pizzeriaEntrance, buildings);
 
             validEntrancesOnNavMesh = report.ValidEntrances;
@@ -108,6 +116,7 @@ namespace ScaryParty.City.Editor
 
                 var buildings = UnityEngine.Object.FindObjectsByType<CityBuilding>(FindObjectsSortMode.None);
                 Vector3 pEntrance = FindEntrance();
+                if (NavigationWorldManager.Instance == null || !NavigationWorldManager.Instance.IsReady) continue;
                 var report = NavigationValidationService.ValidateCityNavigation(pEntrance, buildings);
 
                 if (report.PizzeriaReachable && report.TotalBuildings > 0 && report.ReachableEntrancesToPizzeria == report.TotalBuildings)
