@@ -4,7 +4,7 @@ using ScaryParty.Player;
 
 namespace ScaryParty.Pizzeria.Presentation
 {
-    public enum AttachmentEndpoint { Head, Tail, Custom }
+    public enum AttachmentEndpoint { Head = 0, Tail = 1, Custom = 2, Center = 3, Socket = 4 }
 
     [Serializable]
     public struct BoneAttachmentBinding
@@ -20,8 +20,35 @@ namespace ScaryParty.Pizzeria.Presentation
         [Tooltip("Ponto local personalizado, independente do offset do item.")]
         public Vector3 customLocal;
 
-        public Vector3 Point => endpoint == AttachmentEndpoint.Tail ? tailLocal :
-            endpoint == AttachmentEndpoint.Custom ? customLocal : Vector3.zero;
+        [Tooltip("Perfil de calibração compartilhado, opcional. Os offsets legados permanecem válidos.")]
+        public BoneEndpointProfile endpointProfile;
+        public bool useSharedTail;
+        public string socketName;
+
+        public Vector3 ResolvedTail
+        {
+            get
+            {
+                var entry = useSharedTail && endpointProfile != null ? endpointProfile.FindBone(bonePath) : null;
+                return entry != null && entry.source != BoneEndpointSource.Unknown ? entry.tailLocal : tailLocal;
+            }
+        }
+        public Vector3 Point
+        {
+            get
+            {
+                switch (endpoint)
+                {
+                    case AttachmentEndpoint.Tail: return ResolvedTail;
+                    case AttachmentEndpoint.Center: return ResolvedTail * .5f;
+                    case AttachmentEndpoint.Custom: return customLocal;
+                    case AttachmentEndpoint.Socket:
+                        var socket = endpointProfile != null ? endpointProfile.FindSocket(socketName, bonePath) : null;
+                        return socket != null ? socket.localPosition : customLocal;
+                    default: return Vector3.zero;
+                }
+            }
+        }
 
         public Transform Resolve(Transform characterRoot)
         {

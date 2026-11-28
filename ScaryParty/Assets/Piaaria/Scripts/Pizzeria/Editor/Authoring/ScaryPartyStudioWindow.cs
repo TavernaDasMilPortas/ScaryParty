@@ -125,7 +125,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             Pair<IngredientDef>("Ingredientes"),Pair<ToolDef>("Utensílios"),Pair<StationDef>("Bancadas"),
             Pair<StationSlotLayoutAsset>("Layouts de slots"),Pair<ProcessDef>("Processos"),Pair<RecipeDef>("Receitas"),
             Pair<SupplyItemDef>("Suprimentos"),Pair<UpgradeDef>("Melhorias"),Pair<CustomerTraitDef>("Traços de clientes"),
-            Pair<ItemPresentationProfile>("Perfis de apresentação"),Pair<PizzaIngredientVisualProfile>("Perfis de toppings"),
+            Pair<ItemPresentationProfile>("Perfis de apresentação"),Pair<BoneEndpointProfile>("Calibração de bones"),Pair<PizzaIngredientVisualProfile>("Perfis de toppings"),
             Pair<PizzeriaRunPreset>("Presets de run"),Pair<NightConfig>("Noites"),Pair<PizzeriaConfig>("Configurações"),
             Pair<RunBalancingCatalog>("Catálogos de balanceamento"),Pair<ItemPresentationCatalog>("Catálogos de apresentação"),
             Pair<PizzaCompositionRules>("Regras de composição"),Pair<PizzeriaAppearanceProfile>("Aparência")
