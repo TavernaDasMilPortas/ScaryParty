@@ -54,7 +54,7 @@ namespace ScaryParty.City.SpecialLots
                     }
                     else
                     {
-                        go = CreateFallbackLotRoot(lot, groundY, plazasGroup);
+                        go = PlazaAssembler.AssemblePlaza(lot, config, groundY, plazasGroup);
                     }
                 }
 
