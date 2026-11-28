@@ -31,6 +31,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             tree.Add("Estúdios/Bancadas e processos",new BenchPage());
             tree.Add("Estúdios/Pizzas",new PizzaPage());
             tree.Add("Estúdios/Pizzaria modular",new ModularPage());
+            tree.Add("Estúdios/Cidade e Expansão Urbana",new CityStudioPage());
             tree.Add("Configuração/Noites, loja e clientes",new BalancePage());
             tree.Add("Diagnóstico",new DiagnosticsPage());
             return tree;
@@ -68,6 +69,18 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             [Title("Pizzaria modular"), InfoBox("Autoria da estrutura física e das estações no prefab. Criar uma definição de bancada não cria automaticamente uma instância física.")]
             [Button("Abrir autoria de prefab",ButtonSizes.Large)] private void Open()=>PizzeriaAuthoringWindow.ShowWindow();
         }
+        public class CityStudioPage
+        {
+            [Title("Cidade Procedural e Expansão Urbana"), InfoBox("Gerencie CityConfigs, quadras esportivas, praças públicas, catálogo de props urbanos, preview 3D e auditoria de 100 seeds.")]
+            [Button("Abrir Painel de Controle da Cidade (Odin)",ButtonSizes.Large), GUIColor(0.35f, 0.85f, 0.5f)]
+            private void OpenCity()=>EditorApplication.ExecuteMenuItem("Tools/Scary Party/Wizards/Cidade/Cidade Modular (Painel de Controle)");
+            [Button("Importar / Sincronizar Conteúdo Urbano",ButtonSizes.Medium)]
+            private void ImportUrban()=>EditorApplication.ExecuteMenuItem("Tools/Scary Party/Setup e Uso Único/Cidade Modular/Importar e Sincronizar Conteúdo Urbano");
+            [Button("Validar Conteúdo Urbano",ButtonSizes.Medium)]
+            private void ValidateUrban()=>EditorApplication.ExecuteMenuItem("Tools/Scary Party/Uso Comum/Cidade/Validar Conteúdo Urbano");
+            [Button("Validador de Navegação e População",ButtonSizes.Medium)]
+            private void ValidateNav()=>EditorApplication.ExecuteMenuItem("Tools/Scary Party/Wizards/Cidade/Validador de Navegação e População");
+        }
         public class BalancePage
         {
             [Title("Balanceamento"), InfoBox("Use os editores específicos para entradas internas de catálogos, votação e loja.")]
@@ -76,8 +89,9 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         }
         public class DiagnosticsPage
         {
-            [Title("Diagnóstico"), InfoBox("Valide a integração da pizzaria e as definições antes do Play Mode.")]
+            [Title("Diagnóstico"), InfoBox("Valide a integração da pizzaria, do conteúdo urbano e das definições antes do Play Mode.")]
             [Button("Validar setup da pizzaria",ButtonSizes.Large)] private void Validate()=>EditorApplication.ExecuteMenuItem("Tools/Scary Party/Uso Comum/Pizzaria/Validar Setup da Pizzaria");
+            [Button("Validar conteúdo urbano",ButtonSizes.Large)] private void ValidateUrban()=>EditorApplication.ExecuteMenuItem("Tools/Scary Party/Uso Comum/Cidade/Validar Conteúdo Urbano");
         }
     }
 
@@ -105,7 +119,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         }
         public static FieldInfo NameField(Type type)
         {
-            foreach(var name in new[]{"ingredientName","stationName","toolName","processName","recipeName","layoutName","itemName","upgradeName","displayName","presentationKey"})
+            foreach(var name in new[]{"ingredientName","stationName","toolName","processName","recipeName","layoutName","itemName","upgradeName","displayName","propId","presentationKey"})
             {var f=type.GetField(name);if(f!=null && f.FieldType==typeof(string))return f;}
             return null;
         }
@@ -128,7 +142,13 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             Pair<ItemPresentationProfile>("Perfis de apresentação"),Pair<BoneEndpointProfile>("Calibração de bones"),Pair<PizzaIngredientVisualProfile>("Perfis de toppings"),
             Pair<PizzeriaRunPreset>("Presets de run"),Pair<NightConfig>("Noites"),Pair<PizzeriaConfig>("Configurações"),
             Pair<RunBalancingCatalog>("Catálogos de balanceamento"),Pair<ItemPresentationCatalog>("Catálogos de apresentação"),
-            Pair<PizzaCompositionRules>("Regras de composição"),Pair<PizzeriaAppearanceProfile>("Aparência")
+            Pair<PizzaCompositionRules>("Regras de composição"),Pair<PizzeriaAppearanceProfile>("Aparência"),
+            Pair<global::CityConfig>("Cidade — CityConfigs"),
+            Pair<ScaryParty.City.UrbanProps.UrbanPropCatalog>("Cidade — Catálogos Urbanos"),
+            Pair<ScaryParty.City.UrbanProps.UrbanPropDefinition>("Cidade — Props Urbanos"),
+            Pair<ScaryParty.City.UrbanProps.UrbanPropProfile>("Cidade — Perfis de Mobiliário"),
+            Pair<ScaryParty.City.SpecialLots.CourtProfile>("Cidade — Perfis de Quadras"),
+            Pair<ScaryParty.City.SpecialLots.PlazaProfile>("Cidade — Perfis de Praças")
         };
         private static KeyValuePair<string,Type> Pair<T>(string name)=>new KeyValuePair<string,Type>(name,typeof(T));
         private readonly Type type;
@@ -249,9 +269,26 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 if(max==int.MaxValue){UnityEngine.Object.DestroyImmediate(asset);return;}
                 id.SetValue(asset,Mathf.Max(1,max+1));
             }
-            const string folder="Assets/Piaaria/ScriptableObjects/Pizzeria";
-            if(!AssetDatabase.IsValidFolder(folder)){UnityEngine.Object.DestroyImmediate(asset);EditorUtility.DisplayDialog("Pasta","Pasta canônica não encontrada.","OK");return;}
+            string folder = "Assets/Piaaria/ScriptableObjects/Pizzeria";
+            if (typeof(ScaryParty.City.UrbanProps.UrbanPropDefinition).IsAssignableFrom(type) ||
+                typeof(ScaryParty.City.UrbanProps.UrbanPropCatalog).IsAssignableFrom(type) ||
+                typeof(ScaryParty.City.UrbanProps.UrbanPropProfile).IsAssignableFrom(type) ||
+                typeof(ScaryParty.City.SpecialLots.CourtProfile).IsAssignableFrom(type) ||
+                typeof(ScaryParty.City.SpecialLots.PlazaProfile).IsAssignableFrom(type))
+            {
+                folder = "Assets/Piaaria/ScriptableObjects/City/Urban";
+            }
+            else if (type == typeof(global::CityConfig))
+            {
+                folder = "Assets/Piaaria/ScriptableObjects/City";
+            }
+
+            if(!AssetDatabase.IsValidFolder(folder)){UnityEngine.Object.DestroyImmediate(asset);EditorUtility.DisplayDialog("Pasta","Pasta canônica não encontrada: " + folder,"OK");return;}
             var safe=string.Concat(label.Select(c=>char.IsLetterOrDigit(c)||c=='-'||c=='_'?c:'_'));
+            if (asset is ScaryParty.City.UrbanProps.UrbanPropDefinition propDef)
+            {
+                propDef.propId = (duplicate ? (propDef.propId + "_" + safe) : safe).ToLowerInvariant();
+            }
             string path=AssetDatabase.GenerateUniqueAssetPath(folder+"/"+type.Name+"_"+safe+".asset");
             AssetDatabase.CreateAsset(asset,path);AssetDatabase.SaveAssets();StudioAssetPicker.Clear();Selected=asset;Select();
         }
