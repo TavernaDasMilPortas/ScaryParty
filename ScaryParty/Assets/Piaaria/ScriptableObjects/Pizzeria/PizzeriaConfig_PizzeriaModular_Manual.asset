@@ -55,6 +55,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 77614336bb8948844a9cdd56c3f530fe, type: 2}
   - {fileID: 11400000, guid: 0fe8a23038f909a4582be21e90a09c99, type: 2}
   - {fileID: 11400000, guid: 29fb612360a74b14f9a100967765464c, type: 2}
+  - {fileID: 11400000, guid: bfbdb9946d4d340408f9b6714f58a353, type: 2}
+  - {fileID: 11400000, guid: b70182780911d8b49ba3fd2818dc0e30, type: 2}
+  - {fileID: 11400000, guid: 06272c0d0c20f58419b8c3ca601fcc10, type: 2}
+  - {fileID: 11400000, guid: 723409f01fd0dcb4db14cfb4e7fa42c2, type: 2}
+  - {fileID: 11400000, guid: cb91f7f5847bc5a448e6afba3f580120, type: 2}
   recipes:
   - {fileID: 11400000, guid: 7f38f2b5aaa2ee647b851896d774669f, type: 2}
   - {fileID: 11400000, guid: c268141a07193cf41a22f627f1e1518c, type: 2}
@@ -254,6 +259,31 @@ MonoBehaviour:
     ingredientId: 11
     initialStock: 20
     capacity: 100
+  - storageId: 5
+    ingredient: {fileID: 11400000, guid: bfbdb9946d4d340408f9b6714f58a353, type: 2}
+    ingredientId: 13
+    initialStock: 20
+    capacity: 30
+  - storageId: 5
+    ingredient: {fileID: 11400000, guid: b70182780911d8b49ba3fd2818dc0e30, type: 2}
+    ingredientId: 14
+    initialStock: 20
+    capacity: 30
+  - storageId: 5
+    ingredient: {fileID: 11400000, guid: 06272c0d0c20f58419b8c3ca601fcc10, type: 2}
+    ingredientId: 15
+    initialStock: 20
+    capacity: 30
+  - storageId: 5
+    ingredient: {fileID: 11400000, guid: 723409f01fd0dcb4db14cfb4e7fa42c2, type: 2}
+    ingredientId: 16
+    initialStock: 20
+    capacity: 30
+  - storageId: 5
+    ingredient: {fileID: 11400000, guid: cb91f7f5847bc5a448e6afba3f580120, type: 2}
+    ingredientId: 17
+    initialStock: 20
+    capacity: 30
   workLeaseSeconds: 0.75
   serverDistanceTolerance: 1.5
   interactDistance: 3

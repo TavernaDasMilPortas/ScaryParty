@@ -17,7 +17,7 @@ Material:
   - _MULTIPLYBYLIGHTCOLOR_ON
   - _POSTERIZELIGHT_ON
   - _RECEIVESHADOWS_ON
-  - _USERIMLIGHTING_ON
+  - _USECOLORADJUSTMENTS_ON
   - _USESHADOWS_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -72,7 +72,7 @@ Material:
     - _MinShadowBrightness: 0.28
     - _MultiplyByLightColor: 1
     - _NormalSurfaceOutline: 0
-    - _OutlineWidth: 0.1
+    - _OutlineWidth: 0.015000001
     - _PosterizeColors: 0
     - _PosterizeLight: 1
     - _ReceiveShadows: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Queijo Ralado
   stage: 1
   placementMode: 1
-  unitPrefab: {fileID: 0}
+  unitPrefab: {fileID: 5220987321227752152, guid: fa6c064843c9c48458d742d0a30fe08c, type: 3}
   overrideMaterial: {fileID: 0}
   unitPositionOffset: {x: 0, y: 0, z: 0}
   unitRotationEulerOffset: {x: 0, y: 0, z: 0}

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ScaryParty.VisualStyles.Runtime::ScaryParty.VisualStyles.VisualMaterialLibrary
   styleId: flat_graphic
   profileVersion: 2
-  profileContentHash: 1dfb7406
-  generationTimestampUtc: 2026-11-28T23:59:56.4869294Z
+  profileContentHash: 1469e6e3
+  generationTimestampUtc: 2026-11-29T20:53:46.4269715Z
   profile: {fileID: 11400000, guid: b7801c213a0f6024e98766921cecb400, type: 2}
   ruleSet: {fileID: 11400000, guid: b6f4d93708197754488dbbbe0f17e42e, type: 2}
   renderPipelineAsset: {fileID: 11400000, guid: 697e5e3003022424cbbcc675efd5646d, type: 2}
@@ -1652,8 +1652,8 @@ MonoBehaviour:
     semanticRole: 110
     shaderFamily: 0
     action: 0
-    confidence: 0.88
-    classificationReason: Food/ingredient asset converted with full texture preservation.
+    confidence: 0.96
+    classificationReason: Ingredient:Calabresa Inteira / Item e bancada
     targetMaterial: {fileID: 2100000, guid: beee6c2d64a79704186afa75f7904590, type: 2}
     targetMaterialGuid: beee6c2d64a79704186afa75f7904590
     allowsDynamicTint: 1
@@ -1669,8 +1669,8 @@ MonoBehaviour:
     semanticRole: 110
     shaderFamily: 0
     action: 0
-    confidence: 0.88
-    classificationReason: Food/ingredient asset converted with full texture preservation.
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Inteiro / Item e bancada
     targetMaterial: {fileID: 2100000, guid: 81be0e7210db8804eb948c5f3022d054, type: 2}
     targetMaterialGuid: 81be0e7210db8804eb948c5f3022d054
     allowsDynamicTint: 1
@@ -1686,8 +1686,8 @@ MonoBehaviour:
     semanticRole: 110
     shaderFamily: 0
     action: 0
-    confidence: 0.88
-    classificationReason: Food/ingredient asset converted with full texture preservation.
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Ralado / Item e bancada
     targetMaterial: {fileID: 2100000, guid: bc6067815a48f594fbe6bb002f747bae, type: 2}
     targetMaterialGuid: bc6067815a48f594fbe6bb002f747bae
     allowsDynamicTint: 1
@@ -1703,8 +1703,8 @@ MonoBehaviour:
     semanticRole: 110
     shaderFamily: 0
     action: 0
-    confidence: 0.88
-    classificationReason: Food/ingredient asset converted with full texture preservation.
+    confidence: 0.96
+    classificationReason: Ingredient:Massa / Item e bancada
     targetMaterial: {fileID: 2100000, guid: 308d6f6c63c27dc499dbea3d2f2ff8ee, type: 2}
     targetMaterialGuid: 308d6f6c63c27dc499dbea3d2f2ff8ee
     allowsDynamicTint: 1
@@ -1805,8 +1805,8 @@ MonoBehaviour:
     semanticRole: 110
     shaderFamily: 0
     action: 0
-    confidence: 0.88
-    classificationReason: Food/ingredient asset converted with full texture preservation.
+    confidence: 0.96
+    classificationReason: "Ingredient:Ingredient_GratedCheese / M\xE3o e bancada"
     targetMaterial: {fileID: 2100000, guid: 9a0ed85db6a2bbe40bbab91db0270ca7, type: 2}
     targetMaterialGuid: 9a0ed85db6a2bbe40bbab91db0270ca7
     allowsDynamicTint: 1
@@ -1822,8 +1822,8 @@ MonoBehaviour:
     semanticRole: 110
     shaderFamily: 0
     action: 0
-    confidence: 0.88
-    classificationReason: Food/ingredient asset converted with full texture preservation.
+    confidence: 0.96
+    classificationReason: "Ingredient:Ingredient_Mushroom / M\xE3o e bancada"
     targetMaterial: {fileID: 2100000, guid: 7e4003cf459f21244bc0c08aaa250fc3, type: 2}
     targetMaterialGuid: 7e4003cf459f21244bc0c08aaa250fc3
     allowsDynamicTint: 1
@@ -1856,8 +1856,8 @@ MonoBehaviour:
     semanticRole: 110
     shaderFamily: 0
     action: 0
-    confidence: 0.88
-    classificationReason: Food/ingredient asset converted with full texture preservation.
+    confidence: 0.96
+    classificationReason: "Ingredient:Ingredient_Sauce / M\xE3o e bancada"
     targetMaterial: {fileID: 2100000, guid: 80cfb97e72822194f9385150f84e449f, type: 2}
     targetMaterialGuid: 80cfb97e72822194f9385150f84e449f
     allowsDynamicTint: 1
@@ -5365,8 +5365,8 @@ MonoBehaviour:
     semanticRole: 110
     shaderFamily: 0
     action: 0
-    confidence: 0.88
-    classificationReason: Food/ingredient asset converted with full texture preservation.
+    confidence: 0.96
+    classificationReason: Ingredient:Cogumelo Inteiro / Item e bancada
     targetMaterial: {fileID: 2100000, guid: e3fd1ee4644fe2a4cbdc59d6ae0bb750, type: 2}
     targetMaterialGuid: e3fd1ee4644fe2a4cbdc59d6ae0bb750
     allowsDynamicTint: 1
@@ -5382,8 +5382,8 @@ MonoBehaviour:
     semanticRole: 110
     shaderFamily: 0
     action: 0
-    confidence: 0.88
-    classificationReason: Food/ingredient asset converted with full texture preservation.
+    confidence: 0.96
+    classificationReason: Ingredient:Cogumelo Inteiro / Item e bancada
     targetMaterial: {fileID: 2100000, guid: f6fce68a5ef722540b49b8f500742a79, type: 2}
     targetMaterialGuid: f6fce68a5ef722540b49b8f500742a79
     allowsDynamicTint: 1
@@ -11520,5 +11520,413 @@ MonoBehaviour:
     targetMaterial: {fileID: 2100000, guid: b1e419147a5e46f41a3b46402caebcc5, type: 2}
     targetMaterialGuid: b1e419147a5e46f41a3b46402caebcc5
     allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_2adb863e5ea122545adafadc6f0b84c0_-876546973899608171_54a6c1ac
+    sourceMaterialGuid: 2adb863e5ea122545adafadc6f0b84c0
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: 2adb863e5ea122545adafadc6f0b84c0, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Tomate / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: d9b7c401fe87e5a42a75c07a19553e1c, type: 2}
+    targetMaterialGuid: d9b7c401fe87e5a42a75c07a19553e1c
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_2adb863e5ea122545adafadc6f0b84c0_-6478536213147159724_39932d29
+    sourceMaterialGuid: 2adb863e5ea122545adafadc6f0b84c0
+    sourceLocalFileId: -6478536213147159724
+    sourceMaterialName: Material.001
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6478536213147159724, guid: 2adb863e5ea122545adafadc6f0b84c0, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Tomate / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 1bea3283c7f83a441b02935e11a9546f, type: 2}
+    targetMaterialGuid: 1bea3283c7f83a441b02935e11a9546f
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_99af2c9cee038bb439699b18c4aac48a_-3846018093981099296_6bcae7de
+    sourceMaterialGuid: 99af2c9cee038bb439699b18c4aac48a
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: 99af2c9cee038bb439699b18c4aac48a, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Presunto Fatiado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: c3cf560f137ade74fbe78a0e5ea2e6ca, type: 2}
+    targetMaterialGuid: c3cf560f137ade74fbe78a0e5ea2e6ca
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_a446585e13679ee4caf9099f47600867_880774007180850119_962e4b2c
+    sourceMaterialGuid: a446585e13679ee4caf9099f47600867
+    sourceLocalFileId: 880774007180850119
+    sourceMaterialName: Material.012
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 880774007180850119, guid: a446585e13679ee4caf9099f47600867, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Presunto Inteiro / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: bf30454a360b65d49845765f1ebea8d7, type: 2}
+    targetMaterialGuid: bf30454a360b65d49845765f1ebea8d7
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_99af2c9cee038bb439699b18c4aac48a_1886820026795636259_51e66839
+    sourceMaterialGuid: 99af2c9cee038bb439699b18c4aac48a
+    sourceLocalFileId: 1886820026795636259
+    sourceMaterialName: Material.013
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 1886820026795636259, guid: 99af2c9cee038bb439699b18c4aac48a, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Presunto Fatiado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 0c199622bb91a4d4fa7312080dd18b39, type: 2}
+    targetMaterialGuid: 0c199622bb91a4d4fa7312080dd18b39
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_c3ff7c9db2359f341933a4eb5bacf739_2100000_5f5aa347
+    sourceMaterialGuid: c3ff7c9db2359f341933a4eb5bacf739
+    sourceLocalFileId: 2100000
+    sourceMaterialName: Mat_PizzeriaCounter
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 2100000, guid: c3ff7c9db2359f341933a4eb5bacf739, type: 2}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Molho / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 8728dabc0a42cdb4a9499e66737e4d3a, type: 2}
+    targetMaterialGuid: 8728dabc0a42cdb4a9499e66737e4d3a
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_81101732f4546ae4ca0abce0514a7cce_2100000_506405f0
+    sourceMaterialGuid: 81101732f4546ae4ca0abce0514a7cce
+    sourceLocalFileId: 2100000
+    sourceMaterialName: Mat_Playtest_Garlic
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 2100000, guid: 81101732f4546ae4ca0abce0514a7cce, type: 2}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Alho / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 2b7e3f2ef9c73a54ea21850d508f0a31, type: 2}
+    targetMaterialGuid: 2b7e3f2ef9c73a54ea21850d508f0a31
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_d9c5429586c94a243a905e12e0a613d6_2100000_34231a6a
+    sourceMaterialGuid: d9c5429586c94a243a905e12e0a613d6
+    sourceLocalFileId: 2100000
+    sourceMaterialName: Mat_Playtest_GarlicStem
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 2100000, guid: d9c5429586c94a243a905e12e0a613d6, type: 2}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Alho / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: a8e7d933ebed49a4daf5bd1936c5e0a9, type: 2}
+    targetMaterialGuid: a8e7d933ebed49a4daf5bd1936c5e0a9
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_ab4e800e6ca8f2a42aa7c2defa5bf1fe_-3846018093981099296_a8952e80
+    sourceMaterialGuid: ab4e800e6ca8f2a42aa7c2defa5bf1fe
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: ab4e800e6ca8f2a42aa7c2defa5bf1fe, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Mussarela de bufala cortada / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 33c3eb38b47e2734b8131c006bcab489, type: 2}
+    targetMaterialGuid: 33c3eb38b47e2734b8131c006bcab489
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_ab4e800e6ca8f2a42aa7c2defa5bf1fe_6699446615349125189_3bb3ae20
+    sourceMaterialGuid: ab4e800e6ca8f2a42aa7c2defa5bf1fe
+    sourceLocalFileId: 6699446615349125189
+    sourceMaterialName: Material.011
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 6699446615349125189, guid: ab4e800e6ca8f2a42aa7c2defa5bf1fe, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Mussarela de bufala cortada / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 91edb80ccb7db604b8bdf2da0c4cca2d, type: 2}
+    targetMaterialGuid: 91edb80ccb7db604b8bdf2da0c4cca2d
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_b1e4c5acfb2f59b4690c8a6d74556144_-6478536213147159724_9593de78
+    sourceMaterialGuid: b1e4c5acfb2f59b4690c8a6d74556144
+    sourceLocalFileId: -6478536213147159724
+    sourceMaterialName: Material.001
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6478536213147159724, guid: b1e4c5acfb2f59b4690c8a6d74556144, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Abobrinha / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: f340da6f20fe3254c8f440be1f904d78, type: 2}
+    targetMaterialGuid: f340da6f20fe3254c8f440be1f904d78
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_c08cd02cb36f6204c89aa99075386d56_-3846018093981099296_7cdf9eef
+    sourceMaterialGuid: c08cd02cb36f6204c89aa99075386d56
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: c08cd02cb36f6204c89aa99075386d56, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Abobrinha cortada / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 6f9391d4b13b61c42b486be29ad35d4e, type: 2}
+    targetMaterialGuid: 6f9391d4b13b61c42b486be29ad35d4e
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_c08cd02cb36f6204c89aa99075386d56_-6922793697723135513_8d716a9c
+    sourceMaterialGuid: c08cd02cb36f6204c89aa99075386d56
+    sourceLocalFileId: -6922793697723135513
+    sourceMaterialName: Material.004
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6922793697723135513, guid: c08cd02cb36f6204c89aa99075386d56, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Abobrinha cortada / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: c0371ed3c6227ec4f9e534cb91cd63b8, type: 2}
+    targetMaterialGuid: c0371ed3c6227ec4f9e534cb91cd63b8
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_81d53daef71c5f540996f21f7ab1e428_-3846018093981099296_74181f90
+    sourceMaterialGuid: 81d53daef71c5f540996f21f7ab1e428
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: 81d53daef71c5f540996f21f7ab1e428, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Molho / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 712ef83542506ae4dbdec03cd565ed7a, type: 2}
+    targetMaterialGuid: 712ef83542506ae4dbdec03cd565ed7a
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_81d53daef71c5f540996f21f7ab1e428_-876546973899608171_431fe1cf
+    sourceMaterialGuid: 81d53daef71c5f540996f21f7ab1e428
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: 81d53daef71c5f540996f21f7ab1e428, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Molho / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 59b66559b16e0d44baf59ac5a252ecaa, type: 2}
+    targetMaterialGuid: 59b66559b16e0d44baf59ac5a252ecaa
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_81d53daef71c5f540996f21f7ab1e428_4874126678125670354_5c5609f0
+    sourceMaterialGuid: 81d53daef71c5f540996f21f7ab1e428
+    sourceLocalFileId: 4874126678125670354
+    sourceMaterialName: Material.003
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 4874126678125670354, guid: 81d53daef71c5f540996f21f7ab1e428, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Molho / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: c0c2dbb1d55c7ab47b78dba878cda61b, type: 2}
+    targetMaterialGuid: c0c2dbb1d55c7ab47b78dba878cda61b
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_39d669b24f38d2646a0ee9723e9caeac_-8274133419916619345_78b35251
+    sourceMaterialGuid: 39d669b24f38d2646a0ee9723e9caeac
+    sourceLocalFileId: -8274133419916619345
+    sourceMaterialName: Material.007
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -8274133419916619345, guid: 39d669b24f38d2646a0ee9723e9caeac, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Inteiro / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 0fa9c4e48497ae94eb941be75f7445c4, type: 2}
+    targetMaterialGuid: 0fa9c4e48497ae94eb941be75f7445c4
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_39d669b24f38d2646a0ee9723e9caeac_9185737683893222716_c95109b7
+    sourceMaterialGuid: 39d669b24f38d2646a0ee9723e9caeac
+    sourceLocalFileId: 9185737683893222716
+    sourceMaterialName: Material.009
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 9185737683893222716, guid: 39d669b24f38d2646a0ee9723e9caeac, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Inteiro / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 270fa56e7fdec1440afbb5852f94f193, type: 2}
+    targetMaterialGuid: 270fa56e7fdec1440afbb5852f94f193
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_1755fb3adb01fec419e8734cc1df0bda_-876546973899608171_fbaa6166
+    sourceMaterialGuid: 1755fb3adb01fec419e8734cc1df0bda
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: 1755fb3adb01fec419e8734cc1df0bda, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Calabresa Inteira / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 71914c15c154dca46b086258e3c6cbf2, type: 2}
+    targetMaterialGuid: 71914c15c154dca46b086258e3c6cbf2
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_9f64bd0ad9a1c10419bb6c2483aecb71_-3846018093981099296_2e4addd9
+    sourceMaterialGuid: 9f64bd0ad9a1c10419bb6c2483aecb71
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: 9f64bd0ad9a1c10419bb6c2483aecb71, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Ralado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 676d12efa969a7c4997b6eb74f5c3a95, type: 2}
+    targetMaterialGuid: 676d12efa969a7c4997b6eb74f5c3a95
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_9f64bd0ad9a1c10419bb6c2483aecb71_9185737683893222716_98e9478c
+    sourceMaterialGuid: 9f64bd0ad9a1c10419bb6c2483aecb71
+    sourceLocalFileId: 9185737683893222716
+    sourceMaterialName: Material.009
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 9185737683893222716, guid: 9f64bd0ad9a1c10419bb6c2483aecb71, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Ralado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 9278562cd07a7024ea99932faf4dcd2d, type: 2}
+    targetMaterialGuid: 9278562cd07a7024ea99932faf4dcd2d
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_283aca4edc013054f89c88aad6acf51d_-2813467912831258332_e1c01c09
+    sourceMaterialGuid: 283aca4edc013054f89c88aad6acf51d
+    sourceLocalFileId: -2813467912831258332
+    sourceMaterialName: Material.006
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -2813467912831258332, guid: 283aca4edc013054f89c88aad6acf51d, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Cogumelo Inteiro / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 25cbeaaa8ec8d5340b9bfc8080b055d0, type: 2}
+    targetMaterialGuid: 25cbeaaa8ec8d5340b9bfc8080b055d0
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_f802d3a07518a2741aaf5fdc167a08eb_-3846018093981099296_d2f3817f
+    sourceMaterialGuid: f802d3a07518a2741aaf5fdc167a08eb
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: f802d3a07518a2741aaf5fdc167a08eb, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Cogumelo Fatiado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 7fc2464a7337dc149b4b112668596ddb, type: 2}
+    targetMaterialGuid: 7fc2464a7337dc149b4b112668596ddb
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_f802d3a07518a2741aaf5fdc167a08eb_-6629797300637803691_02934a3a
+    sourceMaterialGuid: f802d3a07518a2741aaf5fdc167a08eb
+    sourceLocalFileId: -6629797300637803691
+    sourceMaterialName: Material.005
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6629797300637803691, guid: f802d3a07518a2741aaf5fdc167a08eb, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Cogumelo Fatiado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 1dd92c14b63921847b306482d5c0e3c1, type: 2}
+    targetMaterialGuid: 1dd92c14b63921847b306482d5c0e3c1
+    allowsDynamicTint: 1
     preservedOriginal: 0
   contextSlotBindings: []
