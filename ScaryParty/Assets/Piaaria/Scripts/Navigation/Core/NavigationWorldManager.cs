@@ -36,6 +36,10 @@ namespace ScaryParty.Navigation.Core
         private void Awake() { Instance = this; }
         private void OnDisable()
         {
+            if (Application.isPlaying && LastBuildStatus == "Building")
+            {
+                UnityEngine.Debug.LogWarning($"[Navigation] NavigationWorldManager '{name}' foi desativado durante o bake da NavMesh!");
+            }
             InvalidateNavigation();
             if (Instance == this) Instance = null;
         }
@@ -78,12 +82,15 @@ namespace ScaryParty.Navigation.Core
             if (local != null) return local.transform;
             PizzeriaRoot best = null;
             float distance = float.PositiveInfinity;
-            foreach (var root in FindObjectsByType<PizzeriaRoot>(FindObjectsSortMode.None))
+            var allRoots = FindObjectsByType<PizzeriaRoot>(FindObjectsSortMode.None);
+            foreach (var root in allRoots)
             {
                 float d = (root.transform.position - _expectedPizzeria).sqrMagnitude;
                 if (d < distance) { best = root; distance = d; }
             }
-            return best != null && (!_expectPizzeria || distance < 4f) ? best.transform : null;
+            if (best != null && (!_expectPizzeria || distance < 16f || allRoots.Length == 1))
+                return best.transform;
+            return null;
         }
 
         private IEnumerator BuildRoutine()
@@ -125,7 +132,12 @@ namespace ScaryParty.Navigation.Core
             ExteriorSources = InteriorSources = IgnoredColliders = 0;
             var city = CityRoot();
             var pizzeria = FindPizzeria();
-            if (city == null) { LastBuildStatus = "No generated city"; return false; }
+            if (city == null)
+            {
+                LastBuildStatus = "No generated city";
+                UnityEngine.Debug.LogError("[Navigation] " + LastBuildStatus);
+                return false;
+            }
 
             // Prevent legacy surfaces from registering a second mesh over our data.
             DisableSurfaces(city);
@@ -565,28 +577,45 @@ namespace ScaryParty.Navigation.Core
                 float width = Mathf.Max(spanA, spanB);
                 if (width < 0.35f) continue;
 
-                float halfSpan = Mathf.Max(0.65f, thickness * 0.5f + 0.45f);
+                float minHalfSpan = Mathf.Max(0.65f, thickness * 0.5f + 0.45f);
                 Vector3 baseCenter = new Vector3(b.center.x, floorY + 0.05f, b.center.z);
-                Vector3 rawStart = baseCenter - passageDir * halfSpan;
-                Vector3 rawEnd = baseCenter + passageDir * halfSpan;
 
-                if (!NavMesh.SamplePosition(rawStart, out var hitStart, 1.2f, mask)) continue;
-                if (!NavMesh.SamplePosition(rawEnd, out var hitEnd, 1.2f, mask)) continue;
-                if ((hitStart.position - hitEnd.position).sqrMagnitude < 0.15f) continue;
+                bool foundPair = false;
+                NavMeshHit hitStart = default;
+                NavMeshHit hitEnd = default;
+                foreach (float offset in new[] { minHalfSpan, minHalfSpan + 0.35f, minHalfSpan + 0.75f })
+                {
+                    Vector3 rawStart = baseCenter - passageDir * offset;
+                    Vector3 rawEnd = baseCenter + passageDir * offset;
+                    if (!NavMesh.SamplePosition(rawStart, out hitStart, 0.55f, mask)) continue;
+                    if (!NavMesh.SamplePosition(rawEnd, out hitEnd, 0.55f, mask)) continue;
+                    if (Vector3.Dot(hitStart.position - baseCenter, passageDir) >= -0.1f) continue;
+                    if (Vector3.Dot(hitEnd.position - baseCenter, passageDir) <= 0.1f) continue;
+                    if ((hitStart.position - hitEnd.position).sqrMagnitude < 0.25f) continue;
+                    foundPair = true;
+                    break;
+                }
+                if (!foundPair) continue;
 
                 var linkGo = new GameObject($"OpeningLink_{identity.name}");
+                linkGo.SetActive(false);
                 linkGo.transform.SetParent(transform, false);
                 linkGo.transform.position = (hitStart.position + hitEnd.position) * 0.5f;
+                Vector3 linkForward = hitEnd.position - hitStart.position;
+                linkForward.y = 0f;
+                if (linkForward.sqrMagnitude > 0.001f)
+                    linkGo.transform.rotation = Quaternion.LookRotation(linkForward.normalized, Vector3.up);
 
                 var link = linkGo.AddComponent<NavMeshLink>();
                 link.agentTypeID = 0;
                 link.area = interiorArea;
                 link.bidirectional = true;
                 link.autoUpdate = false;
+                link.costModifier = -1;
                 link.width = Mathf.Clamp(width * 0.65f, 0.45f, 2.2f);
                 link.startPoint = linkGo.transform.InverseTransformPoint(hitStart.position);
                 link.endPoint = linkGo.transform.InverseTransformPoint(hitEnd.position);
-                link.UpdateLink();
+                linkGo.SetActive(true);
                 _runtimeLinks.Add(link);
             }
         }

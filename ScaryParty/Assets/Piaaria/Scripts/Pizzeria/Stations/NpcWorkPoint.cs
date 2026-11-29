@@ -134,6 +134,7 @@ namespace ScaryParty.Pizzeria.Stations
             if (station == null) return false;
 
             NpcWorkPoint fallbackAnySlot = null;
+            NpcWorkPoint fallbackFirstSlot = null;
             for (int i = 0; i < _points.Count; i++)
             {
                 var p = _points[i];
@@ -150,11 +151,20 @@ namespace ScaryParty.Pizzeria.Stations
                 {
                     fallbackAnySlot = p;
                 }
+                else if (slotIndex < 0 && p.slotIndex >= 0 && fallbackFirstSlot == null)
+                {
+                    fallbackFirstSlot = p;
+                }
             }
 
             if (fallbackAnySlot != null)
             {
                 resolved = fallbackAnySlot;
+                return true;
+            }
+            if (fallbackFirstSlot != null)
+            {
+                resolved = fallbackFirstSlot;
                 return true;
             }
             return false;

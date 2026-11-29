@@ -46,26 +46,14 @@ namespace ScaryParty.Pizzeria.Stations
 
                 if (hasToolInHand)
                 {
-                    string tName = toolInHand.DefinitionId == 1 ? "Ralador" : "Faca";
+                    var catalog = PizzeriaRoot.Instance?.Catalog;
+                    string tName = catalog != null && catalog.Tools.TryGetValue(toolInHand.DefinitionId, out var tDef)
+                        ? tDef.Name
+                        : (toolInHand.DefinitionId == 1 ? "Ralador" : "Faca");
                     return $"[E] Guardar {tName}";
                 }
 
-                if (hasItemInHand)
-                {
-                    return "[Mão Ocupada com Item]";
-                }
-
-                for (int i = 0; i < netState.Tools.Count; i++)
-                {
-                    var t = netState.Tools[i];
-                    if (t.LocationType == (byte)LocationType.StationSlot && t.HolderId == (ulong)stationId)
-                    {
-                        string tName = t.DefinitionId == 1 ? "Ralador" : "Faca";
-                        return $"[E] Pegar {tName}";
-                    }
-                }
-
-                return "Suporte de Utensílios Vazio";
+                return "[E] Abrir " + stationName;
             }
         }
 
@@ -143,7 +131,7 @@ namespace ScaryParty.Pizzeria.Stations
 
             if (hasToolInHand)
             {
-                int rackSlotCount = (slotAnchors != null && slotAnchors.Length > 0) ? slotAnchors.Length : 4;
+                int rackSlotCount = Mathf.Max(16, (slotAnchors != null && slotAnchors.Length > 0) ? slotAnchors.Length : 4);
                 int freeSlot = -1;
                 for (int slot = 0; slot < rackSlotCount; slot++)
                 {
@@ -170,25 +158,15 @@ namespace ScaryParty.Pizzeria.Stations
                 }
                 cmd.TransferToolServerRpc(toolInHand.ToolId, (byte)LocationType.StationSlot, (ulong)stationId, freeSlot);
             }
-            else if (hasToolOnRack)
+            else
             {
-                int targetPickHand = -1;
-                if (!hasItemInHand && !state.IsHandOccupiedByWeapon(playerId, activeHand))
+                if (cmd != null)
                 {
-                    targetPickHand = activeHand;
-                }
-                else if (otherHandFree && !state.IsHandOccupiedByWeapon(playerId, otherHand))
-                {
-                    targetPickHand = otherHand;
-                }
-
-                if (targetPickHand != -1)
-                {
-                    cmd.TransferToolServerRpc(toolOnRack.ToolId, (byte)LocationType.Hand, playerId, targetPickHand);
+                    cmd.RequestOpenStorageSessionServerRpc(stationId);
                 }
                 else
                 {
-                    ScaryParty.Pizzeria.Presentation.NotificationManager.Show("Ambas as mãos ocupadas! Libere uma mão para pegar o utensílio.", ScaryParty.Pizzeria.Presentation.NotificationType.Warning);
+                    ScaryParty.UI.Piaria.Presenters.StoragePresenter.Instance?.Open(stationId);
                 }
             }
         }
