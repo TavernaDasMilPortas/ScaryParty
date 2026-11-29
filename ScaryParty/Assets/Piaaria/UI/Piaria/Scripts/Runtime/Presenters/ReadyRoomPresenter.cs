@@ -627,6 +627,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             bool authority = IsLocalHostAuthority();
             bool canStart = authority && count > 0 && ready == count && localReady;
             _btnStartGame.style.display = authority ? DisplayStyle.Flex : DisplayStyle.None;
+            _btnReady.SetEnabled(!online || local != null);
             _btnStartGame.SetEnabled(canStart);
             RootElement.Q<Label>("StartHint").text = !authority ? "Aguardando o anfitrião iniciar." : canStart ? "Tudo pronto! Hora de abrir a pizzaria." : $"Faltam {Mathf.Max(0, count-ready)} para a equipe ficar pronta.";
         }
@@ -670,6 +671,7 @@ namespace ScaryParty.UI.Piaria.Presenters
         {
             CommitProfileIfChanged();
             var myState = GetLocalPlayerState();
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && myState == null) return;
             bool targetReady;
 
             if (_optimisticReadyState.HasValue)
@@ -720,12 +722,13 @@ namespace ScaryParty.UI.Piaria.Presenters
                 // Valida prontidão real no servidor antes de iniciar transição em rede
                 var allPlayers = FindObjectsByType<PlayerState>(FindObjectsSortMode.None);
                 bool anyNotReady = false;
+                int connectedCount = 0;
                 for (int i = 0; i < allPlayers.Length; i++)
                 {
                     var ps = allPlayers[i];
-                    if (ps == null) continue;
-                    bool isMe = (myState != null && ps == myState) || ps.IsOwner;
-                    bool ready = isMe ? (_optimisticReadyState ?? ps.IsReady.Value) : ps.IsReady.Value;
+                    if (ps == null || !ps.IsSpawned) continue;
+                    connectedCount++;
+                    bool ready = ps.IsReady.Value;
                     if (!ready)
                     {
                         anyNotReady = true;
@@ -733,7 +736,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                     }
                 }
 
-                if (anyNotReady || allPlayers.Length == 0)
+                if (anyNotReady || connectedCount == 0)
                 {
                     ModalPresenter.Instance?.ShowAlert("Equipe Não Pronta", "Todos os jogadores conectados precisam confirmar que estão prontos.");
                     if (_btnStartGame != null) _btnStartGame.SetEnabled(true);
@@ -747,6 +750,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 return;
             }
 
+            if (_launching) return;
             if (_btnStartGame != null) _btnStartGame.SetEnabled(false);
             _launching = true;
             CharacterPreviewRig.Instance?.SetActive(false);
@@ -807,6 +811,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             Action doLeave = () =>
             {
                 _isLeavingVoluntarily = true;
+                _launching = true;
                 CharacterPreviewRig.Instance?.SetActive(false);
                 if (RoomDiscoveryService.Instance != null) RoomDiscoveryService.Instance.StopHosting();
                 UgsLobbySessionService.StopHostingLobby();
