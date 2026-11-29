@@ -13,6 +13,54 @@ namespace ScaryParty.VisualStyles.Editor.Tests
     public class VisualStylePhase2And3Tests
     {
         [Test]
+        public void IngredientScan_FindsPreparedToppingAndDistinctMaterialSlotsOutsideArtFolders()
+        {
+            const string folder = "Assets/__IngredientMaterialDiscoveryTest";
+            Assert.IsFalse(AssetDatabase.IsValidFolder(folder), "Temporary test folder already exists.");
+            AssetDatabase.CreateFolder("Assets", "__IngredientMaterialDiscoveryTest");
+            var raw = ScriptableObject.CreateInstance<ScaryParty.Pizzeria.Authoring.IngredientDef>();
+            var prepared = ScriptableObject.CreateInstance<ScaryParty.Pizzeria.Authoring.IngredientDef>();
+            var profile = ScriptableObject.CreateInstance<VisualStyleProfile>();
+            var rules = ScriptableObject.CreateInstance<VisualConversionRuleSet>();
+            GameObject model = null;
+            try
+            {
+                profile.ApplyPresetDefaults(VisualStylePresetType.FlatGraphic);
+                VisualConversionRuleSet.PopulateDefaults(rules);
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                Assert.IsNotNull(shader);
+                var first = new Material(shader) { name = "IngredientSharedName", color = Color.red };
+                var second = new Material(shader) { name = "IngredientSharedName", color = Color.green };
+                AssetDatabase.CreateAsset(first, folder + "/first.mat");
+                AssetDatabase.CreateAsset(second, folder + "/second.mat");
+                model = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                model.GetComponent<Renderer>().sharedMaterials = new[] { first, second };
+                var prefab = PrefabUtility.SaveAsPrefabAsset(model, folder + "/topping.prefab");
+                raw.id = 190001;
+                raw.ingredientName = "Raw test ingredient";
+                prepared.id = 190002;
+                prepared.ingredientName = "Prepared test ingredient";
+                prepared.pizzaVisualPrefab = prefab;
+                raw.preparedIngredient = prepared;
+                var scan = VisualStyleAssetDiscoveryService.ScanIngredientMaterials(profile, rules, null, raw);
+                Assert.IsTrue(scan.targets.Any(t => t.sourceMaterial == first));
+                Assert.IsTrue(scan.targets.Any(t => t.sourceMaterial == second));
+                Assert.AreNotEqual(scan.targets.First(t => t.sourceMaterial == first).conversionKey,
+                    scan.targets.First(t => t.sourceMaterial == second).conversionKey);
+                Assert.IsEmpty(scan.orphanedEntries);
+            }
+            finally
+            {
+                if (model != null) UnityEngine.Object.DestroyImmediate(model);
+                UnityEngine.Object.DestroyImmediate(raw);
+                UnityEngine.Object.DestroyImmediate(prepared);
+                UnityEngine.Object.DestroyImmediate(profile);
+                UnityEngine.Object.DestroyImmediate(rules);
+                AssetDatabase.DeleteAsset(folder);
+            }
+        }
+
+        [Test]
         public void PreviewRenderer_RendersFourDefaultSamples_NonEmptyNonMagenta_AndZeroDiskWrites()
         {
             VisualStylePresetSeeder.EnsureAllDefaultsExist();
