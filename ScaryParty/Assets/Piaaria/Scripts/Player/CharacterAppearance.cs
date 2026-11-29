@@ -119,8 +119,6 @@ namespace ScaryParty.Player
         /// </summary>
         public void ApplyPrimaryColor(Color color)
         {
-            _currentPrimaryColor = color;
-            EnsureRenderersCached();
 
             if (Application.isPlaying)
             {
@@ -130,6 +128,14 @@ namespace ScaryParty.Player
                     ScaryParty.VisualStyles.VisualCategoryIds.Characters);
             }
 
+            ApplyPrimaryTint(color);
+        }
+
+        // A preview color edit must not resolve and replace the material set again.
+        public void ApplyPrimaryTint(Color color)
+        {
+            _currentPrimaryColor = color;
+            EnsureRenderersCached();
             if (_allSkinnedRenderers == null || _allSkinnedRenderers.Length == 0)
                 return;
 

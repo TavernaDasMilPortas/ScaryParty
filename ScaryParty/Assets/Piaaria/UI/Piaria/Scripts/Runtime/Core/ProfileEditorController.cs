@@ -91,7 +91,7 @@ namespace ScaryParty.UI.Piaria.Core
 
         public void ApplyCatalogAssets()
         {
-            if (_scopeRoot == null) return;
+            if (_scopeRoot == null || _scopeRoot.Q("LobbyBoard") != null) return;
             var catalog = PiariaUIAssetCatalog.Instance;
             if (catalog == null) return;
 

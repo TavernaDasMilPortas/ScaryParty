@@ -23,6 +23,7 @@ namespace ScaryParty.UI.Piaria.Core
         public Transform modelContainer;
         public GameObject defaultModelPrefab;
 
+        private bool _ownsTexture;
         private GameObject _spawnedModel;
         private Renderer[] _renderers;
         private MaterialPropertyBlock _mpb;
@@ -41,7 +42,7 @@ namespace ScaryParty.UI.Piaria.Core
             }
             else if (Instance != this)
             {
-                Destroy(gameObject);
+                Destroy(this);
                 return;
             }
 
@@ -50,8 +51,10 @@ namespace ScaryParty.UI.Piaria.Core
 
         private void OnDestroy()
         {
+            if (Instance != this) return;
             UnbindDragEvents();
-            if (targetTexture != null)
+            if (previewCamera != null) previewCamera.targetTexture = null;
+            if (targetTexture != null && _ownsTexture)
             {
                 targetTexture.Release();
                 Destroy(targetTexture);
@@ -79,6 +82,7 @@ namespace ScaryParty.UI.Piaria.Core
                     name = "Piaria_CharacterPreview_RT"
                 };
                 targetTexture.Create();
+                _ownsTexture = true;
             }
 
             if (previewCamera == null)
@@ -140,6 +144,7 @@ namespace ScaryParty.UI.Piaria.Core
         {
             if (_spawnedModel != null) return;
 
+            if (defaultModelPrefab == null) defaultModelPrefab = Resources.Load<GameObject>("PiariaLobbyPreview");
             if (defaultModelPrefab == null)
             {
 #if UNITY_EDITOR
@@ -397,22 +402,13 @@ namespace ScaryParty.UI.Piaria.Core
 
         public void SetActive(bool active)
         {
-            EnsureSetup();
-            if (previewCamera != null)
+            if (modelContainer != null) modelContainer.gameObject.SetActive(active);
+            if (previewLight != null) previewLight.enabled = active;
+            if (previewCamera != null && previewCamera.enabled != active)
             {
+                if (active) FrameModelToBounds(_lastAspect);
                 previewCamera.enabled = active;
-                if (active)
-                {
-                    FrameModelToBounds(_lastAspect);
-                    previewCamera.Render();
-                }
             }
-
-            if (previewLight != null)
-                previewLight.enabled = active;
-
-            if (modelContainer != null)
-                modelContainer.gameObject.SetActive(active);
         }
 
         public void SetPlayerColor(Color color)
@@ -422,11 +418,8 @@ namespace ScaryParty.UI.Piaria.Core
                 var appearance = _spawnedModel.GetComponentInChildren<ScaryParty.Player.CharacterAppearance>(true);
                 if (appearance != null)
                 {
-                    appearance.ApplyPrimaryColor(color);
-                    if (previewCamera != null && previewCamera.enabled)
-                    {
-                        previewCamera.Render();
-                    }
+                    appearance.ApplyPrimaryTint(color);
+
                     return;
                 }
             }
@@ -464,10 +457,6 @@ namespace ScaryParty.UI.Piaria.Core
                 }
             }
 
-            if (previewCamera != null && previewCamera.enabled)
-            {
-                previewCamera.Render();
-            }
         }
 
         private VisualElement _boundDragElement;
@@ -496,10 +485,6 @@ namespace ScaryParty.UI.Piaria.Core
                 _currentRotationY -= deltaX * 0.9f;
                 modelContainer.localRotation = Quaternion.Euler(0, _currentRotationY, 0);
 
-                if (previewCamera != null && previewCamera.enabled)
-                {
-                    previewCamera.Render();
-                }
             };
             _onPointerUp = evt =>
             {
@@ -511,10 +496,7 @@ namespace ScaryParty.UI.Piaria.Core
                 if (evt.newRect.height > 1f && evt.newRect.width > 1f)
                 {
                     FrameModelToBounds(evt.newRect.width / evt.newRect.height);
-                    if (previewCamera != null && previewCamera.enabled)
-                    {
-                        previewCamera.Render();
-                    }
+
                 }
             };
 

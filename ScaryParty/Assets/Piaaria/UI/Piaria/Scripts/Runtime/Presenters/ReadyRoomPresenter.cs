@@ -62,6 +62,7 @@ namespace ScaryParty.UI.Piaria.Presenters
         private bool _isLeavingVoluntarily;
         private bool _handlingDisconnect;
         private int _boundPreviewSlotIndex = -1;
+        private Color _lastPreviewColor;
         private int _localPlayerSlotIndex = 0;
 
         // P4: Configuração da sessão pelo Host
@@ -604,6 +605,7 @@ namespace ScaryParty.UI.Piaria.Presenters
 
         private void RefreshPlayers()
         {
+            if (State != ScreenState.Active && State != ScreenState.Opening) return;
             var allPlayers = FindObjectsByType<PlayerState>(FindObjectsSortMode.None);
             Array.Sort(allPlayers, (a, b) =>
             {
@@ -956,10 +958,7 @@ namespace ScaryParty.UI.Piaria.Presenters
 
             if (_btnStartGame != null) _btnStartGame.SetEnabled(false);
 
-            if (CharacterPreviewRig.Instance != null)
-            {
-                Destroy(CharacterPreviewRig.Instance.gameObject);
-            }
+            CharacterPreviewRig.Instance?.SetActive(false);
 
             if (RoomDiscoveryService.Instance != null) RoomDiscoveryService.Instance.StopHosting();
             UgsLobbySessionService.StopHostingLobby();
@@ -1099,7 +1098,11 @@ namespace ScaryParty.UI.Piaria.Presenters
 
             if (CharacterPreviewRig.Instance != null)
             {
-                CharacterPreviewRig.Instance.SetActive(true);
+                var rig = CharacterPreviewRig.Instance;
+                Color color = _profileEditor != null ? _profileEditor.SelectedColor : playerColor;
+                if (_boundPreviewSlotIndex == slotIndex && _lastPreviewColor == color && rig.previewCamera.enabled && _slots[slotIndex].PreviewRT?.style.backgroundImage.value.renderTexture == rig.RenderTexture)
+                    return;
+                rig.SetActive(true);
                 _profileEditor?.ActivatePreview();
                 var rt = CharacterPreviewRig.Instance.RenderTexture;
                 var targetSlot = _slots[slotIndex];
@@ -1113,7 +1116,8 @@ namespace ScaryParty.UI.Piaria.Presenters
                     }
                     _boundPreviewSlotIndex = slotIndex;
                 }
-                CharacterPreviewRig.Instance.SetPlayerColor(_profileEditor != null ? _profileEditor.SelectedColor : playerColor);
+                rig.SetPlayerColor(color);
+                _lastPreviewColor = color;
             }
         }
 
