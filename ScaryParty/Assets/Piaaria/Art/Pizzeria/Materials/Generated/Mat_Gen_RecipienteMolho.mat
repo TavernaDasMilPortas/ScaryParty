@@ -169,7 +169,7 @@ Material:
     - _ClipTriplanar: 1
     - _ColorNumbers: 4.11
     - _Cull: 2
-    - _CullMode: 0
+    - _CullMode: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
@@ -252,7 +252,7 @@ Material:
     - _Smoothness: 0.5
     - _SmoothnessTextureChannel: 0
     - _SnowScale: 10
-    - _Space: 1
+    - _Space: 0
     - _SpakleSpeed: 0
     - _SparklesBrightness: 2
     - _SpecularHighlights: 1
@@ -321,9 +321,9 @@ Material:
     m_Colors:
     - _AbstractTextureColor: {r: 0, g: 0, b: 0, a: 0}
     - _Albedo: {r: 0, g: 0, b: 0, a: 0}
-    - _BaseColor: {r: 0.662745, g: 0.164706, b: 0.133333, a: 1.000000}
+    - _BaseColor: {r: 0.662745, g: 0.164706, b: 0.133333, a: 1}
     - _BodyGlow: {r: 0, g: 0, b: 0, a: 0}
-    - _Color: {r: 0.662745, g: 0.164706, b: 0.133333, a: 1.000000}
+    - _Color: {r: 0.662745, g: 0.164706, b: 0.133333, a: 1}
     - _CustomNormalDirection: {r: 0, g: 0, b: 0, a: 0}
     - _CustomNormalEllipseSize: {r: 1, g: 1, b: 1, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
@@ -335,13 +335,13 @@ Material:
     - _GlintColor: {r: 1, g: 1, b: 1, a: 0}
     - _GlintFresnel: {r: 0, g: 0, b: 0, a: 0}
     - _GlowEffectColor: {r: 0, g: 1, b: 0.9616327, a: 0}
-    - _GradientChannelMask: {r: 0, g: 1, b: 0, a: 0}
-    - _GradientPositionalOffset: {r: 0, g: 0, b: 0, a: 0}
+    - _GradientChannelMask: {r: 1, g: 1, b: 0, a: 0}
+    - _GradientPositionalOffset: {r: 1, g: 2, b: 3, a: 0}
     - _LightColor: {r: 1, g: 1, b: 1, a: 1}
-    - _MainColor: {r: 0.662745, g: 0.164706, b: 0.133333, a: 1.000000}
+    - _MainColor: {r: 0.8509804, g: 0.14401773, b: 0, a: 1}
     - _MainColor1: {r: 1, g: 1, b: 1, a: 0}
     - _MainGlowFresnel: {r: 0, g: 0, b: 0, a: 0}
-    - _NearColor: {r: 1, g: 1, b: 1, a: 1}
+    - _NearColor: {r: 1, g: 0.36320752, b: 0.36320752, a: 1}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 0}
     - _PuddleColor: {r: 0.19475657, g: 0.34486926, b: 0.43396226, a: 0}
     - _RimLightColor: {r: 0.3921569, g: 0.3921569, b: 0.3921569, a: 1}

@@ -1193,7 +1193,7 @@ MonoBehaviour:
       recentlyClickedContents: []
     sceneGUID: 9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d
     sceneName: PiariaUIDemoScene
-    lastSaveTimePrint: 11:54 AM (November 28, 2026)
+    lastSaveTimePrint: 06:15 PM (November 28, 2026)
     gracePeriod: 3
     activeIndex: 0
     checkingToLoad: 0
@@ -1274,6 +1274,8 @@ MonoBehaviour:
     playModeTransforms: []
     historyAssets:
     - assetGUIDs:
+      - a446585e13679ee4caf9099f47600867
+    - assetGUIDs:
       - c201202600014a1b9c00000000000016
     - assetGUIDs:
       - c201202600014a1b9c00000000000015
@@ -1293,11 +1295,9 @@ MonoBehaviour:
       - 223439a7a6a64a14c8e969d65d86406c
     - assetGUIDs:
       - 07c425133fd577e489b94798f1f2e6f4
-    - assetGUIDs:
-      - 1c927cedb95ed7947987714271636d25
-    targetObject: {fileID: 9197481963319205126, guid: c201202600014a1b9c00000000000016, type: 3}
+    targetObject: {fileID: 919132149155446097, guid: a446585e13679ee4caf9099f47600867, type: 3}
     targetObjects: []
-    lastSelectedAsset: Assets/Piaaria/UI/Piaria/UXML/OperationsStatusOverlay.uxml
+    lastSelectedAsset: Assets/Piaaria/Models/presunto_inteiro.fbx
     lastClickedTab: -1
     previousTab: 0
   - tracker:

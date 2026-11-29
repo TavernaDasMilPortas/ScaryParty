@@ -93,7 +93,7 @@ Material:
     - _ClipTriplanar: 1
     - _ColorNumbers: 6
     - _Contrast: 1.04
-    - _CullMode: 0
+    - _CullMode: 2
     - _EmissionEffectScale: 1
     - _EmissionLightRatio: 1
     - _EmissionMaskStrength: 0

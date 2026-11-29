@@ -93,7 +93,7 @@ Material:
     - _ClipTriplanar: 1
     - _ColorNumbers: 6
     - _Contrast: 1.04
-    - _CullMode: 0
+    - _CullMode: 2
     - _EmissionEffectScale: 1
     - _EmissionLightRatio: 1
     - _EmissionMaskStrength: 0
@@ -214,7 +214,7 @@ Material:
     - _GradientPositionalOffset: {r: 0, g: 0, b: 0, a: 0}
     - _InteriorZoneFillColor: {r: 0, g: 0, b: 0, a: 0}
     - _LightColor: {r: 1, g: 1, b: 1, a: 1}
-    - _MainColor: {r: 0.71819615, g: 0.6269337, b: 0.49996004, a: 1}
+    - _MainColor: {r: 0.3903364, g: 0.40148163, b: 0.41169807, a: 1}
     - _NearColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor: {r: 0.13999996, g: 0.11999995, b: 0.15999997, a: 1}
     - _PuddleColor: {r: 0.19475657, g: 0.34486926, b: 0.43396226, a: 0}

@@ -336,6 +336,7 @@ public class CityGenerator : NetworkBehaviour
         GameObject staticCity = GameObject.Find("__City__");
         if (staticCity != null)
         {
+            staticCity.GetComponent<ScaryParty.Navigation.Core.NavigationWorldManager>()?.InvalidateNavigation();
             staticCity.SetActive(false);
             Destroy(staticCity);
         }
@@ -426,6 +427,7 @@ public class CityGenerator : NetworkBehaviour
         OnClosuresChanged?.Invoke();
         if (_cityRoot != null)
         {
+            _cityRoot.GetComponent<ScaryParty.Navigation.Core.NavigationWorldManager>()?.InvalidateNavigation();
             _cityRoot.SetActive(false);
             if (Application.isPlaying) Destroy(_cityRoot);
             else DestroyImmediate(_cityRoot);
@@ -434,6 +436,7 @@ public class CityGenerator : NetworkBehaviour
         GameObject oldCity = _cityRoot == null ? GameObject.Find("__City__") : null;
         if (oldCity != null)
         {
+            oldCity.GetComponent<ScaryParty.Navigation.Core.NavigationWorldManager>()?.InvalidateNavigation();
             oldCity.SetActive(false);
             if (Application.isPlaying) Destroy(oldCity);
             else DestroyImmediate(oldCity);
@@ -632,7 +635,7 @@ public class CityGenerator : NetworkBehaviour
         _navWorldManager = _cityRoot.GetComponent<ScaryParty.Navigation.Core.NavigationWorldManager>() ?? _cityRoot.AddComponent<ScaryParty.Navigation.Core.NavigationWorldManager>();
         _navWorldManager.OnNavigationReady -= HandleCityNavMeshReadyForSpawns;
         _navWorldManager.OnNavigationReady += HandleCityNavMeshReadyForSpawns;
-        _navWorldManager.BuildCityNavMesh();
+        _navWorldManager.BuildCityNavMesh(CityData.pizzariaPosition, pizzeriaPrefab != null);
 
         MinimapRouteManager routeManager = FindObjectOfType<MinimapRouteManager>();
         if (routeManager != null) routeManager.Initialize(_pathfinder);
@@ -761,6 +764,16 @@ public class CityGenerator : NetworkBehaviour
             }
         }
     }
+
+#if UNITY_EDITOR
+    public bool TryGenerateEditorWithSeed(int seed)
+    {
+        if (Application.isPlaying || config == null || seed == 0) return false;
+        ClearLocalCity();
+        GenerateLocally(seed);
+        return true;
+    }
+#endif
 
     public int LastValidatedRooftopCount { get; private set; }
     public int LastReachableDeliveryCount { get; private set; }

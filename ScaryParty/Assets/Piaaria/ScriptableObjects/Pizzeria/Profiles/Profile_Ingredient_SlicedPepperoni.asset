@@ -35,6 +35,24 @@ MonoBehaviour:
     position: {x: 0, y: 0, z: 0.1}
     rotationEuler: {x: 0, y: 0, z: 0}
     scale: {x: 1, y: 1, z: 1}
+  remoteLeftAttachment:
+    enabled: 0
+    bonePath: 
+    endpoint: 0
+    tailLocal: {x: 0, y: 0, z: 0}
+    customLocal: {x: 0, y: 0, z: 0}
+    endpointProfile: {fileID: 0}
+    useSharedTail: 0
+    socketName: 
+  remoteRightAttachment:
+    enabled: 0
+    bonePath: 
+    endpoint: 0
+    tailLocal: {x: 0, y: 0, z: 0}
+    customLocal: {x: 0, y: 0, z: 0}
+    endpointProfile: {fileID: 0}
+    useSharedTail: 0
+    socketName: 
   stationSlotPose:
     position: {x: 0, y: 0, z: 0}
     rotationEuler: {x: 0, y: 0, z: 0}

@@ -82,9 +82,9 @@ namespace ScaryParty.Navigation.Agents
 
             if (!Agent.isOnNavMesh)
             {
-                if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2.5f, Agent.areaMask))
+                if (Core.NavigationWorldManager.TrySampleNear(transform.position, out NavMeshHit hit, 0.85f, Agent.areaMask) && Agent.Warp(hit.position))
                 {
-                    Agent.Warp(hit.position);
+                    // Warp succeeded; continue with the sampled destination.
                 }
                 else
                 {
@@ -94,7 +94,7 @@ namespace ScaryParty.Navigation.Agents
                 }
             }
 
-            if (NavMesh.SamplePosition(destination, out NavMeshHit destHit, 3.0f, Agent.areaMask))
+            if (Core.NavigationWorldManager.TrySampleNear(destination, out NavMeshHit destHit, 1.0f, Agent.areaMask))
             {
                 Destination = destHit.position;
                 Agent.isStopped = false;
@@ -165,8 +165,11 @@ namespace ScaryParty.Navigation.Agents
                 _lastPathUpdateTime = Time.time;
                 if (Vector3.Distance(Destination, TargetTransform.position) > 0.5f)
                 {
-                    Destination = TargetTransform.position;
-                    Agent.SetDestination(Destination);
+                    if (Core.NavigationWorldManager.TrySampleNear(TargetTransform.position, out var targetHit, 1f, Agent.areaMask))
+                    {
+                        Destination = targetHit.position;
+                        Agent.SetDestination(Destination);
+                    }
                 }
             }
 
@@ -205,9 +208,8 @@ namespace ScaryParty.Navigation.Agents
             if (Agent == null || !Agent.enabled) return;
 
             // Sample nearest valid NavMesh location
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3.0f, Agent.areaMask))
+            if (Agent.isOnNavMesh || (Core.NavigationWorldManager.TrySampleNear(transform.position, out NavMeshHit hit, 0.85f, Agent.areaMask) && Agent.Warp(hit.position)))
             {
-                Agent.Warp(hit.position);
                 if (Destination != Vector3.zero)
                 {
                     MoveTo(Destination);

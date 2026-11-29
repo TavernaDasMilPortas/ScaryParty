@@ -38,6 +38,29 @@ namespace ScaryParty.City.Editor
         [ReadOnly]
         public int pedestrianCrossingsCount = 0;
 
+        [ShowInInspector, ReadOnly]
+        public string BakeStatus => NavigationWorldManager.Instance != null ? NavigationWorldManager.Instance.LastBuildStatus : "Sem gerenciador";
+
+        [Button("Reconstruir NavMesh atual", ButtonSizes.Large)]
+        public void RebuildNavigation()
+        {
+            var manager = NavigationWorldManager.Instance ?? UnityEngine.Object.FindFirstObjectByType<NavigationWorldManager>();
+            if (manager == null) { validationStatus = "Gere a cidade primeiro."; return; }
+            manager.BuildCityNavMesh();
+        }
+
+        private static Vector3 FindEntrance()
+        {
+            var root = UnityEngine.Object.FindFirstObjectByType<ScaryParty.Pizzeria.Composition.PizzeriaRoot>();
+            if (root == null) return Vector3.zero;
+            if (root.entranceAnchor != null) return root.entranceAnchor.position;
+            var footprint = root.GetComponent<ScaryParty.Pizzeria.Composition.PizzeriaFootprint>();
+            if (footprint != null && footprint.entranceAnchor != null) return footprint.entranceAnchor.position;
+            foreach (var child in root.GetComponentsInChildren<Transform>())
+                if (child.name == "EntranceAnchor") return child.position;
+            return Vector3.zero;
+        }
+
         [Button("Validar Cidade Atual no Scene", ButtonSizes.Large)]
         [GUIColor(0.2f, 0.8f, 0.3f)]
         public void ValidateCurrentCity()
@@ -58,12 +81,10 @@ namespace ScaryParty.City.Editor
             var crossings = UnityEngine.Object.FindObjectsByType<PedestrianCrossing>(FindObjectsSortMode.None);
             pedestrianCrossingsCount = crossings.Length;
 
-            Vector3 pizzeriaEntrance = Vector3.zero;
-            if (generator.CityData != null && generator.CityData.pizzariaPosition != Vector3.zero)
-            {
-                pizzeriaEntrance = generator.CityData.pizzariaPosition;
-            }
+            Vector3 pizzeriaEntrance = FindEntrance();
 
+            var manager = NavigationWorldManager.Instance;
+            if (manager == null || !manager.IsReady) { validationStatus = "NavMesh não pronto. Reconstrua antes de validar."; return; }
             var report = NavigationValidationService.ValidateCityNavigation(pizzeriaEntrance, buildings);
 
             validEntrancesOnNavMesh = report.ValidEntrances;
@@ -84,26 +105,27 @@ namespace ScaryParty.City.Editor
                 return;
             }
 
+            if (Application.isPlaying) { validationStatus = "Execute em Edit Mode."; return; }
             int successCount = 0;
             int totalSeeds = 20;
 
             for (int i = 1; i <= totalSeeds; i++)
             {
                 int testSeed = i * 1337 + 42;
-                generator.config.seed = testSeed;
-                generator.GenerateCity();
+                if (!generator.TryGenerateEditorWithSeed(testSeed)) continue;
 
                 var buildings = UnityEngine.Object.FindObjectsByType<CityBuilding>(FindObjectsSortMode.None);
-                Vector3 pEntrance = generator.CityData != null ? generator.CityData.pizzariaPosition : Vector3.zero;
+                Vector3 pEntrance = FindEntrance();
+                if (NavigationWorldManager.Instance == null || !NavigationWorldManager.Instance.IsReady) continue;
                 var report = NavigationValidationService.ValidateCityNavigation(pEntrance, buildings);
 
-                if (report.ValidEntrances > 0 && report.ValidEntrances == report.TotalBuildings)
+                if (report.PizzeriaReachable && report.TotalBuildings > 0 && report.ReachableEntrancesToPizzeria == report.TotalBuildings)
                 {
                     successCount++;
                 }
             }
 
-            validationStatus = $"Bateria de 20 Seeds Concluída: {successCount}/{totalSeeds} seeds com 100% das entradas no NavMesh.";
+            validationStatus = $"Bateria de 20 Seeds Concluída: {successCount}/{totalSeeds} seeds com 100% das entradas conectadas à pizzaria.";
             Debug.Log($"[CityNavigationValidator] {validationStatus}");
         }
     }

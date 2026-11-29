@@ -14,6 +14,20 @@ Para alterações rotineiras de código, consulte o histórico do Git (`git log`
 
 ---
 
+## [2026-11-28] — Modelos 3D de Pizza nos Ingredientes Processados e Persistência no Pizza Studio 2.0
+- **Escopo:** `IngredientDef.cs`, `PizzaIngredientVisualProfile.cs`, `PizzaVisualCatalog.cs`, `PizzaLayoutGenerator.cs`, `PizzaVisualComposer.cs`, `IngredientUnifiedEditor.cs`, `ScaryPartyStudioWindow.cs`, `PizzaVisualPreviewWindow.cs`.
+- **Resumo:** Adicionado `IngredientDef.pizzaVisualPrefab` (separado de `placeholderPrefab` de bancada/pote) sincronizado bidirecionalmente com `PizzaIngredientVisualProfile.unitPrefab`; `PizzaVisualCatalog` agora cria/sincroniza perfis `.asset` persistentes e `Assets/Piaaria/Resources/PizzaVisualCatalog.asset` (eliminando perda de perfis efêmeros e colisão de nomes como `#11`); `PizzaVisualPreviewWindow` (`Pizza Studio 2.0`) expõe `Modelo na Pizza (3D)`, material opcional, escala/rotação/offset base (incluindo atalhos Blender `-90° X`) e todos os controles dos 7 modos (`Sliced`, `Total`, `Central`, `Specific`, `Ring`, `Scatter`, `None`), preservando cores/materiais multicor dos FBXs em `PizzaVisualComposer`.
+- **Validação:** L0/L1 estática (`quick-check.ps1`, `git diff --check` nos scripts alterados, integridade de `.meta` e balanço sintático C#); L2 pendente no Unity Editor aberto (`UNITY_EXECUTION=MANUAL_ONLY`).
+
+---
+
+## [2026-11-28] — Blindagem de Interações `[E]` em Build Standalone/WebGL e Sincronização de NetworkPrefabs
+- **Escopo:** `PlayerInteraction.cs`, `GameplayInputGate.cs`, `ManagementBoardStation.cs`, `PizzeriaCommandHandler.cs`, `KitchenCommands.cs`, `OrderCommands.cs`, `LogisticsCommands.cs`, `Assets/Piaaria/DefaultNetworkPrefabs.asset`, restauração de `Layout_Counter_Line2.asset.meta`.
+- **Resumo:** Isolado fallback `UnityEngine.Input` sob `ENABLE_LEGACY_INPUT_MANAGER` e adicionado relock seguro de cursor ao clicar na tela (`GameplayInputGate.TryRelockGameplayCursor`); `ManagementBoardStation` agora reabre `NightIntermissionPresenter` / `RunPreparationPresenter` caso a noite ainda esteja em `PreparingNextNight`; singletons de comandos ignoram `__City__` estático e reafirmam `Instance` em `OnNetworkSpawn`; sincronizados os 10 `NetworkPrefabs` faltantes na lista usada pela `LobbyScene`.
+- **Validação:** L0/L1 estática (`git diff --check`, integridade de `.meta` e compilação C#); L2/Build pendente no Unity Editor aberto (`UNITY_EXECUTION=MANUAL_ONLY`).
+
+---
+
 ## [2026-11-28] — Animation Studio 3D (ferramenta externa)
 - Visualizador WebGL local (Three.js), biblioteca de GLBs, câmera compartilhada A/B, playback/scrubbing, grade, wireframe, ossos e PNG.
 - CLI Blender/Python para inventário de rig e pesos, importação de objetos, script de pose explícito, cópias editáveis e exportação de pose avaliada ou animação. Originais preservados; arquivos locais ignorados pelo Git.

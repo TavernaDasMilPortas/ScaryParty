@@ -38,8 +38,10 @@ namespace ScaryParty.Pizzeria.Visual
             return _cachedFallbackLitMaterial;
         }
 
-        private static ScaryParty.VisualStyles.VisualSemanticRole ResolveIngredientRole(int ingredientId, bool isCoating)
+        private static ScaryParty.VisualStyles.VisualSemanticRole ResolveIngredientRole(int ingredientId, bool isCoating, bool hasCustomPrefab)
         {
+            if (hasCustomPrefab)
+                return ScaryParty.VisualStyles.VisualSemanticRole.FoodGeneric;
             if (isCoating)
                 return ingredientId == 3 ? ScaryParty.VisualStyles.VisualSemanticRole.PizzaSauce : ScaryParty.VisualStyles.VisualSemanticRole.PizzaCheese;
             if (ingredientId == 8 || ingredientId == 9)
@@ -48,7 +50,9 @@ namespace ScaryParty.Pizzeria.Visual
                 return ScaryParty.VisualStyles.VisualSemanticRole.PizzaCheese;
             if (ingredientId == 1 || ingredientId == 2)
                 return ScaryParty.VisualStyles.VisualSemanticRole.PizzaDough;
-            return ScaryParty.VisualStyles.VisualSemanticRole.PizzaPepperoni;
+            if (ingredientId == 6 || ingredientId == 7)
+                return ScaryParty.VisualStyles.VisualSemanticRole.PizzaPepperoni;
+            return ScaryParty.VisualStyles.VisualSemanticRole.FoodGeneric;
         }
 
         public static void ApplyLayout(GameObject pizzaGo, PizzaLayoutResult layout, NetItemDto item)
@@ -174,23 +178,81 @@ namespace ScaryParty.Pizzeria.Visual
                 piece.transform.localScale = p.LocalScale;
                 piece.layer = pizzaGo.layer;
 
-                // Aplicar cor / material com suporte a URP e Distant Lands via MaterialPropertyBlock (zero vazamento)
+                if (p.Prefab != null)
+                {
+                    var pieceColliders = piece.GetComponentsInChildren<Collider>(true);
+                    for (int c = 0; c < pieceColliders.Length; c++)
+                    {
+                        if (pieceColliders[c] != null) pieceColliders[c].enabled = false;
+                    }
+                }
+
+                // Aplicar cor / material com suporte a URP, Distant Lands e modelos FBX multicor via MaterialPropertyBlock
                 var rends = piece.GetComponentsInChildren<Renderer>(true);
-                var role = ResolveIngredientRole(p.IngredientId, p.IsCoating);
+                bool hasCustomPrefab = p.Prefab != null;
+                var role = ResolveIngredientRole(p.IngredientId, p.IsCoating, hasCustomPrefab && p.MaterialOverride == null);
+
                 for (int r = 0; r < rends.Length; r++)
                 {
                     var rend = rends[r];
                     if (rend == null) continue;
 
-                    Material targetMat = ResolveFoodMaterial(p.MaterialOverride ?? rend.sharedMaterial, role, defaultShader);
-                    if (targetMat != null)
+                    if (hasCustomPrefab)
                     {
-                        rend.sharedMaterial = targetMat;
+                        var sharedMats = rend.sharedMaterials;
+                        int slotCount = sharedMats != null && sharedMats.Length > 0 ? sharedMats.Length : 1;
+                        var baseColors = new Color[slotCount];
+                        bool matsModified = false;
+
+                        for (int s = 0; s < slotCount; s++)
+                        {
+                            Material srcMat = p.MaterialOverride != null
+                                ? p.MaterialOverride
+                                : (sharedMats != null && s < sharedMats.Length ? sharedMats[s] : rend.sharedMaterial);
+                            baseColors[s] = ScaryParty.VisualStyles.VisualStyleShaderUtility.ExtractBaseColor(srcMat, Color.white);
+
+                            if (p.MaterialOverride != null || srcMat == null)
+                            {
+                                Material resolved = ResolveFoodMaterial(srcMat, role, defaultShader);
+                                if (resolved != null && sharedMats != null && s < sharedMats.Length && sharedMats[s] != resolved)
+                                {
+                                    sharedMats[s] = resolved;
+                                    matsModified = true;
+                                }
+                            }
+                        }
+
+                        if (matsModified && sharedMats != null)
+                        {
+                            rend.sharedMaterials = sharedMats;
+                        }
+
+                        ScaryParty.VisualStyles.VisualStyleManager.ApplyHierarchyOrFallback(
+                            rend.gameObject, role, ScaryParty.VisualStyles.VisualCategoryIds.Food);
+
+                        for (int s = 0; s < slotCount; s++)
+                        {
+                            Color tinted = new Color(
+                                baseColors[s].r * p.TintColor.r,
+                                baseColors[s].g * p.TintColor.g,
+                                baseColors[s].b * p.TintColor.b,
+                                baseColors[s].a * p.TintColor.a);
+                            ScaryParty.VisualStyles.VisualStyleShaderUtility.ApplyColorBlockToSlot(rend, s, tinted, SharedColorBlock);
+                        }
+                    }
+                    else
+                    {
+                        Material targetMat = ResolveFoodMaterial(p.MaterialOverride ?? rend.sharedMaterial, role, defaultShader);
+                        if (targetMat != null)
+                        {
+                            rend.sharedMaterial = targetMat;
+                        }
+
+                        ScaryParty.VisualStyles.VisualStyleManager.ApplyHierarchyOrFallback(
+                            piece, role, ScaryParty.VisualStyles.VisualCategoryIds.Food);
+                        ScaryParty.VisualStyles.VisualStyleShaderUtility.ApplyColorBlockToSlot(rend, 0, p.TintColor, SharedColorBlock);
                     }
 
-                    ScaryParty.VisualStyles.VisualStyleShaderUtility.ApplyColorBlockToSlot(rend, 0, p.TintColor, SharedColorBlock);
-                    ScaryParty.VisualStyles.VisualStyleManager.ApplyHierarchyOrFallback(
-                        piece, role, ScaryParty.VisualStyles.VisualCategoryIds.Food);
                     ScaryParty.Lighting.PizzeriaLightingController.Active?.ApplyZoneFillToHierarchy(piece);
                 }
 
