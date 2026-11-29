@@ -24,6 +24,7 @@ namespace ScaryParty.UI.Piaria.Presenters
         private bool _hindranceRevealed;
         private bool _opportunityRevealed;
         private int _lastCountdownDigit = -1;
+        private int _lastSweepTick = -1;
 
         public LotteryRevealPresenter(VisualElement pageRoot)
         {
@@ -36,6 +37,13 @@ namespace ScaryParty.UI.Piaria.Presenters
             _opportunityTitle = pageRoot.Q<Label>("reveal-opportunity-title");
             _opportunityDesc = pageRoot.Q<Label>("reveal-opportunity-desc");
             _countdownLabel = pageRoot.Q<Label>("reveal-countdown-label");
+            foreach (var card in new[] { _hindranceCard, _opportunityCard })
+            {
+                if (card == null) continue;
+                var frame = new VisualElement { pickingMode = PickingMode.Ignore };
+                frame.AddToClassList("intermission-frame");
+                card.Add(frame);
+            }
         }
 
         public void Tick(PizzeriaNetworkState net, double serverNow)
@@ -44,6 +52,14 @@ namespace ScaryParty.UI.Piaria.Presenters
 
             var run = net.RunState.Value;
             double elapsed = serverNow - run.RevealStartedAtServerTime;
+            int sweep = Mathf.FloorToInt((float)(elapsed / 0.18));
+            if (elapsed >= 0 && elapsed < 2.1 && sweep != _lastSweepTick)
+            {
+                _lastSweepTick = sweep;
+                var target = !_hindranceRevealed && sweep % 2 == 0 ? _hindranceCard : (!_opportunityRevealed ? _opportunityCard : null);
+                UIToolkitTweenService.HighlightLotterySweep(target);
+                NightIntermissionFeelBridge.Play(NightUIFeedbackId.LotterySweepTick, FeedbackPriority.Low);
+            }
 
             if (!_hindranceRevealed && elapsed >= 0.8)
             {
