@@ -44,6 +44,48 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             return asset;
         }
 
+        // Imported model roots can retain translations from the modelling scene.
+        // Wrap only clearly displaced FBXs. A prefab authored by hand keeps its own pivot.
+        public GameObject CenterImportedModel(GameObject source)
+        {
+            if (source == null) return null;
+            string path = AssetDatabase.GetAssetPath(source);
+            if (!path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase) ||
+                AssetDatabase.LoadMainAssetAtPath(path) != source) return source;
+
+            const string folder = "Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos";
+            string target = folder + "/" + source.name + "_" + AssetDatabase.AssetPathToGUID(path) +
+                "_" + AssetDatabase.GetAssetDependencyHash(path) + ".prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(target);
+            if (existing != null) return existing;
+
+            var root = new GameObject(source.name + "_Centrado");
+            try
+            {
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(source, root.transform);
+                var renderers = instance.GetComponentsInChildren<Renderer>(true);
+                if (renderers.Length == 0) return source;
+                var bounds = renderers[0].bounds;
+                for (int index = 1; index < renderers.Length; index++)
+                    bounds.Encapsulate(renderers[index].bounds);
+                float largest = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+                if (largest <= Mathf.Epsilon || bounds.center.magnitude <= largest) return source;
+
+                instance.transform.position -= bounds.center;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
+                EnsureFolder(folder);
+                var result = PrefabUtility.SaveAsPrefabAsset(root, target, out bool saved);
+                if (!saved || result == null)
+                    throw new InvalidOperationException("Falha ao centralizar " + source.name);
+                created.Add(target);
+                return result;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder)) return;
