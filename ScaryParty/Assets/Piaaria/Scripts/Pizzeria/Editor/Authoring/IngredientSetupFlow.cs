@@ -67,7 +67,8 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             outputName = output != null ? output.ingredientName : ingredientName + " preparado";
             var final = output != null && needsPrep ? output : ingredient;
             var visual = Assets<PizzaIngredientVisualProfile>().FirstOrDefault(p => p.ingredientId == final.id);
-            if (visual != null) { pizzaModel = visual.unitPrefab; placement = visual.placementMode; }
+            pizzaModel = final.pizzaVisualPrefab;
+            if (visual != null) { if (visual.unitPrefab != null) pizzaModel = visual.unitPrefab; placement = visual.placementMode; }
             var slot = config?.initialStorageSlots?.FirstOrDefault(s => s != null && s.EffectiveIngredientId == ingredient.id);
             stockEnabled = slot != null;
             if (slot != null) { storageId = slot.storageId; stock = slot.initialStock; capacity = slot.capacity; }
@@ -324,7 +325,8 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         {
             EditorGUILayout.LabelField(needsPrep ? ingredientName + " → " + actionName + " → " + outputName : ingredientName + " pronto para uso", EditorStyles.boldLabel);
             EditorGUILayout.LabelField("Perfis", "Mão/bancada e pizza registrados automaticamente");
-            EditorGUILayout.LabelField("Materiais", DraftColors.Keys.Count(m => MaterialUsages().ContainsKey(m)) + " alterações; sincronização do preset ao salvar");
+            var materialUsages = MaterialUsages();
+            EditorGUILayout.LabelField("Materiais", DraftColors.Keys.Count(m => materialUsages.ContainsKey(m)) + " alterações; sincronização do preset ao salvar");
             if (needsPrep) EditorGUILayout.LabelField("Bancadas", string.Join(", ", stations.Where(s => s != null).Select(s => s.stationName)));
             EditorGUILayout.LabelField("Estoque", stockEnabled ? stock + " / " + capacity + " no armazenamento #" + storageId : "Sem estoque inicial");
             var errors = Validate();
