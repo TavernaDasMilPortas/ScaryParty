@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &100100000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 452243275446179792, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
+      propertyPath: m_Name
+      value: PiariaLobbyPreview
+      objectReference: {fileID: 0}
+    - target: {fileID: 5611318671876366118, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: be8b123c1fa745c69502dac35a84f9e1, type: 2}
+    m_RemovedComponents:
+    - {fileID: 2597328911469668687, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
+    - {fileID: 841414251428392881, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 528f737e27619ac4eb009ca5679ff67f, type: 3}

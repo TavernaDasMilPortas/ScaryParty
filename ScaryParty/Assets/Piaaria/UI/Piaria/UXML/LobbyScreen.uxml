@@ -1,94 +1,54 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:Template name="ProfileEditorPanel" src="project://database/Assets/Piaaria/UI/Piaria/UXML/ProfileEditorPanel.uxml" />
-    <Style src="project://database/Assets/Piaaria/UI/Piaria/USS/PiariaCommon.uss" />
-    <Style src="project://database/Assets/Piaaria/UI/Piaria/USS/Lobby.uss" />
-
-    <ui:VisualElement name="LobbyScreenRoot" class="fullscreen-root lobby-bg" picking-mode="Ignore">
-        <!-- Topo: Botão Voltar (Esquerda), Logo Central e Espaçador (Direita) -->
-        <ui:VisualElement class="lobby-header-bar" picking-mode="Ignore">
-            <ui:Button name="BtnBack" class="btn-back-ribbon" picking-mode="Position">
-                <ui:Label text="↩" class="btn-back-arrow" picking-mode="Ignore" />
-            </ui:Button>
-
-            <ui:VisualElement name="TitleLobby" class="lobby-title-logo" picking-mode="Ignore" />
-
-            <ui:VisualElement class="lobby-badge-container" picking-mode="Ignore" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="../USS/PiariaCommon.uss" />
+  <Style src="../USS/Lobby.uss" />
+  <ui:VisualElement name="LobbyScreenRoot" class="fullscreen-root" picking-mode="Ignore">
+    <ui:VisualElement name="LobbyBoard" picking-mode="Ignore">
+      <ui:VisualElement name="BoardBase" class="board-item" picking-mode="Ignore" />
+      <ui:VisualElement name="BoardPattern" class="board-item" picking-mode="Ignore" />
+      <ui:Button name="BtnBack" class="board-item" picking-mode="Position" tooltip="Voltar" />
+      <ui:VisualElement name="TitleLobby" class="board-item" picking-mode="Ignore" />
+      <ui:VisualElement name="ColProfile" class="board-item" picking-mode="Ignore">
+        <ui:VisualElement name="HeaderMyProfile" class="board-item" picking-mode="Ignore" />
+        <ui:VisualElement name="ProfileNameArt" class="board-item" picking-mode="Ignore" />
+        <ui:TextField name="PlayerNameInput" class="board-item" picking-mode="Position" max-length="18" />
+        <ui:VisualElement name="PreviewContainer" class="board-item" picking-mode="Position">
+          <ui:VisualElement name="PreviewRenderTexture" picking-mode="Ignore" />
         </ui:VisualElement>
-
-        <!-- Área Principal Responsiva (Três Colunas ou Wrap com Rolagem em Telas Pequenas) -->
-        <ui:ScrollView name="LobbyMainScroll" class="lobby-main-scroll" picking-mode="Position">
-            <ui:VisualElement class="lobby-columns-row" picking-mode="Ignore">
-                <!-- COLUNA 1: MEU PERFIL (Componente Compartilhado) -->
-                <ui:Instance template="ProfileEditorPanel" name="ProfileEditorInstance" class="lobby-column-wrapper col-profile-wrapper" picking-mode="Ignore" />
-
-                <!-- COLUNA 2: SALAS DISPONÍVEIS -->
-                <ui:VisualElement name="ColRoomList" class="lobby-column col-roomlist paper-panel" picking-mode="Ignore">
-                    <ui:VisualElement name="HeaderRooms" class="col-ribbon-banner ribbon-yellow" picking-mode="Ignore">
-                        <ui:Label text="SALAS DISPONÍVEIS" class="col-ribbon-title" picking-mode="Ignore" />
-                    </ui:VisualElement>
-
-                    <ui:ScrollView name="RoomList" class="room-cards-scrollview" picking-mode="Position">
-                        <ui:VisualElement name="EmptyRoomsNotice" class="empty-room-paper-box" picking-mode="Ignore">
-                            <ui:VisualElement name="NoRoomsArt" class="empty-pizza-art" picking-mode="Ignore" />
-                            <ui:Label text="Nenhuma sala encontrada..." class="empty-main-text" picking-mode="Ignore" />
-                            <ui:Label text="Que tal criar a sua?" class="empty-sub-text" picking-mode="Ignore" />
-                        </ui:VisualElement>
-                    </ui:ScrollView>
-
-                    <ui:VisualElement class="bottom-action-center" picking-mode="Ignore">
-                        <ui:Button name="BtnRefreshRooms" class="ribbon-action-btn btn-orange btn-refresh-pill" picking-mode="Position">
-                            <ui:Label text="Atualizar" class="btn-action-label" picking-mode="Ignore" />
-                        </ui:Button>
-                    </ui:VisualElement>
-                </ui:VisualElement>
-
-                <!-- COLUNA 3: CRIAR SALA / CONEXÃO -->
-                <ui:VisualElement name="ColConnect" class="lobby-column col-connect paper-panel" picking-mode="Ignore">
-                    <ui:VisualElement class="connect-section-box" picking-mode="Ignore">
-                        <ui:VisualElement name="HeaderCreateRoom" class="col-ribbon-banner ribbon-yellow section-sub-ribbon" picking-mode="Ignore">
-                            <ui:Label text="CRIAR SALA" class="col-ribbon-title small-title" picking-mode="Ignore" />
-                        </ui:VisualElement>
-
-                        <ui:Label text="Nome da sala" class="field-caption" picking-mode="Ignore" />
-                        <ui:TextField name="RoomNameInput" text="Pizzaria do Rubens" class="paper-input-box" picking-mode="Position" />
-
-                        <ui:Button name="BtnCreateRoom" class="ribbon-action-btn btn-orange" picking-mode="Position">
-                            <ui:Label text="Criar Sala" class="btn-action-label" picking-mode="Ignore" />
-                        </ui:Button>
-                    </ui:VisualElement>
-
-                    <ui:VisualElement class="connect-section-box" picking-mode="Ignore">
-                        <ui:VisualElement name="HeaderJoinCode" class="col-ribbon-banner ribbon-yellow section-sub-ribbon" picking-mode="Ignore">
-                            <ui:Label text="ENTRAR POR CÓDIGO" class="col-ribbon-title small-title" picking-mode="Ignore" />
-                        </ui:VisualElement>
-
-                        <ui:Label text="Código da sala" class="field-caption" picking-mode="Ignore" />
-                        <ui:TextField name="ManualCodeInput" placeholder-text="ABC123" class="paper-input-box" picking-mode="Position" />
-
-                        <ui:Button name="BtnJoinManual" class="ribbon-action-btn btn-blue" picking-mode="Position">
-                            <ui:Label text="Entrar" class="btn-action-label" picking-mode="Ignore" />
-                        </ui:Button>
-                    </ui:VisualElement>
-
-                    <ui:VisualElement class="connect-section-box last-box" picking-mode="Ignore">
-                        <ui:VisualElement name="HeaderLan" class="col-ribbon-banner ribbon-yellow section-sub-ribbon" picking-mode="Ignore">
-                            <ui:Label text="CONEXÃO LOCAL" class="col-ribbon-title small-title" picking-mode="Ignore" />
-                        </ui:VisualElement>
-
-                        <ui:Label text="IP do host" class="field-caption" picking-mode="Ignore" />
-                        <ui:TextField name="LanIpInput" text="127.0.0.1" class="paper-input-box" picking-mode="Position" />
-
-                        <ui:VisualElement class="lan-buttons-row" picking-mode="Ignore">
-                            <ui:Button name="BtnCreateLAN" class="ribbon-action-btn btn-orange flex-1 mr-6" picking-mode="Position">
-                                <ui:Label text="CRIAR LAN" class="btn-action-label-small" picking-mode="Ignore" />
-                            </ui:Button>
-                            <ui:Button name="BtnJoinLAN" class="ribbon-action-btn btn-blue flex-1 ml-6" picking-mode="Position">
-                                <ui:Label text="ENTRAR LAN" class="btn-action-label-small" picking-mode="Ignore" />
-                            </ui:Button>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:ScrollView>
+        <ui:Button name="BtnColorRed" class="board-item board-color" picking-mode="Position" tooltip="Vermelho" />
+        <ui:Button name="BtnColorOrange" class="board-item board-color" picking-mode="Position" tooltip="Laranja" />
+        <ui:Button name="BtnColorGreen" class="board-item board-color" picking-mode="Position" tooltip="Verde" />
+        <ui:Button name="BtnColorBlue" class="board-item board-color" picking-mode="Position" tooltip="Azul" />
+        <ui:Button name="BtnColorPink" class="board-item board-color" picking-mode="Position" tooltip="Rosa" />
+      </ui:VisualElement>
+      <ui:VisualElement name="ColRoomList" class="board-item" picking-mode="Ignore">
+        <ui:VisualElement name="HeaderRooms" class="board-item" picking-mode="Ignore" />
+        <ui:VisualElement name="EmptyRoomsNotice" class="board-item" picking-mode="Ignore" />
+        <ui:Button name="BtnRefreshRooms" class="board-item" picking-mode="Position" tooltip="Atualizar salas" />
+        <ui:ScrollView name="RoomList" class="board-item" picking-mode="Position" />
+      </ui:VisualElement>
+      <ui:VisualElement name="ColConnect" class="board-item" picking-mode="Ignore">
+        <ui:VisualElement name="HeaderCreateRoom" class="board-item" picking-mode="Ignore" />
+        <ui:VisualElement name="RoomNameArt" class="board-item" picking-mode="Ignore" />
+        <ui:TextField name="RoomNameInput" class="board-item" picking-mode="Position" />
+        <ui:Button name="BtnCreateRoom" class="board-item" picking-mode="Position" tooltip="Criar sala" />
+        <ui:VisualElement name="DividerOne" class="board-item" picking-mode="Ignore" />
+        <ui:VisualElement name="HeaderJoinCode" class="board-item" picking-mode="Ignore" />
+        <ui:VisualElement name="CodeArt" class="board-item" picking-mode="Ignore" />
+        <ui:TextField name="ManualCodeInput" class="board-item" picking-mode="Position" />
+        <ui:Button name="BtnJoinManual" class="board-item" picking-mode="Position" tooltip="Entrar por código" />
+        <ui:VisualElement name="DividerTwo" class="board-item" picking-mode="Ignore" />
+        <ui:VisualElement name="HeaderLan" class="board-item" picking-mode="Ignore" />
+        <ui:VisualElement name="LanArt" class="board-item" picking-mode="Ignore" />
+        <ui:TextField name="LanIpInput" class="board-item" picking-mode="Position" value="127.0.0.1" />
+        <ui:Button name="BtnJoinLAN" class="board-item" picking-mode="Position" tooltip="Entrar na LAN" />
+      </ui:VisualElement>
+      <ui:Button name="ExtraActionsToggle" class="board-item extra-action" picking-mode="Position" text="Opções da sessão" />
+      <ui:VisualElement name="SessionOptions" class="board-item" picking-mode="Ignore" style="display: none; background-color: #ffe6c3; padding: 12px;">
+        <ui:Button name="BtnCreateLAN" text="Criar sala LAN" />
+        <ui:Button name="BtnSaveProfile">
+          <ui:Label text="Salvar perfil" picking-mode="Ignore" />
+        </ui:Button>
+      </ui:VisualElement>
     </ui:VisualElement>
+  </ui:VisualElement>
 </ui:UXML>

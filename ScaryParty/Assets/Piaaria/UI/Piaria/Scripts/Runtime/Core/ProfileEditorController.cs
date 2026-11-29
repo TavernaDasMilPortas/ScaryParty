@@ -91,7 +91,7 @@ namespace ScaryParty.UI.Piaria.Core
 
         public void ApplyCatalogAssets()
         {
-            if (_scopeRoot == null) return;
+            if (_scopeRoot == null || _scopeRoot.Q("LobbyBoard") != null) return;
             var catalog = PiariaUIAssetCatalog.Instance;
             if (catalog == null) return;
 
@@ -205,7 +205,7 @@ namespace ScaryParty.UI.Piaria.Core
                     var rt = CharacterPreviewRig.Instance.RenderTexture;
                     if (rt != null)
                     {
-                        _previewRenderTexture.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(rt));
+                        CharacterPreviewRig.Instance.BindRenderTarget(_previewRenderTexture);
                     }
                 }
                 CharacterPreviewRig.Instance.BindDragEvents(_previewContainer);

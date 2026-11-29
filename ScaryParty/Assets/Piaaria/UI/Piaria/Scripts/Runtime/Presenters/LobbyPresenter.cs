@@ -21,7 +21,6 @@ namespace ScaryParty.UI.Piaria.Presenters
         public LobbyManager lobbyManager;
 
         private Button _btnBack;
-        private VisualElement _titleLobby;
         private VisualElement _colProfile;
         private VisualElement _colRoomList;
         private VisualElement _colConnect;
@@ -182,7 +181,6 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (RootElement == null) return;
 
             _btnBack = RootElement.Q<Button>("BtnBack");
-            _titleLobby = RootElement.Q<VisualElement>("TitleLobby");
             _colProfile = RootElement.Q<VisualElement>("ColProfile");
             _colRoomList = RootElement.Q<VisualElement>("ColRoomList");
             _colConnect = RootElement.Q<VisualElement>("ColConnect");
@@ -217,10 +215,23 @@ namespace ScaryParty.UI.Piaria.Presenters
             _lanIpInput = RootElement.Q<TextField>("LanIpInput");
             _btnJoinLAN = RootElement.Q<Button>("BtnJoinLAN");
 
-            ApplyCatalogAssets();
+            var board = RootElement.Q("LobbyBoard");
+            void FitBoard(Rect rect)
+            {
+                float scale = Mathf.Min(rect.width / 1920f, rect.height / 1080f);
+                if (scale <= 0f) return;
+                board.style.scale = new Scale(new Vector3(scale, scale, 1f));
+                board.style.left = (rect.width - 1920f * scale) * 0.5f;
+                board.style.top = (rect.height - 1080f * scale) * 0.5f;
+            }
+            RootElement.RegisterCallback<GeometryChangedEvent>(evt => FitBoard(evt.newRect));
+            FitBoard(RootElement.contentRect);
+            var options = RootElement.Q("SessionOptions");
+            RootElement.Q<Button>("ExtraActionsToggle").clicked += () =>
+                options.style.display = options.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None;
             LoadProfileData();
             BindEvents();
-            SetupPreview();
+            // Open owns preview activation; initialization can happen while the lobby is hidden.
 
             if (_lanIpInput != null && string.IsNullOrEmpty(_lanIpInput.value))
             {
@@ -249,7 +260,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             _btnLobbyPresetQuick.style.borderTopRightRadius = 5;
             _btnLobbyPresetQuick.style.borderBottomLeftRadius = 5;
             _btnLobbyPresetQuick.style.borderBottomRightRadius = 5;
-            _colConnect.Add(_btnLobbyPresetQuick);
+            RootElement.Q("SessionOptions").Add(_btnLobbyPresetQuick);
             RefreshLobbyPresetButton();
         }
 
@@ -270,88 +281,6 @@ namespace ScaryParty.UI.Piaria.Presenters
             string preset = string.IsNullOrEmpty(cur.PresetId) ? "Entrega_3Noites" : cur.PresetId;
             string presetLabel = preset == "NoiteDeTeste" ? "Noite de Teste — sem limite de tempo" : preset;
             _btnLobbyPresetQuick.text = $"Preset Host: {presetLabel} ({cur.Difficulty})";
-        }
-
-        private void ApplyHeader(VisualElement headerEl, Sprite sprite)
-        {
-            if (headerEl == null) return;
-            if (sprite != null)
-            {
-                headerEl.style.backgroundImage = new StyleBackground(sprite);
-                var lbl = headerEl.Q<Label>();
-                if (lbl != null)
-                {
-                    lbl.text = string.Empty;
-                    lbl.style.display = DisplayStyle.None;
-                }
-            }
-        }
-
-        private void ClearNativeButtonText(Button btn)
-        {
-            if (btn != null)
-            {
-                btn.text = string.Empty;
-            }
-        }
-
-        private void ApplyCatalogAssets()
-        {
-            var catalog = PiariaUIAssetCatalog.Instance;
-            if (catalog == null) return;
-
-            // Fundo ilustrado do Lobby
-            if (catalog.backgroundLobby != null)
-                RootElement.style.backgroundImage = new StyleBackground(catalog.backgroundLobby);
-
-            // Botão Voltar Ilustrado
-            if (_btnBack != null)
-            {
-                _btnBack.text = string.Empty;
-                if (catalog.btnBack != null)
-                {
-                    _btnBack.style.backgroundImage = new StyleBackground(catalog.btnBack);
-                    var backLbl = _btnBack.Q<Label>();
-                    if (backLbl != null)
-                    {
-                        backLbl.text = string.Empty;
-                        backLbl.style.display = DisplayStyle.None;
-                    }
-                }
-            }
-
-            if (_titleLobby != null && catalog.titleLobby != null)
-                _titleLobby.style.backgroundImage = new StyleBackground(catalog.titleLobby);
-
-            if (_colProfile != null && catalog.paperPanel1 != null)
-                _colProfile.style.backgroundImage = new StyleBackground(catalog.paperPanel1);
-
-            if (_colRoomList != null && catalog.paperPanel2 != null)
-                _colRoomList.style.backgroundImage = new StyleBackground(catalog.paperPanel2);
-
-            if (_colConnect != null && catalog.paperPanel3 != null)
-                _colConnect.style.backgroundImage = new StyleBackground(catalog.paperPanel3);
-
-            _profileEditor?.ApplyCatalogAssets();
-
-            // Cabeçalhos ilustrados — esconde os rótulos de texto duplicados caso o sprite já contenha o texto desenhado
-            ApplyHeader(RootElement.Q<VisualElement>("HeaderRooms"), catalog.headerAvailableRooms);
-            ApplyHeader(RootElement.Q<VisualElement>("HeaderCreateRoom"), catalog.headerCreateRoom);
-            ApplyHeader(RootElement.Q<VisualElement>("HeaderJoinCode"), catalog.headerJoinCode);
-            ApplyHeader(RootElement.Q<VisualElement>("HeaderLan"), catalog.headerLan);
-
-            // Arte sem salas
-            var noRoomsArt = RootElement.Q<VisualElement>("NoRoomsArt");
-            if (noRoomsArt != null && catalog.noRooms != null)
-                noRoomsArt.style.backgroundImage = new StyleBackground(catalog.noRooms);
-
-            // Garante que nenhum botão de ação tenha texto nativo duplicando rótulos internos
-            ClearNativeButtonText(_btnSaveProfile);
-            ClearNativeButtonText(_btnRefreshRooms);
-            ClearNativeButtonText(_btnCreateRoom);
-            ClearNativeButtonText(_btnJoinManual);
-            ClearNativeButtonText(_btnCreateLAN);
-            ClearNativeButtonText(_btnJoinLAN);
         }
 
         private void SetupPreview()
@@ -439,6 +368,7 @@ namespace ScaryParty.UI.Piaria.Presenters
         private async void RefreshRooms()
         {
             if (_roomList == null) return;
+            _emptyRoomsNotice.style.display = DisplayStyle.None;
             _roomList.Clear();
 
             var loadingLabel = new Label("Buscando salas disponíveis...");
@@ -456,7 +386,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 {
                     count++;
                     string roomCode = lobby.Data != null && lobby.Data.ContainsKey("JoinCode") ? lobby.Data["JoinCode"].Value : "";
-                    AddRoomEntry(lobby.Name, $"{lobby.Players.Count}/{lobby.MaxPlayers} jogadores (Relay)", () =>
+                    AddRoomEntry(lobby.Name, $"{lobby.Players.Count}/{lobby.MaxPlayers}", () =>
                     {
                         if (lobbyManager != null)
                         {
@@ -481,7 +411,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 foreach (var lanRoom in _latestLANRooms)
                 {
                     count++;
-                    AddRoomEntry(lanRoom.RoomName, $"{lanRoom.PlayerCount}/{lanRoom.MaxPlayers} (LAN @ {lanRoom.HostIP})", () =>
+                    AddRoomEntry(lanRoom.RoomName, $"{lanRoom.PlayerCount}/{lanRoom.MaxPlayers} LAN", () =>
                     {
                         if (lobbyManager != null)
                         {
@@ -499,7 +429,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             {
                 if (_emptyRoomsNotice != null)
                 {
-                    _roomList.Add(_emptyRoomsNotice);
+
                     _emptyRoomsNotice.style.display = DisplayStyle.Flex;
                 }
             }
@@ -508,9 +438,10 @@ namespace ScaryParty.UI.Piaria.Presenters
         private void AddRoomEntry(string name, string details, Action onJoin)
         {
             var row = new VisualElement();
-            row.AddToClassList("room-entry");
+            row.AddToClassList("board-room-card");
 
             var info = new VisualElement();
+            info.AddToClassList("board-room-info");
             var nameLbl = new Label(name);
             nameLbl.AddToClassList("room-name-lbl");
             var detailsLbl = new Label(details);
@@ -518,9 +449,13 @@ namespace ScaryParty.UI.Piaria.Presenters
             info.Add(nameLbl);
             info.Add(detailsLbl);
 
-            var joinBtn = new Button(onJoin);
-            joinBtn.text = "ENTRAR";
-            joinBtn.AddToClassList("btn-room-enter");
+            var joinBtn = new Button(() =>
+            {
+                SaveProfileData();
+                onJoin?.Invoke();
+            });
+            joinBtn.tooltip = "Entrar em " + name;
+            joinBtn.AddToClassList("board-join-room");
             UIFeedbackService.Instance?.BindButton(joinBtn);
 
             row.Add(info);
@@ -535,7 +470,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 : $"{_playerNameInput?.value}'s Pizza Party";
 
             SaveProfileData();
-            CharacterPreviewRig.Instance?.SetActive(false);
+            // Keep preview alive if the asynchronous room connection fails. Close/scene unload owns cleanup.
             if (lobbyManager != null)
             {
                 lobbyManager.CreateRelayRoom(roomName);
@@ -558,7 +493,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             }
 
             SaveProfileData();
-            CharacterPreviewRig.Instance?.SetActive(false);
+            // Keep preview alive if the asynchronous room connection fails. Close/scene unload owns cleanup.
             if (lobbyManager != null)
             {
                 lobbyManager.JoinRelayRoom(code);
@@ -577,7 +512,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 : $"{_playerNameInput?.value}'s LAN Party";
 
             SaveProfileData();
-            CharacterPreviewRig.Instance?.SetActive(false);
+            // Keep preview alive if the asynchronous room connection fails. Close/scene unload owns cleanup.
             if (lobbyManager != null)
             {
                 lobbyManager.StartLANHost(roomName);
@@ -600,7 +535,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             }
 
             SaveProfileData();
-            CharacterPreviewRig.Instance?.SetActive(false);
+            // Keep preview alive if the asynchronous room connection fails. Close/scene unload owns cleanup.
             if (lobbyManager != null)
             {
                 lobbyManager.JoinLANClient(ip);
@@ -631,7 +566,6 @@ namespace ScaryParty.UI.Piaria.Presenters
             }
 
             State = ScreenState.Opening;
-            CharacterPreviewRig.Instance?.SetActive(true);
             SetupPreview();
             RefreshRooms();
 
