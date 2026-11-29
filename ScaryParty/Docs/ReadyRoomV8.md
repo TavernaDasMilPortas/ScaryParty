@@ -1,0 +1,4 @@
+# Ready Room V8
+1920x1080 board matches approved HTML. Profile art reused from LobbyBoard. Exact PNGs embedded in V8 extracted and committed. Row padding increased to 24/25 and icon/name/status gaps to 15 design px. Readiness fill = ready / connected, DOTween 0.28 s unscaled. NetworkValue changes and existing 250ms polling refresh the UI. Host-only config and start; guests read-only. Offline fallback one player. Profile autosaves on color click and name focus-out or Enter, and flushes before ready. Exit overlay uses original horizontal artwork. No simulation controls in build.
+
+Unity validation pending: asset import, compilation, 1920x1080 and 1280x720, host/client join/leave 1–4, 0/1 -> 1/1 -> 1/2 -> 2/2 -> 2/3 -> 3/3, color/name synchronization, cancellation, host settings, exit No/Yes, start, return to lobby and preview materials. Verify no pending tween after closing. Room name placeholder is generic until an authoritative session name source is wired.

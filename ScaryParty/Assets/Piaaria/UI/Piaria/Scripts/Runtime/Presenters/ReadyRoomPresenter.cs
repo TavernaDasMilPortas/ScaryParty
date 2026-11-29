@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.SceneManagement;
@@ -73,6 +74,13 @@ namespace ScaryParty.UI.Piaria.Presenters
         private Button _btnTutorial;
         private TextField _seedField;
         private Label _hostConfigStatusLabel;
+        private DropdownField _presetField, _difficultyField, _nightsField;
+        private Tween _readinessTween;
+        private float _shownReadyRatio, _targetReadyRatio = -1f;
+        private bool _launching, _savingProfile;
+        private string _lastProfileName;
+        private Color _lastProfileColor;
+        private Action _confirmExit;
         private int _presetIndex = 0;
         private static readonly string[] BuiltInPresets = { "Entrega_3Noites", "Playtest_Integracao", "Tutorial_Noite0", "NoiteDeTeste" };
 
@@ -132,6 +140,7 @@ namespace ScaryParty.UI.Piaria.Presenters
 
         private void OnDestroy()
         {
+            _readinessTween?.Kill();
             UnhookDisconnectCallbacks();
             SessionLaunchConfig.OnConfigChanged -= OnSessionLaunchConfigChanged;
             foreach (var ps in _observedPlayers)
@@ -247,11 +256,35 @@ namespace ScaryParty.UI.Piaria.Presenters
             _btnLeaveRoom = RootElement.Q<Button>("BtnLeaveRoom");
             _btnEditProfile = RootElement.Q<Button>("BtnEditProfile");
 
-            PiariaPresenterUtils.RegisterResponsiveLayout(RootElement);
+            var board = RootElement.Q("LobbyBoard");
+            void FitBoard(Rect rect)
+            {
+                float scale = Mathf.Min(rect.width / 1920f, rect.height / 1080f);
+                if (board == null || scale <= 0f) return;
+                board.style.scale = new Scale(new Vector3(scale, scale, 1f));
+                board.style.left = (rect.width - 1920f * scale) * 0.5f;
+                board.style.top = (rect.height - 1080f * scale) * 0.5f;
+            }
+            RootElement.RegisterCallback<GeometryChangedEvent>(evt => FitBoard(evt.newRect));
+            FitBoard(RootElement.contentRect);
 
             _profileEditor = new ProfileEditorController(RootElement);
             _profileEditor.LoadFromPrefsOrData(Resources.Load<PlayerData>("PlayerData"));
-            _profileEditor.OnProfileSaved += HandleLocalProfileSaved;
+            _lastProfileName = _profileEditor.PlayerName;
+            _lastProfileColor = _profileEditor.SelectedColor;
+            var nameField = RootElement.Q<TextField>("PlayerNameInput");
+            nameField?.RegisterCallback<FocusOutEvent>(_ => CommitProfileIfChanged());
+            nameField?.RegisterCallback<KeyDownEvent>(evt => { if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter) CommitProfileIfChanged(); });
+            foreach (var name in new[] { "BtnColorRed", "BtnColorOrange", "BtnColorGreen", "BtnColorBlue", "BtnColorPink" })
+            {
+                var swatch = RootElement.Q<Button>(name);
+                if (swatch != null) swatch.clicked += CommitProfileIfChanged;
+            }
+            var no = RootElement.Q<Button>("ExitNo");
+            var yes = RootElement.Q<Button>("ExitYes");
+            if (no != null) { no.clicked += HideExit; UIFeedbackService.Instance?.BindButton(no); UIToolkitTweenService.BindInteractiveFeedback(no); }
+            if (yes != null) { yes.clicked += () => { var action = _confirmExit; HideExit(); action?.Invoke(); }; UIFeedbackService.Instance?.BindButton(yes); UIToolkitTweenService.BindInteractiveFeedback(yes); }
+            RootElement.RegisterCallback<KeyDownEvent>(evt => { if (evt.keyCode == KeyCode.Escape) { if (_confirmExit != null) HideExit(); else OnLeaveRoomClicked(); evt.StopPropagation(); } });
 
             // 4 Cartões persistentes
             for (int i = 0; i < 4; i++)
@@ -277,7 +310,6 @@ namespace ScaryParty.UI.Piaria.Presenters
                 }
             }
 
-            ApplyCatalogAssets();
             EnsureHostLaunchConfigPanel();
             BindEvents();
             UpdateRoomCodeDisplay();
@@ -289,93 +321,49 @@ namespace ScaryParty.UI.Piaria.Presenters
             RefreshHostLaunchConfigUi();
         }
 
+        private static readonly string[] PresetLabels = { "Entrega — 3 noites", "Playtest de integração", "Tutorial — noite 0", "Noite de teste" };
+
         private void EnsureHostLaunchConfigPanel()
         {
-            if (RootElement == null || _hostConfigPanel != null) return;
-
-            _hostConfigPanel = new VisualElement { name = "HostLaunchConfigPanel" };
-            _hostConfigPanel.style.flexDirection = FlexDirection.Row;
-            _hostConfigPanel.style.flexWrap = Wrap.Wrap;
-            _hostConfigPanel.style.alignItems = Align.Center;
-            _hostConfigPanel.style.justifyContent = Justify.Center;
-            _hostConfigPanel.style.backgroundColor = new Color(0.09f, 0.10f, 0.14f, 0.90f);
-            _hostConfigPanel.style.borderTopWidth = 1;
-            _hostConfigPanel.style.borderBottomWidth = 1;
-            _hostConfigPanel.style.borderLeftWidth = 1;
-            _hostConfigPanel.style.borderRightWidth = 1;
-            var border = new Color(0.90f, 0.68f, 0.28f, 0.85f);
-            _hostConfigPanel.style.borderTopColor = border;
-            _hostConfigPanel.style.borderBottomColor = border;
-            _hostConfigPanel.style.borderLeftColor = border;
-            _hostConfigPanel.style.borderRightColor = border;
-            _hostConfigPanel.style.borderTopLeftRadius = 8;
-            _hostConfigPanel.style.borderTopRightRadius = 8;
-            _hostConfigPanel.style.borderBottomLeftRadius = 8;
-            _hostConfigPanel.style.borderBottomRightRadius = 8;
-            _hostConfigPanel.style.paddingLeft = 12;
-            _hostConfigPanel.style.paddingRight = 12;
-            _hostConfigPanel.style.paddingTop = 6;
-            _hostConfigPanel.style.paddingBottom = 6;
-            _hostConfigPanel.style.marginTop = 6;
-            _hostConfigPanel.style.marginBottom = 6;
-            _hostConfigPanel.style.alignSelf = Align.Center;
-
-            _hostConfigStatusLabel = new Label("Configuração da RUN:");
-            _hostConfigStatusLabel.style.fontSize = 13;
-            _hostConfigStatusLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _hostConfigStatusLabel.style.color = new Color(0.98f, 0.84f, 0.42f);
-            _hostConfigStatusLabel.style.marginRight = 8;
-            _hostConfigPanel.Add(_hostConfigStatusLabel);
-
-            _btnPreset = CreateConfigButton(CyclePreset);
-            _btnDifficulty = CreateConfigButton(CycleDifficulty);
-            _btnNights = CreateConfigButton(CycleMaxNights);
-            _btnTutorial = CreateConfigButton(ToggleTutorialNight0);
-
-            _seedField = new TextField("Seed:") { value = SessionLaunchConfig.Current.SeedOverride.ToString() };
-            _seedField.style.width = 130;
-            _seedField.style.marginLeft = 6;
-            _seedField.style.color = Color.white;
-            _seedField.RegisterValueChangedCallback(evt =>
-            {
+            _hostConfigPanel = RootElement.Q("HostLaunchConfigPanel");
+            _presetField = RootElement.Q<DropdownField>("PresetField");
+            _difficultyField = RootElement.Q<DropdownField>("DifficultyField");
+            _nightsField = RootElement.Q<DropdownField>("NightsField");
+            _btnTutorial = RootElement.Q<Button>("TutorialButton");
+            _seedField = RootElement.Q<TextField>("SeedField");
+            _hostConfigStatusLabel = RootElement.Q<Label>("HostConfigStatus");
+            _presetField.choices = new List<string>(PresetLabels);
+            _difficultyField.choices = new List<string> { "Normal", "Difícil" };
+            _nightsField.choices = new List<string> { "1 noite", "2 noites", "3 noites", "4 noites", "5 noites", "6 noites", "7 noites" };
+            _presetField.RegisterValueChangedCallback(evt => {
                 if (!IsLocalHostAuthority()) return;
-                if (int.TryParse(evt.newValue, out int parsed))
-                {
-                    var cur = SessionLaunchConfig.Current;
-                    SessionLaunchConfig.ApplyHostSelection(cur.PresetId, cur.Difficulty, cur.MaxNights, parsed, cur.IncludeNight0Tutorial);
-                }
+                int i = Array.IndexOf(PresetLabels, evt.newValue);
+                if (i < 0) return;
+                var c = SessionLaunchConfig.Current;
+                SessionLaunchConfig.ApplyHostSelection(BuiltInPresets[i], c.Difficulty, i == 0 ? 3 : c.MaxNights, c.SeedOverride, i == 2);
             });
-            _hostConfigPanel.Add(_seedField);
-
-            var actionsBar = RootElement.Q<VisualElement>(className: "ready-actions-bar");
-            if (actionsBar != null && actionsBar.parent != null)
-            {
-                int idx = actionsBar.parent.IndexOf(actionsBar);
-                actionsBar.parent.Insert(idx, _hostConfigPanel);
-            }
-            else
-            {
-                RootElement.Add(_hostConfigPanel);
-            }
-        }
-
-        private Button CreateConfigButton(Action onClick)
-        {
-            var btn = new Button(onClick);
-            btn.style.height = 28;
-            btn.style.marginLeft = 4;
-            btn.style.marginRight = 4;
-            btn.style.paddingLeft = 10;
-            btn.style.paddingRight = 10;
-            btn.style.fontSize = 12;
-            btn.style.backgroundColor = new Color(0.22f, 0.28f, 0.38f);
-            btn.style.color = Color.white;
-            btn.style.borderTopLeftRadius = 5;
-            btn.style.borderTopRightRadius = 5;
-            btn.style.borderBottomLeftRadius = 5;
-            btn.style.borderBottomRightRadius = 5;
-            _hostConfigPanel.Add(btn);
-            return btn;
+            _difficultyField.RegisterValueChangedCallback(evt => {
+                if (!IsLocalHostAuthority()) return;
+                var c = SessionLaunchConfig.Current;
+                SessionLaunchConfig.ApplyHostSelection(c.PresetId, evt.newValue == "Difícil" ? RunDifficulty.Hard : RunDifficulty.Normal, c.MaxNights, c.SeedOverride, c.IncludeNight0Tutorial);
+            });
+            _nightsField.RegisterValueChangedCallback(evt => {
+                if (!IsLocalHostAuthority()) return;
+                int i = _nightsField.choices.IndexOf(evt.newValue);
+                if (i < 0) return;
+                var c = SessionLaunchConfig.Current;
+                SessionLaunchConfig.ApplyHostSelection(c.PresetId, c.Difficulty, i + 1, c.SeedOverride, c.IncludeNight0Tutorial);
+            });
+            _btnTutorial.clicked += ToggleTutorialNight0;
+            UIFeedbackService.Instance?.BindButton(_btnTutorial);
+            UIToolkitTweenService.BindInteractiveFeedback(_btnTutorial);
+            _seedField.RegisterValueChangedCallback(evt => {
+                if (!IsLocalHostAuthority()) return;
+                var c = SessionLaunchConfig.Current;
+                if (int.TryParse(evt.newValue, out int seed))
+                    SessionLaunchConfig.ApplyHostSelection(c.PresetId, c.Difficulty, c.MaxNights, seed, c.IncludeNight0Tutorial);
+                else _seedField.SetValueWithoutNotify(c.SeedOverride.ToString());
+            });
         }
 
         private static bool IsLocalHostAuthority()
@@ -425,67 +413,34 @@ namespace ScaryParty.UI.Piaria.Presenters
         private void RefreshHostLaunchConfigUi()
         {
             if (_hostConfigPanel == null) return;
-            bool isHost = IsLocalHostAuthority();
-            var cfg = SessionLaunchConfig.Current;
-
-            if (_hostConfigStatusLabel != null)
-                _hostConfigStatusLabel.text = isHost ? "Configuração (Host):" : "Configuração do Host (somente leitura):";
-            if (_btnPreset != null)
-            {
-                string rawPreset = string.IsNullOrEmpty(cfg.PresetId) ? "Entrega_3Noites" : cfg.PresetId;
-                string label = rawPreset == "NoiteDeTeste" ? "Noite de Teste — sem limite de tempo" : rawPreset;
-                _btnPreset.text = $"Preset: {label}";
-                _btnPreset.SetEnabled(isHost);
-            }
-            if (_btnDifficulty != null)
-            {
-                _btnDifficulty.text = $"Dificuldade: {cfg.Difficulty}";
-                _btnDifficulty.SetEnabled(isHost);
-            }
-            if (_btnNights != null)
-            {
-                _btnNights.text = $"Noites: {Mathf.Clamp(cfg.MaxNights, 1, 7)}";
-                _btnNights.SetEnabled(isHost);
-            }
-            if (_btnTutorial != null)
-            {
-                _btnTutorial.text = $"Tutorial Noite 0: {(cfg.IncludeNight0Tutorial ? "SIM" : "NÃO")}";
-                _btnTutorial.SetEnabled(isHost);
-            }
-            if (_seedField != null)
-            {
-                _seedField.SetEnabled(isHost);
-                string seedTxt = cfg.SeedOverride.ToString();
-                if (_seedField.value != seedTxt) _seedField.SetValueWithoutNotify(seedTxt);
-            }
+            bool host = IsLocalHostAuthority();
+            var c = SessionLaunchConfig.Current;
+            int i = Mathf.Max(0, Array.IndexOf(BuiltInPresets, c.PresetId));
+            _presetField.SetValueWithoutNotify(PresetLabels[i]);
+            _difficultyField.SetValueWithoutNotify(c.Difficulty == RunDifficulty.Hard ? "Difícil" : "Normal");
+            _nightsField.SetValueWithoutNotify(_nightsField.choices[Mathf.Clamp(c.MaxNights, 1, 7) - 1]);
+            _seedField.SetValueWithoutNotify(c.SeedOverride.ToString());
+            _btnTutorial.EnableInClassList("tutorial-on", c.IncludeNight0Tutorial);
+            _btnTutorial.tooltip = c.IncludeNight0Tutorial ? "Tutorial: Sim" : "Tutorial: Não";
+            foreach (var field in new VisualElement[] { _presetField, _difficultyField, _nightsField, _seedField, _btnTutorial })
+                field.SetEnabled(host);
+            _hostConfigStatusLabel.text = host ? "Você configura a partida para todos." : "Apenas o anfitrião pode alterar.";
+            var hint = RootElement.Q<Label>("PresetHint");
+            if (hint != null) hint.text = new[] { "A jornada padrão da pizzaria.", "Sessão para testar a integração.", "Comece com o tutorial.", "Modo de teste sem limite de tempo." }[i];
         }
 
-        private void ApplyCatalogAssets()
+        private void CommitProfileIfChanged()
         {
-            var catalog = PiariaUIAssetCatalog.Instance;
-            if (catalog == null) return;
-
-            if (_titleWaitingRoom != null && catalog.titleWaitingRoom != null)
-                _titleWaitingRoom.style.backgroundImage = new StyleBackground(catalog.titleWaitingRoom);
-
-            if (_readyCard != null && catalog.waitingPaperPanel != null)
-                _readyCard.style.backgroundImage = new StyleBackground(catalog.waitingPaperPanel);
-
-            var colProfile = RootElement.Q<VisualElement>("ColProfile");
-            if (colProfile != null && catalog.paperPanel1 != null)
-                colProfile.style.backgroundImage = new StyleBackground(catalog.paperPanel1);
-
-            _profileEditor?.ApplyCatalogAssets();
-
-            for (int i = 0; i < 4; i++)
-            {
-                if (!_slots[i].Initialized) continue;
-                var barSprite = catalog.GetPlayerNameBar(i);
-                if (_slots[i].NameBar != null && barSprite != null)
-                {
-                    _slots[i].NameBar.style.backgroundImage = new StyleBackground(barSprite);
-                }
-            }
+            if (_savingProfile || _profileEditor == null || _launching || State == ScreenState.Hidden) return;
+            string name = _profileEditor.PlayerName?.Trim();
+            if (string.IsNullOrWhiteSpace(name)) name = "Jogador";
+            Color color = _profileEditor.SelectedColor;
+            if (name == _lastProfileName && color == _lastProfileColor) return;
+            _lastProfileName = name;
+            _lastProfileColor = color;
+            _savingProfile = true;
+            try { HandleLocalProfileSaved(name, color); }
+            finally { _savingProfile = false; }
         }
 
         private void BindEvents()
@@ -499,7 +454,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                     if (!string.IsNullOrEmpty(_currentRoomCode))
                     {
                         GUIUtility.systemCopyBuffer = _currentRoomCode;
-                        _btnCopyCode.text = "COPIADO!";
+                        _btnCopyCode.tooltip = "Código copiado!";
                         UIFeedbackService.Instance?.PlaySuccess();
                     }
                 };
@@ -578,7 +533,7 @@ namespace ScaryParty.UI.Piaria.Presenters
 
             if (_roomCodeLabel != null)
             {
-                _roomCodeLabel.text = $"CÓDIGO DA SALA: {_currentRoomCode}";
+                _roomCodeLabel.text = _currentRoomCode;
             }
         }
 
@@ -605,279 +560,115 @@ namespace ScaryParty.UI.Piaria.Presenters
 
         private void RefreshPlayers()
         {
-            if (State != ScreenState.Active && State != ScreenState.Opening) return;
-            var allPlayers = FindObjectsByType<PlayerState>(FindObjectsSortMode.None);
-            Array.Sort(allPlayers, (a, b) =>
-            {
-                if (a == null && b == null) return 0;
-                if (a == null) return 1;
-                if (b == null) return -1;
-                if (a.OwnerClientId == 0) return -1;
-                if (b.OwnerClientId == 0) return 1;
-                return a.OwnerClientId.CompareTo(b.OwnerClientId);
+            if (_launching || (State != ScreenState.Active && State != ScreenState.Opening)) return;
+            var nm = NetworkManager.Singleton;
+            bool online = nm != null && nm.IsListening;
+            var players = new List<PlayerState>();
+            foreach (var ps in FindObjectsByType<PlayerState>(FindObjectsSortMode.None))
+                if (ps != null && (!online || ps.IsSpawned)) players.Add(ps);
+            players.Sort((a,b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
+            _observedPlayers.RemoveWhere(ps => {
+                if (ps != null && players.Contains(ps)) return false;
+                if (ps != null) { ps.IsReady.OnValueChanged -= OnPlayerReadyChanged; ps.PlayerName.OnValueChanged -= OnPlayerNameChanged; ps.PlayerColor.OnValueChanged -= OnPlayerColorChanged; }
+                return true;
             });
-
-            // Inscreve ouvintes de atualização imediata para cada jogador encontrado
-            foreach (var ps in allPlayers)
-            {
-                if (ps != null && _observedPlayers.Add(ps))
+            foreach (var ps in players)
+                if (_observedPlayers.Add(ps))
                 {
                     ps.IsReady.OnValueChanged += OnPlayerReadyChanged;
                     ps.PlayerName.OnValueChanged += OnPlayerNameChanged;
                     ps.PlayerColor.OnValueChanged += OnPlayerColorChanged;
                 }
-            }
 
-            var localPs = GetLocalPlayerState();
-            if (!_profileEditorSyncedOnce && localPs != null && _profileEditor != null)
+            var local = GetLocalPlayerState();
+            if (!_profileEditorSyncedOnce && local != null && _profileEditor != null)
             {
                 _profileEditorSyncedOnce = true;
-                _profileEditor.SetProfileValuesWithoutNotify(localPs.PlayerName.Value.ToString(), localPs.PlayerColor.Value);
+                _profileEditor.SetProfileValuesWithoutNotify(local.PlayerName.Value.ToString(), local.PlayerColor.Value);
+                _lastProfileName = _profileEditor.PlayerName;
+                _lastProfileColor = _profileEditor.SelectedColor;
             }
+            if (_optimisticReadyState.HasValue && local != null && local.IsReady.Value == _optimisticReadyState.Value)
+                _optimisticReadyState = null;
 
-            // Sincroniza estado otimista se a rede já confirmou
-            if (_optimisticReadyState.HasValue && localPs != null)
+            bool localReady = _optimisticReadyState ?? (local != null ? local.IsReady.Value : _offlineReady);
+            bool offline = !online && players.Count == 0;
+            int count = offline ? 1 : players.Count;
+            int ready = 0;
+            for (int i = 0; i < _slots.Length; i++)
             {
-                if (localPs.IsReady.Value == _optimisticReadyState.Value)
-                {
-                    _optimisticReadyState = null;
-                }
+                bool occupied = i < count;
+                var ps = i < players.Count ? players[i] : null;
+                bool me = occupied && (offline || ps == local || (ps != null && ps.IsOwner));
+                bool host = occupied && (offline || (ps != null && ps.OwnerClientId == 0));
+                bool isReady = occupied && (me ? localReady : ps != null && ps.IsReady.Value);
+                if (isReady) ready++;
+                string name = !occupied ? "Vaga livre" : me ? _profileEditor.PlayerName : ps.PlayerName.Value.ToString();
+                if (string.IsNullOrWhiteSpace(name)) name = "Jogador";
+                Color color = me ? _profileEditor.SelectedColor : ps != null ? ps.PlayerColor.Value : Color.gray;
+                var slot = _slots[i];
+                if (!slot.Initialized) continue;
+                slot.NameLabel.text = name;
+                slot.RoleLabel.text = !occupied ? "Aguardando jogador" : me ? (host ? "Você · Anfitrião" : "Você") : host ? "Anfitrião" : "Jogador";
+                for (int k=0;k<5;k++) slot.ColorBox.EnableInClassList("paint-"+k, occupied && k == NearestPaint(color));
+                slot.ColorBox.EnableInClassList("paint-free", !occupied);
+                slot.ReadyBadge.text = !occupied ? "Livre" : isReady ? "Pronto" : "Preparando";
+                slot.ReadyBadge.tooltip = slot.ReadyBadge.text;
+                slot.ReadyBadge.EnableInClassList("status-free", !occupied);
+                slot.ReadyBadge.EnableInClassList("status-ready", occupied && isReady);
+                slot.ReadyBadge.EnableInClassList("status-waiting", occupied && !isReady);
+                if (isReady && !slot.LastKnownReady) UIFeedbackService.Instance?.PlayReady();
+                _slots[i].LastKnownReady = isReady;
             }
+            // Include all connected states in the denominator, even if an invalid fifth player appears.
+            for (int i = _slots.Length; i < players.Count; i++) if (players[i].IsReady.Value) ready++;
+            UpdateReadinessProgress(ready, count);
+            ApplyLocalReadyUI(localReady);
+            bool authority = IsLocalHostAuthority();
+            bool canStart = authority && count > 0 && ready == count && localReady;
+            _btnStartGame.style.display = authority ? DisplayStyle.Flex : DisplayStyle.None;
+            _btnStartGame.SetEnabled(canStart);
+            RootElement.Q<Label>("StartHint").text = !authority ? "Aguardando o anfitrião iniciar." : canStart ? "Tudo pronto! Hora de abrir a pizzaria." : $"Faltam {Mathf.Max(0, count-ready)} para a equipe ficar pronta.";
+        }
 
-            bool allReady = true;
-            int playerCount = allPlayers.Length;
-
-            for (int i = 0; i < 4; i++)
+        private static readonly Color[] PaintColors = { ProfileEditorController.RedColor, ProfileEditorController.OrangeColor, ProfileEditorController.GreenColor, ProfileEditorController.BlueColor, ProfileEditorController.PinkColor };
+        private static int NearestPaint(Color color)
+        {
+            int best = 0; float distance = float.MaxValue;
+            for (int i=0;i<PaintColors.Length;i++)
             {
-                if (!_slots[i].Initialized) continue;
-
-                if (i < playerCount && allPlayers[i] != null)
-                {
-                    var ps = allPlayers[i];
-                    bool isHost = ps.OwnerClientId == 0;
-                    bool isMe = (localPs != null && ps == localPs) || ps.IsOwner;
-
-                    bool isReady = (isMe && _optimisticReadyState.HasValue)
-                        ? _optimisticReadyState.Value
-                        : ps.IsReady.Value;
-
-                    if (_slots[i].Occupied != null) _slots[i].Occupied.style.display = DisplayStyle.Flex;
-                    if (_slots[i].Empty != null) _slots[i].Empty.style.display = DisplayStyle.None;
-
-                    string pName = ps.PlayerName.Value.ToString();
-                    if (string.IsNullOrWhiteSpace(pName)) pName = $"Jogador #{ps.OwnerClientId}";
-                    if (_slots[i].NameLabel != null)
-                    {
-                        _slots[i].NameLabel.text = isHost ? $"👑 {pName}" : pName;
-                    }
-
-                    if (_slots[i].ColorBox != null)
-                    {
-                        _slots[i].ColorBox.style.backgroundColor = ps.PlayerColor.Value;
-                    }
-
-                    if (isMe)
-                    {
-                        _localPlayerSlotIndex = i;
-                        SetupPreviewRig(i, ps.PlayerColor.Value);
-                    }
-                    else
-                    {
-                        ClearPreviewFromSlot(i);
-                    }
-
-                    if (_slots[i].RoleLabel != null)
-                    {
-                        _slots[i].RoleLabel.text = isHost ? "👑 Líder da Sala" : (i == 1 ? "🍕 Pizzaiolo" : (i == 2 ? "🛵 Entregador" : "🧑‍🍳 Ajudante"));
-                    }
-
-                    if (_slots[i].ReadyBadge != null)
-                    {
-                        if (isReady)
-                        {
-                            _slots[i].ReadyBadge.text = "PRONTO!";
-                            _slots[i].ReadyBadge.RemoveFromClassList("status-waiting");
-                            _slots[i].ReadyBadge.AddToClassList("status-ready");
-                            if (!_slots[i].LastKnownReady)
-                            {
-                                UIFeedbackService.Instance?.PlayReady();
-                            }
-                        }
-                        else
-                        {
-                            _slots[i].ReadyBadge.text = "PREPARANDO...";
-                            _slots[i].ReadyBadge.RemoveFromClassList("status-ready");
-                            _slots[i].ReadyBadge.AddToClassList("status-waiting");
-                            allReady = false;
-                        }
-                    }
-
-                    _slots[i].LastKnownReady = isReady;
-                }
-                else
-                {
-                    ClearPreviewFromSlot(i);
-                    if (_slots[i].Occupied != null) _slots[i].Occupied.style.display = DisplayStyle.None;
-                    if (_slots[i].Empty != null) _slots[i].Empty.style.display = DisplayStyle.Flex;
-                    _slots[i].LastKnownReady = false;
-                }
+                float d = ((Vector4)color - (Vector4)PaintColors[i]).sqrMagnitude;
+                if (d < distance) { distance = d; best = i; }
             }
+            return best;
+        }
 
-            // Fallback legado se a tela usar PlayersContainer
-            if (_playersContainer != null && !_slots[0].Initialized)
-            {
-                _playersContainer.Clear();
-                var catalog = PiariaUIAssetCatalog.Instance;
-                for (int i = 0; i < allPlayers.Length; i++)
-                {
-                    var ps = allPlayers[i];
-                    if (ps == null) continue;
-                    var row = new VisualElement();
-                    row.AddToClassList("player-slot-row");
-                    var bgSprite = catalog != null ? catalog.GetPlayerNameBar(i) : null;
-                    if (bgSprite != null) row.style.backgroundImage = new StyleBackground(bgSprite);
-
-                    var colorDot = new VisualElement();
-                    colorDot.AddToClassList("player-color-indicator");
-                    colorDot.style.backgroundColor = ps.PlayerColor.Value;
-
-                    string pName = ps.PlayerName.Value.ToString();
-                    if (string.IsNullOrWhiteSpace(pName)) pName = $"Jogador #{ps.OwnerClientId}";
-                    var nameLbl = new Label(ps.OwnerClientId == 0 ? $"👑 {pName} (Host)" : pName);
-                    nameLbl.AddToClassList("player-name-text");
-
-                    bool isMe = (localPs != null && ps == localPs) || ps.IsOwner;
-                    bool isReady = (isMe && _optimisticReadyState.HasValue) ? _optimisticReadyState.Value : ps.IsReady.Value;
-                    var statusLbl = new Label(isReady ? "✅ PRONTO" : "⏳ AGUARDANDO...");
-                    statusLbl.AddToClassList("player-status-tag");
-                    statusLbl.AddToClassList(isReady ? "status-ready" : "status-waiting");
-
-                    row.Add(colorDot);
-                    row.Add(nameLbl);
-                    row.Add(statusLbl);
-                    _playersContainer.Add(row);
-                    if (!isReady) allReady = false;
-                }
-            }
-
-            // Se não houver jogadores instanciados em rede ainda, exibe o host local no Slot 0
-            if (playerCount == 0 && _slots[0].Initialized)
-            {
-                if (_slots[0].Occupied != null) _slots[0].Occupied.style.display = DisplayStyle.Flex;
-                if (_slots[0].Empty != null) _slots[0].Empty.style.display = DisplayStyle.None;
-
-                string localName = PlayerPrefs.GetString("PlayerName", "rubens");
-                var pd = Resources.Load<PlayerData>("PlayerData");
-                Color localColor = pd != null ? pd.PlayerColor : new Color(1f, 0.45f, 0.1f);
-                if (PlayerPrefs.HasKey("PlayerColorR"))
-                {
-                    localColor = new Color(
-                        PlayerPrefs.GetFloat("PlayerColorR"),
-                        PlayerPrefs.GetFloat("PlayerColorG"),
-                        PlayerPrefs.GetFloat("PlayerColorB")
-                    );
-                }
-
-                if (_slots[0].NameLabel != null) _slots[0].NameLabel.text = $"👑 {localName}";
-                if (_slots[0].ColorBox != null) _slots[0].ColorBox.style.backgroundColor = localColor;
-                if (_slots[0].RoleLabel != null) _slots[0].RoleLabel.text = "👑 Líder da Sala";
-
-                _localPlayerSlotIndex = 0;
-                SetupPreviewRig(0, localColor);
-                bool isReady = _optimisticReadyState ?? _offlineReady;
-                if (_slots[0].ReadyBadge != null)
-                {
-                    if (isReady)
-                    {
-                        _slots[0].ReadyBadge.text = "PRONTO!";
-                        _slots[0].ReadyBadge.RemoveFromClassList("status-waiting");
-                        _slots[0].ReadyBadge.AddToClassList("status-ready");
-                    }
-                    else
-                    {
-                        _slots[0].ReadyBadge.text = "PREPARANDO...";
-                        _slots[0].ReadyBadge.RemoveFromClassList("status-ready");
-                        _slots[0].ReadyBadge.AddToClassList("status-waiting");
-                    }
-                }
-            }
-
-            // Atualiza texto e estilo do botão Pronto para o jogador local
-            bool effectiveMyReady = _optimisticReadyState ?? (localPs != null ? localPs.IsReady.Value : _offlineReady);
-            if (_btnReady != null)
-            {
-                _btnReady.text = effectiveMyReady ? "CANCELAR PRONTO" : "ESTOU PRONTO";
-                if (effectiveMyReady)
-                {
-                    _btnReady.RemoveFromClassList("piaria-button-success");
-                    _btnReady.AddToClassList("piaria-button-secondary");
-                }
-                else
-                {
-                    _btnReady.RemoveFromClassList("piaria-button-secondary");
-                    _btnReady.AddToClassList("piaria-button-success");
-                }
-            }
-
-            // Botão Iniciar Jogo (somente Host)
-            if (_btnStartGame != null)
-            {
-                bool isHost = NetworkManager.Singleton == null || NetworkManager.Singleton.IsServer;
-                _btnStartGame.style.display = isHost ? DisplayStyle.Flex : DisplayStyle.None;
-                if (isHost)
-                {
-                    bool canStart = (playerCount > 0)
-                        ? (allReady && effectiveMyReady)
-                        : effectiveMyReady;
-                    _btnStartGame.SetEnabled(canStart);
-                }
-            }
+        private void UpdateReadinessProgress(int ready, int count)
+        {
+            RootElement.Q<Label>("HeadCount").text = $"{count}/4 jogadores";
+            RootElement.Q<Label>("ReadyCount").text = $"{ready}/{count} prontos";
+            RootElement.Q<Label>("ReadyProgressText").text = $"{ready}/{count}";
+            float target = count > 0 ? Mathf.Clamp01((float)ready/count) : 0f;
+            if (Mathf.Approximately(target, _targetReadyRatio)) return;
+            _targetReadyRatio = target;
+            _readinessTween?.Kill();
+            var clip = RootElement.Q("ReadyFillClip");
+            _readinessTween = DOTween.To(() => _shownReadyRatio, v => {
+                _shownReadyRatio = v;
+                clip.style.width = Length.Percent(v * 100f);
+            }, target, 0.28f).SetEase(Ease.OutCubic).SetUpdate(true);
         }
 
         private void ApplyLocalReadyUI(bool ready)
         {
             _offlineReady = ready;
-
-            if (_btnReady != null)
-            {
-                _btnReady.text = ready ? "CANCELAR PRONTO" : "ESTOU PRONTO";
-                if (ready)
-                {
-                    _btnReady.RemoveFromClassList("piaria-button-success");
-                    _btnReady.AddToClassList("piaria-button-secondary");
-                }
-                else
-                {
-                    _btnReady.RemoveFromClassList("piaria-button-secondary");
-                    _btnReady.AddToClassList("piaria-button-success");
-                }
-            }
-
-            int targetSlot = (_localPlayerSlotIndex >= 0 && _localPlayerSlotIndex < _slots.Length) ? _localPlayerSlotIndex : 0;
-            if (_slots[targetSlot].Initialized && _slots[targetSlot].ReadyBadge != null)
-            {
-                _slots[targetSlot].ReadyBadge.text = ready ? "PRONTO!" : "PREPARANDO...";
-                if (ready)
-                {
-                    _slots[targetSlot].ReadyBadge.RemoveFromClassList("status-waiting");
-                    _slots[targetSlot].ReadyBadge.AddToClassList("status-ready");
-                }
-                else
-                {
-                    _slots[targetSlot].ReadyBadge.RemoveFromClassList("status-ready");
-                    _slots[targetSlot].ReadyBadge.AddToClassList("status-waiting");
-                }
-            }
-
-            bool isHost = NetworkManager.Singleton == null || NetworkManager.Singleton.IsServer;
-            if (_btnStartGame != null && isHost)
-            {
-                _btnStartGame.SetEnabled(ready);
-            }
+            _btnReady.EnableInClassList("is-ready", ready);
+            _btnReady.tooltip = ready ? "Cancelar" : "Estou pronto";
         }
 
         private void OnReadyClicked()
         {
+            CommitProfileIfChanged();
             var myState = GetLocalPlayerState();
             bool targetReady;
 
@@ -957,7 +748,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             }
 
             if (_btnStartGame != null) _btnStartGame.SetEnabled(false);
-
+            _launching = true;
             CharacterPreviewRig.Instance?.SetActive(false);
 
             if (RoomDiscoveryService.Instance != null) RoomDiscoveryService.Instance.StopHosting();
@@ -985,6 +776,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             {
                 if (nm.SceneManager == null)
                 {
+                    _launching = false;
+                    _profileEditor?.ActivatePreview();
                     Debug.LogError("[ReadyRoomPresenter] NetworkSceneManager indisponível no servidor.");
                     if (_btnStartGame != null) _btnStartGame.SetEnabled(true);
                     ModalPresenter.Instance?.ShowAlert("Erro de Rede", "Gerenciador de cena de rede indisponível.");
@@ -995,6 +788,8 @@ namespace ScaryParty.UI.Piaria.Presenters
                 var status = coordinator.BeginNetworkedTransition(targetScene, initialNight, nightPreview.RevenueGoal);
                 if (status != SceneEventProgressStatus.Started)
                 {
+                    _launching = false;
+                    _profileEditor?.ActivatePreview();
                     Debug.LogError($"[ReadyRoomPresenter] LoadScene em rede falhou com status: {status}");
                     if (_btnStartGame != null) _btnStartGame.SetEnabled(true);
                     ModalPresenter.Instance?.ShowAlert("Erro ao Iniciar", $"Não foi possível carregar a cena em rede ({status}).");
@@ -1022,14 +817,17 @@ namespace ScaryParty.UI.Piaria.Presenters
                 ScaryParty.Pizzeria.Presentation.PizzeriaSceneLoadingCoordinator.EnsureInstance().TransitionToScene("LobbyScene");
             };
 
-            if (ModalPresenter.Instance != null)
-            {
-                ModalPresenter.Instance.ShowConfirmation("Deseja sair da sala de espera?", doLeave);
-            }
-            else
-            {
-                doLeave();
-            }
+            _confirmExit = doLeave;
+            RootElement.Q<Label>("ExitMessage").text = IsLocalHostAuthority() ? "Ao sair, a sala será encerrada." : "Você retornará ao lobby.";
+            var overlay = RootElement.Q("ExitOverlay");
+            overlay.AddToClassList("is-open");
+            RootElement.Q<Button>("ExitNo")?.Focus();
+        }
+
+        private void HideExit()
+        {
+            _confirmExit = null;
+            RootElement?.Q("ExitOverlay")?.RemoveFromClassList("is-open");
         }
 
         private PlayerState GetLocalPlayerState()
@@ -1059,69 +857,6 @@ namespace ScaryParty.UI.Piaria.Presenters
             return null;
         }
 
-        private void ClearPreviewFromSlot(int slotIndex)
-        {
-            if (slotIndex < 0 || slotIndex >= _slots.Length) return;
-            if (_slots[slotIndex].PreviewRT != null)
-            {
-                CharacterPreviewRig.Instance?.UnbindRenderTarget(_slots[slotIndex].PreviewRT);
-                _slots[slotIndex].PreviewRT.style.backgroundImage = StyleKeyword.None;
-                _slots[slotIndex].PreviewRT.style.display = DisplayStyle.None;
-            }
-            if (_slots[slotIndex].AvatarIcon != null)
-            {
-                _slots[slotIndex].AvatarIcon.style.display = DisplayStyle.Flex;
-            }
-            if (_boundPreviewSlotIndex == slotIndex)
-            {
-                _boundPreviewSlotIndex = -1;
-            }
-        }
-
-        private void SetupPreviewRig(int slotIndex, Color playerColor)
-        {
-            if (slotIndex < 0 || slotIndex >= _slots.Length) slotIndex = 0;
-
-            if (_boundPreviewSlotIndex >= 0 && _boundPreviewSlotIndex != slotIndex)
-            {
-                ClearPreviewFromSlot(_boundPreviewSlotIndex);
-            }
-
-            if (CharacterPreviewRig.Instance == null)
-            {
-                var existingRig = FindFirstObjectByType<CharacterPreviewRig>();
-                if (existingRig == null)
-                {
-                    var rigGo = new GameObject("CharacterPreviewRig");
-                    rigGo.AddComponent<CharacterPreviewRig>();
-                }
-            }
-
-            if (CharacterPreviewRig.Instance != null)
-            {
-                var rig = CharacterPreviewRig.Instance;
-                Color color = _profileEditor != null ? _profileEditor.SelectedColor : playerColor;
-                if (_boundPreviewSlotIndex == slotIndex && _lastPreviewColor == color && rig.previewCamera != null && rig.previewCamera.enabled && _slots[slotIndex].PreviewRT?.style.backgroundImage.value.renderTexture == rig.RenderTexture)
-                    return;
-                rig.SetActive(true);
-                _profileEditor?.ActivatePreview();
-                var rt = CharacterPreviewRig.Instance.RenderTexture;
-                var targetSlot = _slots[slotIndex];
-                if (rt != null && targetSlot.PreviewRT != null)
-                {
-                    rig.BindRenderTarget(targetSlot.PreviewRT);
-                    targetSlot.PreviewRT.style.display = DisplayStyle.Flex;
-                    if (targetSlot.AvatarIcon != null)
-                    {
-                        targetSlot.AvatarIcon.style.display = DisplayStyle.None;
-                    }
-                    _boundPreviewSlotIndex = slotIndex;
-                }
-                rig.SetPlayerColor(color);
-                _lastPreviewColor = color;
-            }
-        }
-
         public void Open(Action onComplete = null)
         {
             PizzeriaSceneLoadingCoordinator.EnsureInstance();
@@ -1133,7 +868,9 @@ namespace ScaryParty.UI.Piaria.Presenters
                 return;
             }
 
+            _launching = false;
             State = ScreenState.Opening;
+            _profileEditor?.ActivatePreview();
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
             SessionLaunchConfig.EnsureNetworkHooksRegistered();
@@ -1159,11 +896,13 @@ namespace ScaryParty.UI.Piaria.Presenters
                 return;
             }
 
+            HideExit();
+            _readinessTween?.Kill();
+            _targetReadyRatio = -1f;
             State = ScreenState.Closing;
             UIToolkitTweenService.FadeOut(RootElement, 0.18f, () =>
             {
                 State = ScreenState.Hidden;
-                if (_boundPreviewSlotIndex >= 0) ClearPreviewFromSlot(_boundPreviewSlotIndex);
                 CharacterPreviewRig.Instance?.SetActive(false);
                 onComplete?.Invoke();
             });
