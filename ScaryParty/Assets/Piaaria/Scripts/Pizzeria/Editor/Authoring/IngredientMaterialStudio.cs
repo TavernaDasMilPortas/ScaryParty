@@ -107,6 +107,45 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 AssetDatabase.IsMainAsset(material) && AssetDatabase.IsOpenForEdit(material);
         }
 
+        private static bool CanExtract(Material source)
+        {
+            string path = AssetDatabase.GetAssetPath(source);
+            return path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase) &&
+                !path.StartsWith("Assets/ThirdParty/", StringComparison.OrdinalIgnoreCase) &&
+                AssetDatabase.IsSubAsset(source) && AssetImporter.GetAtPath(path) is ModelImporter &&
+                AssetDatabase.IsOpenForEdit(source);
+        }
+
+        private static string ExtractAndRemap(Material source)
+        {
+            string modelPath = AssetDatabase.GetAssetPath(source);
+            var importer = AssetImporter.GetAtPath(modelPath) as ModelImporter;
+            if (importer == null || !CanExtract(source)) return "Material não extraível.";
+            if (!EditorUtility.DisplayDialog("Extrair material editável",
+                "Será criada uma cópia .mat e remapeado o material deste modelo importado. Todas as instâncias do mesmo FBX passam a usar essa cópia. O arquivo FBX original não será alterado.",
+                "Extrair e remapear", "Cancelar")) return "Extração cancelada.";
+
+            const string folder = "Assets/Piaaria/Art/Pizzeria/IngredientSourceMaterials";
+            VisualStylePresetSeeder.EnsureFolder(folder);
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out string guid, out long localId);
+            string token = string.IsNullOrEmpty(guid) ? Guid.NewGuid().ToString("N") : guid;
+            string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/Ingredient_" + token.Substring(0, 12) + "_" + localId + ".mat");
+            var copy = new Material(source) { name = source.name };
+            AssetDatabase.CreateAsset(copy, path);
+            try
+            {
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), source.name), copy);
+                importer.SaveAndReimport();
+                AssetDatabase.SaveAssets();
+                return "Material extraído: " + path + ". Edite a cor e sincronize.";
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                return "Falha ao remapear; cópia editável criada em " + path + ". " + ex.Message;
+            }
+        }
+
         public static void Draw(IngredientDef ingredient, ref DiscoveryScanResult scan, ref string status)
         {
             if (ingredient == null) return;
@@ -137,7 +176,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 if (GUILayout.Button("Abrir viewport 3D Original / Preset"))
                     IngredientMaterialPreviewWindow.Open(ingredient);
                 if (!string.IsNullOrEmpty(status)) EditorGUILayout.HelpBox(status, MessageType.None);
-                if (scan == null) scan = Scan(ingredient);
+                if (scan == null || scan.targets.Any(t => t.sourceMaterial == null)) scan = Scan(ingredient);
                 if (scan == null || scan.targets.Count == 0)
                 {
                     EditorGUILayout.HelpBox("Nenhum material de modelo encontrado. Vincule um FBX/prefab ao ingrediente ou ao perfil de apresentação/pizza. Ingredientes procedurais usam a tonalidade do perfil.", MessageType.Info);
@@ -176,6 +215,12 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                             {
                                 EditorGUILayout.HelpBox("Material incorporado/importado ou protegido. Extraia/remapeie o material na aba Materials do Model Importer para editar a cor com segurança.", MessageType.Info);
                                 if (GUILayout.Button("Localizar material fonte")) EditorGUIUtility.PingObject(source);
+                                if (CanExtract(source) && GUILayout.Button("Extrair cópia editável e remapear FBX"))
+                                {
+                                    status = ExtractAndRemap(source);
+                                    scan = null;
+                                    GUIUtility.ExitGUI();
+                                }
                             }
                         }
                         if (target != null)
