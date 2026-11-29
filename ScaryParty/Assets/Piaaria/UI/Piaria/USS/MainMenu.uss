@@ -8,7 +8,7 @@
 .main-menu-bg #MenuWall {
     left: 0.00000%; top: 5.66449%;
     width: 100.00000%; height: 53.59477%;
-    background-image: url("MenuArt/MenuWall.png");
+    background-color: #fff0dd;
 }
 .main-menu-bg #MenuFloor {
     left: -51.27582%; top: 58.60566%;

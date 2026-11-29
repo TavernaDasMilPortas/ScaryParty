@@ -19,6 +19,7 @@ namespace ScaryParty.UI.Piaria.Presenters
         [Header("Configuração de UI Document")]
         public UIDocument uiDocument;
 
+        private VisualElement _menuWall;
         private Button _btnPlay;
         private Button _btnSettings;
         private Button _btnQuit;
@@ -100,6 +101,7 @@ namespace ScaryParty.UI.Piaria.Presenters
 
         private void OnDestroy()
         {
+            if (_menuWall != null) _menuWall.generateVisualContent -= DrawMenuWall;
             RootElement?.UnregisterCallback<GeometryChangedEvent>(OnMenuGeometryChanged);
             UIScreenRouter.Instance?.UnregisterScreen(this);
             if (Instance == this) Instance = null;
@@ -138,6 +140,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             _btnSettings = RootElement.Q<Button>("BtnSettings");
             _btnQuit = RootElement.Q<Button>("BtnQuit");
 
+            _menuWall = RootElement.Q("MenuWall");
+            if (_menuWall != null) _menuWall.generateVisualContent += DrawMenuWall;
             RootElement.RegisterCallback<GeometryChangedEvent>(OnMenuGeometryChanged);
             LayoutArtwork(RootElement.contentRect.size);
             BindEvents();
@@ -146,6 +150,44 @@ namespace ScaryParty.UI.Piaria.Presenters
         private void OnMenuGeometryChanged(GeometryChangedEvent evt)
         {
             LayoutArtwork(evt.newRect.size);
+        }
+
+        // Sampled from the approved wall artwork composited over the cream menu background.
+        private static readonly Color32[] WallColors =
+        {
+            new Color32(255, 242, 227, 255), new Color32(255, 242, 227, 255),
+            new Color32(255, 241, 225, 255), new Color32(254, 240, 224, 255),
+            new Color32(254, 238, 222, 255), new Color32(253, 235, 218, 255),
+            new Color32(252, 232, 213, 255), new Color32(251, 227, 206, 255),
+            new Color32(250, 222, 199, 255)
+        };
+
+        private static void DrawMenuWall(MeshGenerationContext context)
+        {
+            Rect rect = context.visualElement.contentRect;
+            if (rect.width <= 0 || rect.height <= 0) return;
+
+            int bands = WallColors.Length - 1;
+            var mesh = context.Allocate(WallColors.Length * 2, bands * 6);
+            for (int row = 0; row <= bands; row++)
+            {
+                float y = rect.yMin + rect.height * row / bands;
+                var vertex = new Vertex { position = new Vector3(rect.xMin, y, Vertex.nearZ), tint = WallColors[row] };
+                mesh.SetNextVertex(vertex);
+                vertex.position.x = rect.xMax;
+                mesh.SetNextVertex(vertex);
+            }
+
+            for (int row = 0; row < bands; row++)
+            {
+                ushort left = (ushort)(row * 2);
+                mesh.SetNextIndex(left);
+                mesh.SetNextIndex((ushort)(left + 1));
+                mesh.SetNextIndex((ushort)(left + 2));
+                mesh.SetNextIndex((ushort)(left + 1));
+                mesh.SetNextIndex((ushort)(left + 3));
+                mesh.SetNextIndex((ushort)(left + 2));
+            }
         }
 
         private void LayoutArtwork(Vector2 size)
