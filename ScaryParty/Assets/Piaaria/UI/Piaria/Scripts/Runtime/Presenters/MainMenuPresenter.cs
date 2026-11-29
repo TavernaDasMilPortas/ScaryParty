@@ -19,10 +19,6 @@ namespace ScaryParty.UI.Piaria.Presenters
         [Header("Configuração de UI Document")]
         public UIDocument uiDocument;
 
-        private VisualElement _logoPiaria;
-        private VisualElement _logoSubtitle;
-        private VisualElement _checkeredLeft;
-        private VisualElement _checkeredRight;
         private Button _btnPlay;
         private Button _btnSettings;
         private Button _btnQuit;
@@ -104,6 +100,7 @@ namespace ScaryParty.UI.Piaria.Presenters
 
         private void OnDestroy()
         {
+            RootElement?.UnregisterCallback<GeometryChangedEvent>(OnMenuGeometryChanged);
             UIScreenRouter.Instance?.UnregisterScreen(this);
             if (Instance == this) Instance = null;
         }
@@ -137,127 +134,40 @@ namespace ScaryParty.UI.Piaria.Presenters
             RootElement.pickingMode = PickingMode.Ignore;
             PiariaPresenterUtils.ConfigureHierarchyPicking(RootElement);
 
-            _logoPiaria = RootElement.Q<VisualElement>("LogoPiaria");
-            _logoSubtitle = RootElement.Q<VisualElement>("LogoSubtitle");
-            _checkeredLeft = RootElement.Q<VisualElement>("CheckeredTopLeft");
-            _checkeredRight = RootElement.Q<VisualElement>("CheckeredTopRight");
-
             _btnPlay = RootElement.Q<Button>("BtnPlay");
             _btnSettings = RootElement.Q<Button>("BtnSettings");
             _btnQuit = RootElement.Q<Button>("BtnQuit");
 
-            ApplyCatalogAssets();
+            RootElement.RegisterCallback<GeometryChangedEvent>(OnMenuGeometryChanged);
+            LayoutArtwork(RootElement.contentRect.size);
             BindEvents();
         }
 
-        private void ApplyCatalogAssets()
+        private void OnMenuGeometryChanged(GeometryChangedEvent evt)
         {
-            var catalog = PiariaUIAssetCatalog.Instance;
-            if (catalog == null) return;
+            LayoutArtwork(evt.newRect.size);
+        }
 
-            if (_logoPiaria != null && catalog.logoPiaria != null)
-            {
-                _logoPiaria.style.backgroundImage = new StyleBackground(catalog.logoPiaria);
-            }
-
-            if (_logoSubtitle != null && catalog.logoSubtitle != null)
-            {
-                _logoSubtitle.style.backgroundImage = new StyleBackground(catalog.logoSubtitle);
-            }
-
-            if (_checkeredLeft != null && catalog.checkeredDeco1 != null)
-            {
-                _checkeredLeft.style.backgroundImage = new StyleBackground(catalog.checkeredDeco1);
-            }
-
-            if (_checkeredRight != null && catalog.checkeredDeco2 != null)
-            {
-                _checkeredRight.style.backgroundImage = new StyleBackground(catalog.checkeredDeco2);
-            }
-
-            if (_btnPlay != null)
-            {
-                _btnPlay.pickingMode = PickingMode.Position;
-                if (catalog.ribbonButtonBg1 != null) _btnPlay.style.backgroundImage = new StyleBackground(catalog.ribbonButtonBg1);
-                var art = _btnPlay.Q<VisualElement>("ArtPlay");
-                var fallback = _btnPlay.Q<Label>("FallbackPlay") ?? _btnPlay.Q<Label>(className: "btn-fallback-text");
-                if (art != null && catalog.btnPlayText != null)
-                {
-                    art.style.backgroundImage = new StyleBackground(catalog.btnPlayText);
-                    art.style.display = DisplayStyle.Flex;
-                    art.pickingMode = PickingMode.Ignore;
-                    if (fallback != null)
-                    {
-                        fallback.text = string.Empty;
-                        fallback.style.display = DisplayStyle.None;
-                    }
-                }
-                else
-                {
-                    if (art != null) art.style.display = DisplayStyle.None;
-                    if (fallback != null)
-                    {
-                        fallback.text = "JOGAR";
-                        fallback.style.display = DisplayStyle.Flex;
-                    }
-                }
-            }
-
-            if (_btnSettings != null)
-            {
-                _btnSettings.pickingMode = PickingMode.Position;
-                if (catalog.ribbonButtonBg2 != null) _btnSettings.style.backgroundImage = new StyleBackground(catalog.ribbonButtonBg2);
-                var art = _btnSettings.Q<VisualElement>("ArtSettings");
-                var fallback = _btnSettings.Q<Label>("FallbackSettings") ?? _btnSettings.Q<Label>(className: "btn-fallback-text");
-                if (art != null && catalog.btnSettingsText != null)
-                {
-                    art.style.backgroundImage = new StyleBackground(catalog.btnSettingsText);
-                    art.style.display = DisplayStyle.Flex;
-                    art.pickingMode = PickingMode.Ignore;
-                    if (fallback != null)
-                    {
-                        fallback.text = string.Empty;
-                        fallback.style.display = DisplayStyle.None;
-                    }
-                }
-                else
-                {
-                    if (art != null) art.style.display = DisplayStyle.None;
-                    if (fallback != null)
-                    {
-                        fallback.text = "CONFIGURAÇÕES";
-                        fallback.style.display = DisplayStyle.Flex;
-                    }
-                }
-            }
-
-            if (_btnQuit != null)
-            {
-                _btnQuit.pickingMode = PickingMode.Position;
-                if (catalog.ribbonButtonBg3 != null) _btnQuit.style.backgroundImage = new StyleBackground(catalog.ribbonButtonBg3);
-                var art = _btnQuit.Q<VisualElement>("ArtQuit");
-                var fallback = _btnQuit.Q<Label>("FallbackQuit") ?? _btnQuit.Q<Label>(className: "btn-fallback-text");
-                if (art != null && catalog.btnQuitText != null)
-                {
-                    art.style.backgroundImage = new StyleBackground(catalog.btnQuitText);
-                    art.style.display = DisplayStyle.Flex;
-                    art.pickingMode = PickingMode.Ignore;
-                    if (fallback != null)
-                    {
-                        fallback.text = string.Empty;
-                        fallback.style.display = DisplayStyle.None;
-                    }
-                }
-                else
-                {
-                    if (art != null) art.style.display = DisplayStyle.None;
-                    if (fallback != null)
-                    {
-                        fallback.text = "SAIR";
-                        fallback.style.display = DisplayStyle.Flex;
-                    }
-                }
-            }
+        private void LayoutArtwork(Vector2 size)
+        {
+            if (size.x <= 0 || size.y <= 0) return;
+            // The approved artwork was measured on an 823 by 459 board.
+            float scale = Mathf.Min(size.x / 823f, size.y / 459f);
+            float width = 823f * scale;
+            float height = 459f * scale;
+            var header = RootElement.Q("BrandBoard");
+            var actions = RootElement.Q("ActionBoard");
+            header.style.width = actions.style.width = width;
+            header.style.height = actions.style.height = height;
+            header.style.left = (size.x - width) * 0.5f;
+            RootElement.Q("AwningBoard").style.height = height;
+            float horizon = size.y - 190f * scale;
+            var wall = RootElement.Q("MenuWall");
+            wall.style.top = 26f * scale;
+            wall.style.height = horizon - 26f * scale + 3f * scale;
+            var floor = RootElement.Q("MenuFloor");
+            floor.style.top = horizon;
+            floor.style.height = 274f * scale;
         }
 
         private void BindEvents()

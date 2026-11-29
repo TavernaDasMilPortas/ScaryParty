@@ -1,111 +1,62 @@
-.main-menu-bg {
-    background-color: var(--color-bg-peach);
-    justify-content: center;
-    align-items: center;
+.main-menu-bg { background-color: #fff0dd; overflow: hidden; }
+.main-menu-board { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.main-menu-bg #ActionBoard { top: auto; bottom: 0; }
+.menu-art { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.main-menu-bg .menu-action { margin: 0; padding: 0; border-width: 0; background-color: transparent; transition-property: scale; transition-duration: 0.13s; }
+.main-menu-bg .menu-action:hover, .main-menu-bg .menu-action:focus { scale: 1.045 1.045; }
+.main-menu-bg .menu-action:active { scale: 0.98 0.98; }
+.main-menu-bg #MenuWall {
+    left: 0.00000%; top: 5.66449%;
+    width: 100.00000%; height: 53.59477%;
+    background-image: url("MenuArt/MenuWall.png");
 }
-
-.checkered-deco {
-    position: absolute;
-    width: 240px;
-    height: 85px;
-    top: 20px;
-    opacity: 0.35;
-    -unity-background-scale-mode: scale-to-fit;
+.main-menu-bg #MenuFloor {
+    left: -51.27582%; top: 58.60566%;
+    width: 197.56987%; height: 59.69499%;
+    background-image: url("MenuArt/MenuFloor.png");
 }
-
-.deco-left {
-    left: 20px;
-    rotate: -15deg;
+.main-menu-bg #AwningShadow {
+    left: -0.60753%; top: -3.26797%;
+    width: 107.16889%; height: 20.47930%;
+    background-image: url("MenuArt/AwningShadow.png");
 }
-
-.deco-right {
-    right: 20px;
-    rotate: 15deg;
+.main-menu-bg #AwningEdge {
+    left: -2.67315%; top: -4.35730%;
+    width: 110.69259%; height: 20.47930%;
+    background-image: url("MenuArt/AwningEdge.png");
 }
-
-.menu-center-container {
-    width: 500px;
-    align-items: center;
-    justify-content: center;
+.main-menu-bg #AwningStripes {
+    left: -2.91616%; top: -17.21133%;
+    width: 110.57108%; height: 19.60784%;
+    background-image: url("MenuArt/AwningStripes.png");
 }
-
-.logo-piaria {
-    width: 430px;
-    height: 92px;
-    margin-bottom: 6px;
-    -unity-background-scale-mode: scale-to-fit;
+.main-menu-bg #LogoPiaria {
+    left: 38.39611%; top: 18.95425%;
+    width: 29.04010%; height: 10.89325%;
+    background-image: url("MenuArt/LogoPiaria.png");
 }
-
-.logo-subtitle {
-    width: 390px;
-    height: 56px;
-    margin-bottom: 30px;
-    -unity-background-scale-mode: scale-to-fit;
+.main-menu-bg #LogoSubtitle {
+    left: 39.00365%; top: 31.59041%;
+    width: 27.46051%; height: 7.18954%;
+    background-image: url("MenuArt/LogoSubtitle.png");
 }
-
-.menu-buttons-group {
-    width: 320px;
-    align-items: center;
-    justify-content: center;
+.main-menu-bg #MenuBox {
+    left: 1.57959%; top: 42.26580%;
+    width: 30.74119%; height: 54.03050%;
+    background-image: url("MenuArt/MenuBox.png");
 }
-
-.ribbon-btn {
-    width: 310px;
-    height: 60px;
-    margin-bottom: 16px;
-    background-color: transparent;
-    border-width: 0;
-    border-radius: 0;
-    justify-content: center;
-    align-items: center;
-    -unity-background-scale-mode: stretch-to-fill;
-    padding: 0;
-    transition-property: scale, rotate;
-    transition-duration: 0.14s;
-    transition-timing-function: ease-out-back;
-    scale: 1 1;
+.main-menu-bg #BtnPlay {
+    left: 4.73876%; top: 51.41612%;
+    width: 24.42284%; height: 8.06100%;
+    background-image: url("MenuArt/BtnPlay.png");
 }
-
-.ribbon-btn:hover {
-    scale: 1.06 1.06;
+.main-menu-bg #BtnSettings {
+    left: 4.73876%; top: 64.92375%;
+    width: 24.42284%; height: 8.06100%;
+    background-image: url("MenuArt/BtnSettings.png");
 }
-
-.ribbon-btn:active {
-    scale: 0.95 0.95;
-}
-
-.btn-text-art {
-    width: 80%;
-    height: 70%;
-    position: absolute;
-    -unity-background-scale-mode: scale-to-fit;
-    transition-property: scale;
-    transition-duration: 0.14s;
-    transition-timing-function: ease-out-back;
-}
-
-.ribbon-btn:hover .btn-text-art {
-    scale: 1.02 1.02;
-}
-
-.btn-fallback-text {
-    display: none;
-    font-size: 22px;
-    -unity-font-style: bold;
-    color: var(--color-text-dark);
-    -unity-text-align: middle-center;
-}
-
-.menu-footer {
-    position: absolute;
-    bottom: 16px;
-    left: 24px;
-    right: 24px;
-    flex-direction: row;
-    justify-content: space-between;
-}
-
-.footer-text {
-    font-size: 15px;
-    color: var(--color-text-muted);
+.main-menu-bg #BtnQuit {
+    left: 4.73876%; top: 78.64924%;
+    width: 24.42284%; height: 8.06100%;
+    background-image: url("MenuArt/BtnQuit.png");
 }
