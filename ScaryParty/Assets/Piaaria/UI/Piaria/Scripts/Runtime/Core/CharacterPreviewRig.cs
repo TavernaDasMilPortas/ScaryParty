@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using ScaryParty.VisualStyles;
 using UnityEngine;
 using UnityEngine.UIElements;
 #if UNITY_EDITOR
@@ -24,6 +26,9 @@ namespace ScaryParty.UI.Piaria.Core
         public GameObject defaultModelPrefab;
 
         private bool _ownsTexture;
+        private readonly Dictionary<Renderer, Material[]> _sourceMaterials = new Dictionary<Renderer, Material[]>();
+        private int _previewLayer = -1;
+        private Color _previewColor = new Color(0.85f, 0.18f, 0.15f, 1f);
         private GameObject _spawnedModel;
         private Renderer[] _renderers;
         private MaterialPropertyBlock _mpb;
@@ -42,6 +47,9 @@ namespace ScaryParty.UI.Piaria.Core
             }
             else if (Instance != this)
             {
+                // Do not leave an extra camera rendering into a shared target.
+                if (previewCamera != null) { previewCamera.enabled = false; previewCamera.targetTexture = null; }
+                if (previewLight != null) previewLight.enabled = false;
                 Destroy(this);
                 return;
             }
@@ -75,15 +83,16 @@ namespace ScaryParty.UI.Piaria.Core
         {
             transform.position = new Vector3(-3000f, -3000f, -3000f);
 
-            if (targetTexture == null)
+            // Every rig owns its target: scene transitions cannot share a live camera target.
+            _previewLayer = LayerMask.NameToLayer("CharacterPreview");
+            if (_previewLayer < 0)
+                Debug.LogError("[CharacterPreviewRig] Missing CharacterPreview layer in TagManager.");
+            targetTexture = new RenderTexture(512, 704, 24, RenderTextureFormat.ARGB32)
             {
-                targetTexture = new RenderTexture(512, 512, 16, RenderTextureFormat.ARGB32)
-                {
-                    name = "Piaria_CharacterPreview_RT"
-                };
-                targetTexture.Create();
-                _ownsTexture = true;
-            }
+                name = "Piaria_CharacterPreview_RT"
+            };
+            targetTexture.Create();
+            _ownsTexture = true;
 
             if (previewCamera == null)
             {
@@ -103,6 +112,9 @@ namespace ScaryParty.UI.Piaria.Core
             previewCamera.nearClipPlane = 0.05f;
             previewCamera.farClipPlane = 25f;
             previewCamera.enabled = false;
+            previewCamera.cullingMask = _previewLayer >= 0 ? 1 << _previewLayer : 0;
+            previewCamera.allowMSAA = false;
+            previewCamera.allowHDR = false;
 
             if (previewLight == null)
             {
@@ -120,6 +132,9 @@ namespace ScaryParty.UI.Piaria.Core
             previewLight.type = LightType.Directional;
             previewLight.intensity = 1.35f;
             previewLight.color = new Color(1f, 0.96f, 0.92f);
+            previewLight.cullingMask = _previewLayer >= 0 ? 1 << _previewLayer : 0;
+            previewLight.shadows = LightShadows.None;
+            previewLight.enabled = false;
 
             if (modelContainer == null)
             {
@@ -137,6 +152,7 @@ namespace ScaryParty.UI.Piaria.Core
                 }
             }
 
+            modelContainer.gameObject.SetActive(false);
             EnsureModel();
         }
 
@@ -254,7 +270,27 @@ namespace ScaryParty.UI.Piaria.Core
                     if (c != null) c.enabled = false;
                 }
 
+                // The container is inactive, so gameplay Awake/OnEnable cannot run before isolation.
+                if (_previewLayer >= 0)
+                {
+                    foreach (var child in _spawnedModel.GetComponentsInChildren<Transform>(true))
+                        child.gameObject.layer = _previewLayer;
+                }
+                foreach (var binder in _spawnedModel.GetComponentsInChildren<VisualStyleBinder>(true))
+                {
+                    binder.applyOnAwake = false;
+                    binder.listenForStyleChanges = false;
+                    binder.enabled = false;
+                }
+                foreach (var appearance in _spawnedModel.GetComponentsInChildren<ScaryParty.Player.CharacterAppearance>(true))
+                    appearance.IsPreviewOnly = true;
+
                 _renderers = _spawnedModel.GetComponentsInChildren<Renderer>(true);
+                foreach (var renderer in _renderers)
+                {
+                    if (renderer == null) continue;
+                    _sourceMaterials[renderer] = renderer.sharedMaterials;
+                }
 
                 var visualCtrl = _spawnedModel.GetComponentInChildren<ScaryParty.Player.CharacterVisualController>(true);
                 if (visualCtrl != null)
@@ -272,7 +308,7 @@ namespace ScaryParty.UI.Piaria.Core
                     anim.Update(0f);
                 }
 
-                FrameModelToBounds(_lastAspect);
+                // Bounds and animator pose are refreshed once the preview is active.
             }
         }
 
@@ -359,7 +395,7 @@ namespace ScaryParty.UI.Piaria.Core
 
                 foreach (var c in comps)
                 {
-                    if (c == null || c is Transform || c is Animator ||
+                    if (c == null || c is Transform || c is Animator || c is Renderer || c is MeshFilter || c is VisualStyleIdentifier ||
                         c is ScaryParty.Player.CharacterAppearance ||
                         c is ScaryParty.Player.CharacterVisualController)
                         continue;
@@ -400,19 +436,91 @@ namespace ScaryParty.UI.Piaria.Core
             return false;
         }
 
+        // Resolve against the configured gameplay preset, not the scene-owned active manager.
+        // Always start from the original prefab slots; do not register preview renderers in a gameplay resolver.
+        private void ApplyPreviewStyle()
+        {
+            var config = VisualStyleRuntimeConfig.LoadCached();
+            VisualMaterialResolver resolver = null;
+            if (config != null && config.ResolveEffectiveStyleForScene(
+                    VisualStyleRuntimeConfig.GetGameplaySceneName(), out _, out var profile, out var library)
+                && library != null)
+                resolver = new VisualMaterialResolver(profile, library);
+
+            foreach (var entry in _sourceMaterials)
+            {
+                var renderer = entry.Key;
+                if (renderer == null) continue;
+                var original = entry.Value;
+                renderer.SetPropertyBlock(null);
+                for (int i = 0; i < original.Length; i++)
+                    renderer.SetPropertyBlock(null, i);
+
+                var materials = (Material[])original.Clone();
+                if (resolver != null)
+                {
+                    var identifier = renderer.GetComponent<VisualStyleIdentifier>();
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        var metadata = identifier != null ? identifier.GetMetadataForSlot(i) : null;
+                        if ((identifier != null && identifier.preserveHierarchyMaterials) ||
+                            (metadata != null && (metadata.preserveMaterial || metadata.action == VisualConversionAction.Preserve || metadata.action == VisualConversionAction.Skip)))
+                            continue;
+                        // Canonical character: apron, pupil, eye white, body.
+                        var role = VisualSemanticRole.Unclassified;
+                        if (materials.Length == 4)
+                        {
+                            switch (i)
+                            {
+                                case 0: role = VisualSemanticRole.PlayerApron; break;
+                                case 1: role = VisualSemanticRole.PlayerPupil; break;
+                                case 2: role = VisualSemanticRole.PlayerEye; break;
+                                case 3: role = VisualSemanticRole.PlayerBody; break;
+                            }
+                        }
+                        if (metadata != null) role = metadata.role;
+                        else if (identifier != null) role = identifier.defaultRole;
+                        materials[i] = resolver.ResolveForSlot(original[i], role,
+                            metadata != null ? metadata.categoryId : VisualCategoryIds.Characters,
+                            null, i, out _, out _, out _) ?? original[i];
+                    }
+                }
+                renderer.sharedMaterials = materials;
+            }
+        }
+
         public void SetActive(bool active)
         {
-            if (modelContainer != null) modelContainer.gameObject.SetActive(active);
-            if (previewLight != null) previewLight.enabled = active;
-            if (previewCamera != null && previewCamera.enabled != active)
+            if (!active)
             {
-                if (active) FrameModelToBounds(_lastAspect);
-                previewCamera.enabled = active;
+                if (previewCamera != null) previewCamera.enabled = false;
+                if (previewLight != null) previewLight.enabled = false;
+                if (modelContainer != null) modelContainer.gameObject.SetActive(false);
+                UnbindDragEvents();
+                return;
             }
+
+            if (previewCamera == null || previewCamera.enabled) return;
+            if (_previewLayer < 0) return;
+            if (targetTexture != null && !targetTexture.IsCreated()) targetTexture.Create();
+
+            ApplyPreviewStyle();
+            if (modelContainer != null) modelContainer.gameObject.SetActive(true);
+            var anim = _spawnedModel != null ? _spawnedModel.GetComponentInChildren<Animator>(true) : null;
+            if (anim != null)
+            {
+                anim.Rebind();
+                anim.Update(0f);
+            }
+            SetPlayerColor(_previewColor);
+            FrameModelToBounds(_lastAspect);
+            if (previewLight != null) previewLight.enabled = true;
+            previewCamera.enabled = true;
         }
 
         public void SetPlayerColor(Color color)
         {
+            _previewColor = color;
             if (_spawnedModel != null)
             {
                 var appearance = _spawnedModel.GetComponentInChildren<ScaryParty.Player.CharacterAppearance>(true);
@@ -514,6 +622,7 @@ namespace ScaryParty.UI.Piaria.Core
 
         private void UnbindDragEvents()
         {
+            _isDragging = false;
             if (_boundDragElement == null) return;
             if (_onPointerDown != null) _boundDragElement.UnregisterCallback(_onPointerDown);
             if (_onPointerMove != null) _boundDragElement.UnregisterCallback(_onPointerMove);

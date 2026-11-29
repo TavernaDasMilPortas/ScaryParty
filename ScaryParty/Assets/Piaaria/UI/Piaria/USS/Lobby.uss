@@ -280,7 +280,7 @@
 #LobbyBoard TextField .unity-text-input { background-color: transparent; border-width: 0; color: #392017; font-size: 25px; padding-left: 10px; }
 #LobbyBoard .board-color.is-selected { translate: 6px 0; }
 #LobbyBoard .extra-action { background-color: #ffe6c3; color: #402318; font-size: 19px; border-color: #573326; border-width: 2px; }
-#LobbyBoard #PreviewRenderTexture { position: absolute; left: 8px; top: 8px; right: 8px; bottom: 8px; -unity-background-scale-mode: scale-to-fit; }
+#LobbyBoard #PreviewRenderTexture { position: absolute; left: 15px; top: 15px; right: 15px; bottom: 15px; -unity-background-scale-mode: scale-to-fit; }
 #LobbyBoard #HeaderMyProfile { left: 38px; top: 35px; width: 467px; height: 84px; background-image: url("LobbyArt/ProfileHeader.png"); }
 #LobbyBoard #ProfileNameArt { left: 38px; top: 128px; width: 515px; height: 84px; background-image: url("LobbyArt/PlayerName.png"); }
 #LobbyBoard #PlayerNameInput { left: 47px; top: 160px; width: 497px; height: 44px; }
