@@ -16,7 +16,8 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
 
         private static VisualConversionRuleSet Rules(VisualStyleProfile profile)
         {
-            return VisualStyleMaterialFactory.LoadLibrary(profile.styleId)?.ruleSet
+            return profile.discovery.conversionRuleSet
+                ?? VisualStyleMaterialFactory.LoadLibrary(profile.styleId)?.ruleSet
                 ?? VisualStylePresetSeeder.EnsureDefaultRuleSet();
         }
 
@@ -88,7 +89,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             return null;
         }
 
-        private static string ColorProperty(Material material)
+        internal static string ColorProperty(Material material)
         {
             if (material == null) return null;
             foreach (string name in new[] { "_MainColor", "_BaseColor", "_Color" })

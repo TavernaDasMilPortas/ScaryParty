@@ -39,7 +39,9 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         [SerializeField, HideInInspector] private PizzaPlacementMode placement = PizzaPlacementMode.Sliced;
         [SerializeField, HideInInspector] private int step;
         [SerializeField, HideInInspector] private string status;
-        private static readonly string[] Steps = { "Ingrediente", "Preparo e bancadas", "Na mão", "Visual na pizza", "Estoque", "Revisar e salvar" };
+        private static readonly string[] Steps = { "Ingrediente", "Preparo e bancadas", "Na mão", "Visual na pizza", "Materiais e cores", "Estoque", "Revisar e salvar" };
+        [NonSerialized] private Dictionary<Material, Color> draftColors;
+        private Dictionary<Material, Color> DraftColors => draftColors ??= new Dictionary<Material, Color>();
         private const string CatalogPath = "Assets/Piaaria/ScriptableObjects/Pizzeria/ItemPresentationCatalog.asset";
         private const string PizzaCatalogPath = "Assets/Piaaria/Resources/PizzaVisualCatalog.asset";
         private const string Folder = "Assets/Piaaria/ScriptableObjects/Pizzeria/Guided";
@@ -65,7 +67,8 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             outputName = output != null ? output.ingredientName : ingredientName + " preparado";
             var final = output != null && needsPrep ? output : ingredient;
             var visual = Assets<PizzaIngredientVisualProfile>().FirstOrDefault(p => p.ingredientId == final.id);
-            if (visual != null) { pizzaModel = visual.unitPrefab; placement = visual.placementMode; }
+            pizzaModel = final.pizzaVisualPrefab;
+            if (visual != null) { if (visual.unitPrefab != null) pizzaModel = visual.unitPrefab; placement = visual.placementMode; }
             var slot = config?.initialStorageSlots?.FirstOrDefault(s => s != null && s.EffectiveIngredientId == ingredient.id);
             stockEnabled = slot != null;
             if (slot != null) { storageId = slot.storageId; stock = slot.initialStock; capacity = slot.capacity; }
@@ -109,8 +112,9 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 case 1: DrawProcess(); break;
                 case 2: DrawHands(); break;
                 case 3: DrawPizza(); break;
-                case 4: DrawStock(); break;
-                case 5: DrawReview(); break;
+                case 4: DrawMaterials(); break;
+                case 5: DrawStock(); break;
+                case 6: DrawReview(); break;
             }
             EditorGUILayout.Space();
             using (new EditorGUILayout.HorizontalScope())
@@ -129,6 +133,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             category = (ItemCategory)EditorGUILayout.EnumPopup("Tipo de ingrediente", category);
             model = ModelField("Modelo na mão e bancada", model);
             EditorGUILayout.HelpBox("Use o modelo que o jogador segura. O perfil de encaixe será criado automaticamente. Poses já ajustadas serão preservadas.", MessageType.None);
+            if (GUILayout.Button("Materiais e cores deste item")) step = 4;
             if (ingredient != null)
             {
                 EditorGUILayout.LabelField("ID", ingredient.id.ToString());
@@ -226,6 +231,82 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 IngredientAdvancedWindow.Open(needsPrep && output != null ? output : ingredient);
         }
 
+        private List<(string label, GameObject model)> MaterialModels()
+        {
+            var models = new List<(string, GameObject)>();
+            if (model != null) models.Add((needsPrep ? "Cru / mão e bancada" : "Mão e bancada", model));
+            if (needsPrep && preparedModel != null) models.Add(("Preparado / mão e bancada", preparedModel));
+            var topping = pizzaModel != null ? pizzaModel : (needsPrep ? preparedModel : model);
+            if (topping != null) models.Add(("Na pizza", topping));
+            return models;
+        }
+
+        private Dictionary<Material, List<string>> MaterialUsages()
+        {
+            var usage = new Dictionary<Material, List<string>>();
+            foreach (var entry in MaterialModels())
+                foreach (var renderer in entry.model.GetComponentsInChildren<Renderer>(true))
+                    foreach (var mat in renderer.sharedMaterials)
+                    {
+                        if (mat == null) continue;
+                        if (!usage.TryGetValue(mat, out var labels)) usage.Add(mat, labels = new List<string>());
+                        if (!labels.Contains(entry.label)) labels.Add(entry.label);
+                    }
+            return usage;
+        }
+
+        private void DrawMaterials()
+        {
+            var profile = IngredientMaterialStudio.ActiveProfile;
+            EditorGUILayout.LabelField("Preset ativo", profile != null ? profile.displayName : "Não configurado");
+            EditorGUILayout.HelpBox("A lista acompanha os modelos selecionados neste cadastro, mesmo antes de salvar. Alterar uma cor prepara uma cópia editável para este ingrediente; o FBX e materiais de outros ingredientes ficam intactos. Salvar e conectar tudo grava e sincroniza o preset.", MessageType.Info);
+            var usage = MaterialUsages();
+            if (usage.Count == 0)
+                EditorGUILayout.HelpBox("Selecione os modelos nos passos Ingrediente, Preparo e Visual na pizza.", MessageType.Info);
+            using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+            {
+                foreach (var entry in usage)
+                {
+                    Material source = entry.Key;
+                    string property = IngredientMaterialStudio.ColorProperty(source);
+                    using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+                    {
+                        EditorGUILayout.LabelField(source.name, EditorStyles.boldLabel);
+                        EditorGUILayout.LabelField(string.Join(" | ", entry.Value), EditorStyles.wordWrappedMiniLabel);
+                        EditorGUILayout.ObjectField("Material fonte", source, typeof(Material), false);
+                        var mapped = IngredientMaterialStudio.MappedMaterial(profile, source);
+                        EditorGUILayout.ObjectField("Material atual do preset", mapped, typeof(Material), false);
+                        if (property == null)
+                        {
+                            EditorGUILayout.HelpBox("Este shader não tem uma propriedade de cor base reconhecida.", MessageType.None);
+                            continue;
+                        }
+                        Color original = source.GetColor(property);
+                        bool changed = DraftColors.TryGetValue(source, out Color draft);
+                        EditorGUI.BeginChangeCheck();
+                        Color value = EditorGUILayout.ColorField("Cor para este ingrediente", changed ? draft : original);
+                        if (EditorGUI.EndChangeCheck())
+                        {
+                            if (value == original) DraftColors.Remove(source);
+                            else DraftColors[source] = value;
+                        }
+                        if (changed && GUILayout.Button("Restaurar cor original")) DraftColors.Remove(source);
+                        if (mapped != null)
+                            using (new EditorGUI.DisabledScope(true))
+                                EditorGUILayout.ColorField("Cor convertida salva", ScaryParty.VisualStyles.VisualStyleShaderUtility.ExtractBaseColor(mapped, Color.white));
+                    }
+                }
+                if (DraftColors.Count > 0 && GUILayout.Button("Descartar alterações de cores")) DraftColors.Clear();
+                if (GUILayout.Button("Prévia 3D Original / Preset dos modelos selecionados"))
+                    IngredientMaterialPreviewWindow.OpenDraft(ingredientName, MaterialModels(), DraftColors);
+                if (GUILayout.Button("Ir para revisar e salvar")) step = Steps.Length - 1;
+                if (ingredient != null && GUILayout.Button("Sincronizar materiais já salvos (sem aplicar rascunho)"))
+                    status = IngredientMaterialStudio.Sync(ingredient);
+                if (GUILayout.Button("Sincronizar todos os ingredientes já salvos"))
+                    status = IngredientMaterialStudio.Sync();
+            }
+        }
+
         private void DrawStock()
         {
             stockEnabled = EditorGUILayout.Toggle("Disponível ao iniciar", stockEnabled);
@@ -244,6 +325,8 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         {
             EditorGUILayout.LabelField(needsPrep ? ingredientName + " → " + actionName + " → " + outputName : ingredientName + " pronto para uso", EditorStyles.boldLabel);
             EditorGUILayout.LabelField("Perfis", "Mão/bancada e pizza registrados automaticamente");
+            var materialUsages = MaterialUsages();
+            EditorGUILayout.LabelField("Materiais", DraftColors.Keys.Count(m => materialUsages.ContainsKey(m)) + " alterações; sincronização do preset ao salvar");
             if (needsPrep) EditorGUILayout.LabelField("Bancadas", string.Join(", ", stations.Where(s => s != null).Select(s => s.stationName)));
             EditorGUILayout.LabelField("Estoque", stockEnabled ? stock + " / " + capacity + " no armazenamento #" + storageId : "Sem estoque inicial");
             var errors = Validate();
@@ -345,6 +428,9 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             var oldIngredient = ingredient;
             var oldOutput = output;
             var oldProcess = process;
+            var copies = new Dictionary<Material, Material>();
+            var variants = new Dictionary<GameObject, GameObject>();
+            bool saved = false;
             using (var edit = new IngredientAssetEdit())
             {
                 try
@@ -355,20 +441,31 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                     if (ingredient.id == 0) ingredient.id = Assets<IngredientDef>().Max(i => i.id) + 1;
                     ingredient.ingredientName = ingredientName.Trim();
                     ingredient.category = category;
-                    var handModel = edit.CenterImportedModel(model);
+                    var handModel = edit.ApplyMaterialColors(edit.CenterImportedModel(model), DraftColors, copies, variants);
                     bool replaceHandModel = ingredient.placeholderPrefab != handModel;
                     ingredient.placeholderPrefab = handModel;
                     ingredient.requiresPrep = needsPrep;
                     if (config.ingredients == null) config.ingredients = new List<IngredientDef>();
                     if (!config.ingredients.Contains(ingredient)) config.ingredients.Add(ingredient);
                     SaveHandProfile(edit, ingredient, handModel, replaceHandModel, initialHand);
-                    if (needsPrep) SaveProcess(edit);
-                    SavePizzaProfile(edit, needsPrep ? output : ingredient);
+                    GameObject preparedVisual = needsPrep
+                        ? edit.ApplyMaterialColors(edit.CenterImportedModel(preparedModel), DraftColors, copies, variants)
+                        : null;
+                    if (needsPrep) SaveProcess(edit, preparedVisual);
+                    var final = needsPrep ? output : ingredient;
+                    var pizzaVisual = pizzaModel != null
+                        ? edit.ApplyMaterialColors(edit.CenterImportedModel(pizzaModel), DraftColors, copies, variants)
+                        : final.placeholderPrefab;
+                    SavePizzaProfile(edit, final, pizzaVisual);
                     SaveStock();
                     edit.Commit();
                     preparedHandOwner = output;
                     status = "Salvo. Ingrediente, perfis, processo e estoque conectados. Teste retirar, preparar e montar no Play Mode.";
-                    status += "\n" + IngredientMaterialStudio.Sync(ingredient);
+                    model = handModel;
+                    if (needsPrep) preparedModel = preparedVisual;
+                    if (pizzaModel != null) pizzaModel = pizzaVisual;
+                    DraftColors.Clear();
+                    saved = true;
                 }
                 catch (Exception exception)
                 {
@@ -379,9 +476,10 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                     Debug.LogException(exception);
                 }
             }
+            if (saved) status += "\n" + IngredientMaterialStudio.Sync(ingredient);
         }
 
-        private void SaveProcess(IngredientAssetEdit edit)
+        private void SaveProcess(IngredientAssetEdit edit, GameObject preparedVisual)
         {
             var oldOutputForHand = output;
             if (output == null) output = edit.Create<IngredientDef>(Folder, "PreparedIngredient");
@@ -389,7 +487,6 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             if (output.id == 0) output.id = Assets<IngredientDef>().Max(i => i.id) + 1;
             output.ingredientName = outputName.Trim();
             output.category = category;
-            var preparedVisual = edit.CenterImportedModel(preparedModel);
             bool replacePreparedModel = output.placeholderPrefab != preparedVisual;
             output.placeholderPrefab = preparedVisual;
             ingredient.preparedIngredient = output;
@@ -473,8 +570,10 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             }
         }
 
-        private void SavePizzaProfile(IngredientAssetEdit edit, IngredientDef definition)
+        private void SavePizzaProfile(IngredientAssetEdit edit, IngredientDef definition, GameObject pizzaVisual)
         {
+            edit.Touch(definition);
+            definition.pizzaVisualPrefab = pizzaVisual;
             var catalogs = Assets<PizzaVisualCatalog>();
             if (catalogs.Count == 0) catalogs.Add(edit.CreateAt<PizzaVisualCatalog>(PizzaCatalogPath));
             foreach (var catalog in catalogs)
@@ -489,7 +588,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 profile.displayName = definition.ingredientName;
                 profile.stage = ProcessingStage.Prepared;
                 profile.placementMode = placement;
-                profile.unitPrefab = pizzaModel != null ? edit.CenterImportedModel(pizzaModel) : definition.placeholderPrefab;
+                profile.unitPrefab = pizzaVisual;
                 if (!catalog.profiles.Contains(profile)) catalog.profiles.Add(profile);
             }
         }
