@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c889cdc5fe8db8b429ed51fda0eeaf97, type: 3}
+  m_Name: Pizza_16
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.Pizzeria.Visual.PizzaIngredientVisualProfile
+  ingredientId: 16
+  displayName: Abobrinha
+  stage: 1
+  placementMode: 0
+  unitPrefab: {fileID: 4022614370416282062, guid: b7a57baaa20fc1c4e8fc7f77ee3f9f73, type: 3}
+  overrideMaterial: {fileID: 0}
+  unitPositionOffset: {x: 0, y: 0, z: 0}
+  unitRotationEulerOffset: {x: 0, y: 0, z: 0}
+  unitBaseScale: {x: 1, y: 1, z: 1}
+  tintColor: {r: 1, g: 1, b: 1, a: 1}
+  bakedTintColor: {r: 0.85, g: 0.65, b: 0.4, a: 1}
+  burnedTintColor: {r: 0.15, g: 0.12, b: 0.12, a: 1}
+  tintOnBake: 1
+  piecesPerPortion: 4
+  minRadius: 0.035
+  maxRadius: 0.125
+  occupancyRadius: 0.028
+  minDistanceBetweenPieces: 0.055
+  scaleRange: {x: 0.95, y: 1.05}
+  yOffset: 0.015
+  layerHeight: 0.003
+  coatingScale: 1
+  thickness: 1
+  centerOffset: {x: 0, y: 0, z: 0}
+  centerScale: {x: 1, y: 1, z: 1}
+  centralYOffset: 0.016
+  reservedCenterRadius: 0.04
+  specificPoses: []
+  allowManualOverlap: 0
+  ringRadius: 0.095
+  piecesInRing: 8
+  startAngleDegrees: 0
+  angleJitterDegrees: 5
+  ringOccupancyRadius: 0.025
+  ringYOffset: 0.015
+  scatterDensity: 12
+  maxPiecesBudget: 24
+  scatterScale: 0.025
+  minSpacing: 0.025
+  scatterYOffset: 0.015
+  omissionReason: "Ingrediente puramente l\xF3gico/sabor"

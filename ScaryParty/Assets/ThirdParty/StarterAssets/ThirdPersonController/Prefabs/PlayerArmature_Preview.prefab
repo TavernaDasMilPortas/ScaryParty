@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &5648370095458654538
+--- !u!1001 &7812927808709031450
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -58,7 +58,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8182124140172555713, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 3539274349
+      value: 2570538655
       objectReference: {fileID: 0}
     - target: {fileID: 8182124140172555713, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       propertyPath: InScenePlacedSourceGlobalObjectIdHash

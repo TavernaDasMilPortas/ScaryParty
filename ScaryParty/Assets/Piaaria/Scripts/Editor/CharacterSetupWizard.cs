@@ -807,16 +807,12 @@ namespace ScaryParty.EditorScripts
             string resDir = "Assets/Piaaria/Resources";
             if (!Directory.Exists(resDir)) Directory.CreateDirectory(resDir);
             string resPath = $"{resDir}/CharacterAnimator.controller";
-            if (File.Exists(resPath))
+            if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(resPath) != null)
             {
-                File.Copy(AnimatorControllerPath, resPath, true);
-                AssetDatabase.ImportAsset(resPath, ImportAssetOptions.ForceUpdate);
+                AssetDatabase.DeleteAsset(resPath);
             }
-            else
-            {
-                AssetDatabase.CopyAsset(AnimatorControllerPath, resPath);
-                AssetDatabase.ImportAsset(resPath, ImportAssetOptions.ForceUpdate);
-            }
+            AssetDatabase.CopyAsset(AnimatorControllerPath, resPath);
+            AssetDatabase.ImportAsset(resPath, ImportAssetOptions.ForceUpdate);
 
             sb.AppendLine($"[OK] CharacterAnimator.controller sincronizado persistentemente em {AnimatorControllerPath} e {resPath}.");
             return controller;

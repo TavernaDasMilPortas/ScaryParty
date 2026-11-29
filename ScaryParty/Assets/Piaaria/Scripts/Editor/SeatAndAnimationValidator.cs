@@ -298,8 +298,11 @@ namespace ScaryParty.Pizzeria.Editor
         private static bool ValidateSingleTable(DiningTableStation table, StringBuilder sb)
         {
             if (table == null) return true;
-            table.EnsureAnchors();
-            table.EnsureNavMeshObstacle();
+            if (!EditorUtility.IsPersistent(table))
+            {
+                table.EnsureAnchors();
+                table.EnsureNavMeshObstacle();
+            }
 
             bool valid = true;
             float seatY = table.seatAnchor != null ? table.seatAnchor.position.y : 0f;

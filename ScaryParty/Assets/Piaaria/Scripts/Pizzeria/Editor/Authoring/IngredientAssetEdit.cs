@@ -86,6 +86,67 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             }
         }
 
+        // Copy only edited slots into ingredient-owned materials. Never reimport the FBX or
+        // mutate another item's shared source material. Both the copies and prefab variants
+        // participate in the same rollback as the ingredient definition and its catalogs.
+        public GameObject ApplyMaterialColors(GameObject model, IReadOnlyDictionary<Material, Color> colors,
+            Dictionary<Material, Material> copies, Dictionary<GameObject, GameObject> variants)
+        {
+            if (model == null || colors == null || colors.Count == 0) return model;
+            if (variants.TryGetValue(model, out var cached)) return cached;
+            bool needsVariant = false;
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+                foreach (var mat in renderer.sharedMaterials)
+                    if (mat != null && colors.ContainsKey(mat)) needsVariant = true;
+            if (!needsVariant) return model;
+
+            const string folder = "Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos";
+            EnsureFolder(folder);
+            var instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
+            if (instance == null) throw new InvalidOperationException("Não foi possível instanciar " + model.name);
+            try
+            {
+                foreach (var renderer in instance.GetComponentsInChildren<Renderer>(true))
+                {
+                    var materials = renderer.sharedMaterials;
+                    bool changed = false;
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        var source = materials[i];
+                        if (source == null || !colors.TryGetValue(source, out var color)) continue;
+                        if (!copies.TryGetValue(source, out var copy))
+                        {
+                            string property = IngredientMaterialStudio.ColorProperty(source);
+                            if (property == null) continue;
+                            copy = new Material(source);
+                            copy.SetColor(property, color);
+                            string matPath = AssetDatabase.GenerateUniqueAssetPath(folder + "/IngredientColor_" + source.name.Replace('/', '_').Replace('\\', '_') + ".mat");
+                            AssetDatabase.CreateAsset(copy, matPath);
+                            created.Add(matPath);
+                            copies.Add(source, copy);
+                        }
+                        materials[i] = copy;
+                        changed = true;
+                    }
+                    if (changed)
+                    {
+                        renderer.sharedMaterials = materials;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+                    }
+                }
+                string prefabPath = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + model.name.Replace('/', '_').Replace('\\', '_') + "_Cores.prefab");
+                var result = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath, out bool saved);
+                if (!saved || result == null) throw new InvalidOperationException("Falha ao salvar cores de " + model.name);
+                created.Add(prefabPath);
+                variants.Add(model, result);
+                return result;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(instance);
+            }
+        }
+
         private static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder)) return;

@@ -117,27 +117,6 @@
       "materialSlots": []
     },
     {
-      "id": "mesh_e4442aee3d",
-      "name": "Plane.009",
-      "parentId": "armature_2b49dcba04",
-      "type": "MESH",
-      "fbxNodePath": "Plane.009",
-      "materialSlots": [
-        "Material.007",
-        "",
-        "Material.008",
-        "Material.009"
-      ]
-    },
-    {
-      "id": "armature_2b49dcba04",
-      "name": "Armature.008",
-      "parentId": "",
-      "type": "ARMATURE",
-      "fbxNodePath": "Armature.008",
-      "materialSlots": []
-    },
-    {
       "id": "mesh_7b8f8e4c0c",
       "name": "tampa do lixo.003",
       "parentId": "",
@@ -130318,8 +130297,8 @@
       "cameraName": "Cam_06-07"
     },
     {
-      "startFrame": 353,
-      "startTime": 14.666667,
+      "startFrame": 348,
+      "startTime": 14.458333,
       "cameraId": "camera_efa9f8ef72",
       "cameraName": "Cam_08-10"
     },

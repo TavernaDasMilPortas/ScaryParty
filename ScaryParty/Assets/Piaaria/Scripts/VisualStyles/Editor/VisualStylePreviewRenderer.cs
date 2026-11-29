@@ -1181,7 +1181,7 @@ namespace ScaryParty.VisualStyles.Editor
             }
         }
 
-        private static Material CreateTransientPreviewMaterial(
+        public static Material CreateTransientPreviewMaterial(
             Material source,
             VisualClassificationDecision decision,
             VisualStyleProfile profile)

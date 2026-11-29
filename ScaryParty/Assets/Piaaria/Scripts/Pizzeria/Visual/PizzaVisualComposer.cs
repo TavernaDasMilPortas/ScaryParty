@@ -202,6 +202,7 @@ namespace ScaryParty.Pizzeria.Visual
                         var sharedMats = rend.sharedMaterials;
                         int slotCount = sharedMats != null && sharedMats.Length > 0 ? sharedMats.Length : 1;
                         var baseColors = new Color[slotCount];
+                        var originalMaterials = new Material[slotCount];
                         bool matsModified = false;
 
                         for (int s = 0; s < slotCount; s++)
@@ -209,6 +210,7 @@ namespace ScaryParty.Pizzeria.Visual
                             Material srcMat = p.MaterialOverride != null
                                 ? p.MaterialOverride
                                 : (sharedMats != null && s < sharedMats.Length ? sharedMats[s] : rend.sharedMaterial);
+                            originalMaterials[s] = srcMat;
                             baseColors[s] = ScaryParty.VisualStyles.VisualStyleShaderUtility.ExtractBaseColor(srcMat, Color.white);
 
                             if (p.MaterialOverride != null || srcMat == null)
@@ -230,8 +232,20 @@ namespace ScaryParty.Pizzeria.Visual
                         ScaryParty.VisualStyles.VisualStyleManager.ApplyHierarchyOrFallback(
                             rend.gameObject, role, ScaryParty.VisualStyles.VisualCategoryIds.Food);
 
+                        // Retain the preset's adjusted base color when the exact source slot was mapped.
+                        // Unmapped role fallbacks retain the original ingredient color instead.
+                        var styledMaterials = rend.sharedMaterials;
+                        var library = ScaryParty.VisualStyles.VisualStyleManager.Active?.activeLibrary;
                         for (int s = 0; s < slotCount; s++)
                         {
+                            Material source = originalMaterials[s];
+                            if (library != null && source != null && s < styledMaterials.Length &&
+                                library.TryGetMappedMaterial(source, out var mapped) &&
+                                mapped.sourceMaterial == source && mapped.targetMaterial != null &&
+                                styledMaterials[s] == mapped.targetMaterial)
+                            {
+                                baseColors[s] = ScaryParty.VisualStyles.VisualStyleShaderUtility.ExtractBaseColor(styledMaterials[s], baseColors[s]);
+                            }
                             Color tinted = new Color(
                                 baseColors[s].r * p.TintColor.r,
                                 baseColors[s].g * p.TintColor.g,

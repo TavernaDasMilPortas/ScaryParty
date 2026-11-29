@@ -51,6 +51,8 @@ namespace ScaryParty.UI.Piaria.Presenters
         private uint _lastObservedRevision;
         private uint _lastNightRevision;
         private NightIntermissionTheme _theme;
+        private int _displayedBudget = -1;
+        private bool _hasRefreshed;
         private NightSummaryPagePresenter _summaryPresenter;
         private ModifierVotePagePresenter _votePresenter;
         private RunShopPagePresenter _shopPresenter;
@@ -132,6 +134,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (handler != null)
             {
                 handler.OnShopPurchaseResultReceived += OnShopPurchaseResultReceived;
+                handler.OnIntermissionActionResultReceived += OnIntermissionActionResultReceived;
                 _subscribedHandler = handler;
             }
         }
@@ -141,6 +144,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (_subscribedHandler != null)
             {
                 _subscribedHandler.OnShopPurchaseResultReceived -= OnShopPurchaseResultReceived;
+                _subscribedHandler.OnIntermissionActionResultReceived -= OnIntermissionActionResultReceived;
                 _subscribedHandler = null;
             }
         }
@@ -155,6 +159,14 @@ namespace ScaryParty.UI.Piaria.Presenters
             _shopPresenter.HandleShopPurchaseResult(success, offerId, requestId, message, PizzeriaNetworkState.Instance);
         }
 
+        private void OnIntermissionActionResultReceived(bool success, string action, string message)
+        {
+            if (!_isOpen || success || (action != "vote" && action != "ready")) return;
+            if (_statusLabel != null) _statusLabel.text = message;
+            NightIntermissionFeelBridge.Play(NightUIFeedbackId.ErrorShake, FeedbackPriority.High);
+            UIToolkitTweenService.ShakeReject(_pageHost);
+        }
+
         public void ShowIntermission()
         {
             if (ScaryParty.Pizzeria.Presentation.GameplayIntroCutsceneFlow.IsBlockingIntermission) return;
@@ -166,6 +178,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (!_isOpen)
             {
                 _isOpen = true;
+                _displayedBudget = -1;
+                _hasRefreshed = false;
                 _listDirty = false;
                 _lastObservedRevision = net != null ? net.RunState.Value.Revision : 0;
                 _lastNightRevision = net != null ? net.NightState.Value.Revision : 0;
@@ -175,7 +189,8 @@ namespace ScaryParty.UI.Piaria.Presenters
                     ScaryParty.Pizzeria.Presentation.GameplayInputGate.PushModal();
                     _lockPushed = true;
                 }
-                UIToolkitTweenService.PopIn(_shell, 0.28f);
+                NightIntermissionFeelBridge.EnsureInstance();
+                UIToolkitTweenService.ElasticSlideIn(_shell, new Vector2(0f, 24f), 0.38f);
                 NightIntermissionFeelBridge.Play(NightUIFeedbackId.IntermissionOpen, FeedbackPriority.Normal);
                 SelectTab(TabPage.Summary, animate: true);
             }
@@ -198,6 +213,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 UIToolkitTweenService.KillTweensRecursive(_root);
                 _root.style.display = DisplayStyle.None;
             }
+            NightIntermissionFeelBridge.Play(NightUIFeedbackId.IntermissionClose, FeedbackPriority.Low);
             ReleaseInputLock();
         }
 
@@ -213,6 +229,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             {
                 NightIntermissionFeelBridge.Play(NightUIFeedbackId.TabSwitch, FeedbackPriority.Low);
             }
+            if (_activeTab == tab && _pageHost != null && _pageHost.childCount > 0 && _hasRefreshed) return;
             _activeTab = tab;
             UpdateTabVisuals();
             RebuildActivePage(animate);
@@ -221,7 +238,11 @@ namespace ScaryParty.UI.Piaria.Presenters
         private void Update()
         {
             var net = PizzeriaNetworkState.Instance;
-            if (net == null) return;
+            if (net == null)
+            {
+                if (_isOpen) HideIntermission();
+                return;
+            }
 
             var night = net.NightState.Value;
             var run = net.RunState.Value;
@@ -270,8 +291,16 @@ namespace ScaryParty.UI.Piaria.Presenters
                 _titleLabel.text = night.NightNumber <= 0 ? "PREPARAR PRIMEIRA NOITE" : $"NOITE {night.NightNumber} CONCLUÍDA";
             if (_subtitleLabel != null)
                 _subtitleLabel.text = $"Preparando Noite {run.TargetNightNumber} de {run.MaxRunNights}";
-            if (_budgetLabel != null)
-                _budgetLabel.text = $"Caixa: R$ {budget}";
+            if (_budgetLabel != null && _displayedBudget != budget)
+            {
+                if (_displayedBudget < 0) _budgetLabel.text = $"Caixa: R$ {budget}";
+                else
+                {
+                    UIToolkitTweenService.TweenCounter(_budgetLabel, _displayedBudget, budget, 0.35f, "Caixa: R$ ");
+                    NightIntermissionFeelBridge.Play(NightUIFeedbackId.ShopBudgetUpdate, FeedbackPriority.Low);
+                }
+                _displayedBudget = budget;
+            }
 
             bool isLocked = run.IntermissionStage >= (byte)IntermissionStage.Locked;
             _tabSummary?.SetEnabled(!isLocked);
@@ -283,6 +312,12 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (run.IntermissionStage >= (byte)IntermissionStage.Revealing && _activeTab != TabPage.Reveal)
             {
                 SelectTab(TabPage.Reveal, animate: true);
+                return;
+            }
+
+            if (!_hasRefreshed)
+            {
+                _hasRefreshed = true;
                 return;
             }
 
@@ -400,6 +435,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 placeholder.AddToClassList("intermission-subtitle");
                 _pageHost.Add(placeholder);
             }
+            if (animate) UIToolkitTweenService.SlideIn(_pageHost, new Vector2(0f, 12f), 0.24f);
         }
 
         private void OnNextClicked()
@@ -510,6 +546,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             _tabShop?.RegisterCallback<ClickEvent>(_ => SelectTab(TabPage.Shop));
             _tabPrepare?.RegisterCallback<ClickEvent>(_ => SelectTab(TabPage.Prepare));
             _nextBtn?.RegisterCallback<ClickEvent>(_ => OnNextClicked());
+            foreach (var button in new[] { _tabSummary, _tabHindrance, _tabOpportunity, _tabShop, _tabPrepare, _nextBtn })
+                if (button != null) UIToolkitTweenService.BindInteractiveFeedback(button, 1.008f, 0.97f);
 
             _root.style.display = DisplayStyle.None;
             return true;

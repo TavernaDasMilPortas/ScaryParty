@@ -5,6 +5,7 @@ using System.IO;
 using ScaryParty.City.Modular;
 using ScaryParty.Pizzeria.Authoring;
 using ScaryParty.Pizzeria.Presentation;
+using ScaryParty.Pizzeria.Visual;
 using Unity.Netcode;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -108,6 +109,95 @@ namespace ScaryParty.VisualStyles.Editor
             return result;
         }
 
+        // A targeted scan is intentionally not a global orphan audit.
+        public static DiscoveryScanResult ScanIngredientMaterials(VisualStyleProfile profile,
+            VisualConversionRuleSet ruleSet, VisualStyleConversionManifest manifest, IngredientDef ingredient = null)
+        {
+            if (ruleSet == null) ruleSet = VisualStylePresetSeeder.EnsureDefaultRuleSet();
+            var result = new DiscoveryScanResult { scope = VisualDiscoveryScope.CurrentSelection };
+            var targets = new Dictionary<string, DiscoveredMaterialTarget>(StringComparer.Ordinal);
+            InspectIngredients(ingredient, profile, ruleSet, result, targets, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+            foreach (var target in targets.Values)
+            {
+                EvaluateIncrementalStatus(target, profile, ruleSet, manifest);
+                result.targets.Add(target);
+            }
+            result.targets.Sort((a, b) => string.CompareOrdinal(a.conversionKey, b.conversionKey));
+            return result;
+        }
+
+        public static List<(string label, GameObject model)> CollectIngredientModels(IngredientDef selected = null)
+        {
+            CollectIngredientReferences(selected, out var models, out _);
+            return models;
+        }
+
+        private static void CollectIngredientReferences(IngredientDef selected,
+            out List<(string label, GameObject model)> models,
+            out List<(string label, Material material)> overrides)
+        {
+            models = new List<(string, GameObject)>();
+            overrides = new List<(string, Material)>();
+            var defs = new List<IngredientDef>();
+            var ids = new HashSet<int>();
+            if (selected != null)
+            {
+                defs.Add(selected);
+                if (selected.preparedIngredient != null && selected.preparedIngredient != selected)
+                    defs.Add(selected.preparedIngredient);
+                if (selected.EffectivePreparedIngredientId > 0) ids.Add(selected.EffectivePreparedIngredientId);
+            }
+            // Resolve legacy preparedIngredientId and include unregistered definitions in authoring.
+            foreach (string guid in AssetDatabase.FindAssets("t:IngredientDef"))
+            {
+                var def = AssetDatabase.LoadAssetAtPath<IngredientDef>(AssetDatabase.GUIDToAssetPath(guid));
+                if (def != null && (selected == null || ids.Contains(def.id)) && !defs.Contains(def)) defs.Add(def);
+            }
+            foreach (var def in defs)
+            {
+                if (def.id > 0) ids.Add(def.id);
+                if (def.placeholderPrefab != null) models.Add((def.ingredientName + " / Item e bancada", def.placeholderPrefab));
+                if (def.pizzaVisualPrefab != null) models.Add((def.ingredientName + " / Pizza", def.pizzaVisualPrefab));
+            }
+            foreach (string guid in AssetDatabase.FindAssets("t:ItemPresentationProfile"))
+            {
+                var p = AssetDatabase.LoadAssetAtPath<ItemPresentationProfile>(AssetDatabase.GUIDToAssetPath(guid));
+                if (p == null || p.isTool || p.visualPrefab == null) continue;
+                bool matches = ids.Contains(p.definitionId);
+                if (!matches && p.definitionId == 0)
+                    foreach (int id in ids) if (p.presentationKey == "Ingredient_" + id) { matches = true; break; }
+                if (matches) models.Add((p.presentationKey + " / Mão e bancada", p.visualPrefab));
+            }
+            foreach (string guid in AssetDatabase.FindAssets("t:PizzaIngredientVisualProfile"))
+            {
+                var p = AssetDatabase.LoadAssetAtPath<PizzaIngredientVisualProfile>(AssetDatabase.GUIDToAssetPath(guid));
+                if (p == null || (selected != null && !ids.Contains(p.ingredientId))) continue;
+                string label = p.displayName + " / Pizza (" + p.stage + ")";
+                if (p.unitPrefab != null) models.Add((label, p.unitPrefab));
+                if (p.overrideMaterial != null) overrides.Add((label + " / Override", p.overrideMaterial));
+            }
+        }
+
+        private static void InspectIngredients(IngredientDef selected, VisualStyleProfile profile,
+            VisualConversionRuleSet ruleSet, DiscoveryScanResult result,
+            Dictionary<string, DiscoveredMaterialTarget> uniqueMap, HashSet<string> visitedAssets)
+        {
+            CollectIngredientReferences(selected, out var models, out var overrides);
+            foreach (var entry in models)
+            {
+                string path = AssetDatabase.GetAssetPath(entry.model);
+                InspectPrefabObject(entry.model, path, "Ingredient:" + entry.label, profile, ruleSet,
+                    result, uniqueMap, visitedAssets, VisualCategoryIds.Food, VisualSemanticRole.FoodGeneric, true);
+            }
+            foreach (var entry in overrides)
+            {
+                string path = AssetDatabase.GetAssetPath(entry.material);
+                if (IsExcludedPath(path, profile)) continue;
+                RegisterMaterialTarget(entry.material, null, 0, path, "Ingredient:" + entry.label, path,
+                    profile, ruleSet, result, uniqueMap, true, VisualCategoryIds.Food, VisualSemanticRole.FoodGeneric, true);
+            }
+        }
+
         private static void ScanGameplayReachable(
             VisualStyleProfile profile,
             VisualConversionRuleSet ruleSet,
@@ -136,6 +226,9 @@ namespace ScaryParty.VisualStyles.Editor
                     InspectPrefabObject(def.prefab, path, $"ModularKit:{def.id}", profile, ruleSet, result, uniqueMap, visitedAssets, VisualCategoryIds.City, role, true);
                 }
             }
+
+            // Ingredient models can live outside the usual art folders, including toppings only referenced by a profile.
+            InspectIngredients(null, profile, ruleSet, result, uniqueMap, visitedAssets);
 
             // City placeholders & shared visual materials folder
             ScanFolders(new[] { "Assets/Piaaria/Materials/City", "Assets/Piaaria/Art/Pizzeria", "Assets/Piaaria/Art/Characters", "Assets/Piaaria/Prefabs/Pizzeria/Visuals" },
@@ -240,7 +333,11 @@ namespace ScaryParty.VisualStyles.Editor
                 if (obj == null) continue;
                 string path = AssetDatabase.GetAssetPath(obj);
 
-                if (obj is GameObject go)
+                if (obj is IngredientDef ingredient)
+                {
+                    InspectIngredients(ingredient, profile, ruleSet, result, uniqueMap, visitedAssets);
+                }
+                else if (obj is GameObject go)
                 {
                     InspectPrefabObject(go, string.IsNullOrEmpty(path) ? go.name : path, $"Selection:{go.name}", profile, ruleSet, result, uniqueMap, visitedAssets);
                 }

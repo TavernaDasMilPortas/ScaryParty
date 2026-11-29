@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.Pizzeria.Authoring.IngredientDef
   id: 12
   ingredientName: Presunto Fatiado
-  category: 3
+  category: 4
   requiresPrep: 0
   preparedIngredient: {fileID: 0}
   preparedIngredientId: 0
   placeholderColor: {r: 1, g: 1, b: 1, a: 1}
-  placeholderPrefab: {fileID: 919132149155446097, guid: 99af2c9cee038bb439699b18c4aac48a, type: 3}
-  pizzaVisualPrefab: {fileID: 0}
+  placeholderPrefab: {fileID: 5872821017888629233, guid: 8ece68c27b927e34d90aed286a3cbc4d, type: 3}
+  pizzaVisualPrefab: {fileID: 5872821017888629233, guid: 8ece68c27b927e34d90aed286a3cbc4d, type: 3}

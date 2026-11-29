@@ -478,7 +478,8 @@ namespace ScaryParty.Pizzeria.Presentation
                 wrapper.PrepStage = item.PrepStage;
                 wrapper.IsTool = false;
 
-                GameObject model = CreateItemModel(item, profile);
+                GameObject model = CreateItemModel(item, profile, out bool isFallbackPrimitive);
+                wrapper.IsFallbackPrimitive = isFallbackPrimitive;
                 wrapper.BindVisual(profile, model);
                 if (_processHiddenItems.Contains(item.ItemId) && model != null) model.SetActive(false);
                 _visualWrappers[item.ItemId] = wrapper;
@@ -503,7 +504,8 @@ namespace ScaryParty.Pizzeria.Presentation
                 wrapper.DefinitionId = item.DefinitionId;
                 wrapper.Category = item.Category;
                 wrapper.PrepStage = item.PrepStage;
-                GameObject model = CreateItemModel(item, profile);
+                GameObject model = CreateItemModel(item, profile, out bool isFallbackPrimitive);
+                wrapper.IsFallbackPrimitive = isFallbackPrimitive;
                 wrapper.BindVisual(profile, model);
                 if (_processHiddenItems.Contains(item.ItemId) && model != null) model.SetActive(false);
             }
@@ -533,8 +535,9 @@ namespace ScaryParty.Pizzeria.Presentation
             }
         }
 
-        private GameObject CreateItemModel(NetItemDto item, ItemPresentationProfile profile)
+        private GameObject CreateItemModel(NetItemDto item, ItemPresentationProfile profile, out bool isFallbackPrimitive)
         {
+            isFallbackPrimitive = false;
             if (profile != null && profile.visualPrefab != null)
             {
                 var prefabInst = Instantiate(profile.visualPrefab);
@@ -560,6 +563,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 else
                 {
                     go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    isFallbackPrimitive = true;
                     go.transform.localScale = new Vector3(0.4f, 0.1f, 0.4f);
                     ApplyFallbackPrimitiveStyle(go, ScaryParty.VisualStyles.VisualSemanticRole.PizzaBox, new Color(0.6f, 0.4f, 0.2f));
                 }
@@ -578,6 +582,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 else
                 {
                     go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    isFallbackPrimitive = true;
                     bool isGarlic = item.DefinitionId == 10;
                     go.transform.localScale = isGarlic
                         ? new Vector3(0.16f, 0.12f, 0.16f)
@@ -623,6 +628,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 else
                 {
                     go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    isFallbackPrimitive = true;
                     go.transform.localScale = new Vector3(0.4f, 0.02f, 0.4f);
                     ApplyFallbackPrimitiveStyle(go, ScaryParty.VisualStyles.VisualSemanticRole.PizzaDough, new Color(0.92f, 0.85f, 0.70f));
                 }
@@ -906,7 +912,8 @@ namespace ScaryParty.Pizzeria.Presentation
             }
             else
             {
-                // Ingrediente
+                // Only procedural primitives need the legacy category tint. Authored FBXs keep their own material slots.
+                if (!wrapper.IsFallbackPrimitive) return;
                 if (item.Category == (byte)ItemCategory.Dough) ApplyColorToRenderers(renderers, new Color(0.92f, 0.85f, 0.70f));
                 else if (item.Category == (byte)ItemCategory.Sauce) ApplyColorToRenderers(renderers, new Color(0.80f, 0.15f, 0.10f));
                 else if (item.Category == (byte)ItemCategory.Cheese) ApplyColorToRenderers(renderers, new Color(0.98f, 0.88f, 0.35f));

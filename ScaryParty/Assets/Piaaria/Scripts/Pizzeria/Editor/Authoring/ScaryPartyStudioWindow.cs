@@ -168,7 +168,14 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         public string NewName="Novo conteúdo";
         [BoxGroup("Criar ou duplicar"),ButtonGroup("Criar ou duplicar/Ações"),Button("Criar"),GUIColor(.35f,.85f,.5f)] private void Create()=>CreateAsset(false);
         [ButtonGroup("Criar ou duplicar/Ações"),Button("Duplicar"),EnableIf(nameof(HasSelection))] private void Duplicate()=>CreateAsset(true);
-        [ButtonGroup("Operações"),Button("Salvar"),EnableIf(nameof(HasSelection))] private void Save(){if(Selected!=null){EditorUtility.SetDirty(Selected);AssetDatabase.SaveAssets();}}
+        [ButtonGroup("Operações"),Button("Salvar"),EnableIf(nameof(HasSelection))] private void Save()
+        {
+            if(Selected==null)return;
+            EditorUtility.SetDirty(Selected);
+            AssetDatabase.SaveAssets();
+            if(Selected is IngredientDef ingredient)
+                Debug.Log(IngredientMaterialStudio.Sync(ingredient));
+        }
         [ButtonGroup("Operações"),Button("Localizar"),EnableIf(nameof(HasSelection))] private void Ping(){EditorGUIUtility.PingObject(Selected);}
         [ButtonGroup("Operações"),Button("Excluir"),GUIColor(1f,.5f,.45f),EnableIf(nameof(HasSelection))] private void Delete()
         {

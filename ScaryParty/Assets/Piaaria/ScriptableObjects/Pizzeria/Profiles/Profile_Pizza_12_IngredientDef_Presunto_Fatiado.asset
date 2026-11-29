@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Presunto Fatiado
   stage: 1
   placementMode: 1
-  unitPrefab: {fileID: 0}
+  unitPrefab: {fileID: 5872821017888629233, guid: 8ece68c27b927e34d90aed286a3cbc4d, type: 3}
   overrideMaterial: {fileID: 0}
   unitPositionOffset: {x: 0, y: 0, z: 0}
   unitRotationEulerOffset: {x: 0, y: 50, z: 0}

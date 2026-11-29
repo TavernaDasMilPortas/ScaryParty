@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 215def019522bcf46a8e57c683f8027e, type: 3}
   m_Name: Profile_dispatch_inspired_Ingredient_Cheese
   m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.Pizzeria.Presentation.ItemPresentationProfile
-  presentationKey: Ingredient_Cheese
+  presentationKey: Ingredient_4
   category: 3
   definitionId: 4
   isTool: 0
-  visualPrefab: {fileID: 4347630564898218864, guid: e175bbbe4120012489d975bfbd5d3fb7, type: 3}
+  visualPrefab: {fileID: 7623705692814201144, guid: b0339ddf62751414da746445942d1d95, type: 3}
   gripPointName: GripPoint
   supportPointName: SupportPoint
   fpLeftHandPose:
@@ -35,6 +35,24 @@ MonoBehaviour:
     position: {x: 0, y: 0, z: 0.1}
     rotationEuler: {x: 0, y: 0, z: 0}
     scale: {x: 1, y: 1, z: 1}
+  remoteLeftAttachment:
+    enabled: 1
+    bonePath: Armature/central/chest/shoulder.l/arm1.l/arm2.l
+    endpoint: 1
+    tailLocal: {x: 0.08183848, y: 0.23456053, z: 0.000000076231174}
+    customLocal: {x: 0, y: 0, z: 0}
+    endpointProfile: {fileID: 11400000, guid: 1bb83b51a80902246b0b8e1c970c749e, type: 2}
+    useSharedTail: 1
+    socketName: 
+  remoteRightAttachment:
+    enabled: 1
+    bonePath: Armature/central/chest/shoulder.r/arm1.r/arm2.r
+    endpoint: 1
+    tailLocal: {x: -0.08183848, y: 0.23456053, z: 0.000000076231174}
+    customLocal: {x: 0, y: 0, z: 0}
+    endpointProfile: {fileID: 11400000, guid: 1bb83b51a80902246b0b8e1c970c749e, type: 2}
+    useSharedTail: 1
+    socketName: 
   stationSlotPose:
     position: {x: 0, y: 0, z: 0}
     rotationEuler: {x: 0, y: 0, z: 0}
