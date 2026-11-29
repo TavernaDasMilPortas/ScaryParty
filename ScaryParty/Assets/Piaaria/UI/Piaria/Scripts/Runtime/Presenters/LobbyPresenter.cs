@@ -231,7 +231,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 options.style.display = options.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None;
             LoadProfileData();
             BindEvents();
-            SetupPreview();
+            // Open owns preview activation; initialization can happen while the lobby is hidden.
 
             if (_lanIpInput != null && string.IsNullOrEmpty(_lanIpInput.value))
             {
@@ -449,7 +449,11 @@ namespace ScaryParty.UI.Piaria.Presenters
             info.Add(nameLbl);
             info.Add(detailsLbl);
 
-            var joinBtn = new Button(onJoin);
+            var joinBtn = new Button(() =>
+            {
+                SaveProfileData();
+                onJoin?.Invoke();
+            });
             joinBtn.tooltip = "Entrar em " + name;
             joinBtn.AddToClassList("board-join-room");
             UIFeedbackService.Instance?.BindButton(joinBtn);
@@ -466,7 +470,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 : $"{_playerNameInput?.value}'s Pizza Party";
 
             SaveProfileData();
-            CharacterPreviewRig.Instance?.SetActive(false);
+            // Keep preview alive if the asynchronous room connection fails. Close/scene unload owns cleanup.
             if (lobbyManager != null)
             {
                 lobbyManager.CreateRelayRoom(roomName);
@@ -489,7 +493,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             }
 
             SaveProfileData();
-            CharacterPreviewRig.Instance?.SetActive(false);
+            // Keep preview alive if the asynchronous room connection fails. Close/scene unload owns cleanup.
             if (lobbyManager != null)
             {
                 lobbyManager.JoinRelayRoom(code);
@@ -508,7 +512,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 : $"{_playerNameInput?.value}'s LAN Party";
 
             SaveProfileData();
-            CharacterPreviewRig.Instance?.SetActive(false);
+            // Keep preview alive if the asynchronous room connection fails. Close/scene unload owns cleanup.
             if (lobbyManager != null)
             {
                 lobbyManager.StartLANHost(roomName);
@@ -531,7 +535,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             }
 
             SaveProfileData();
-            CharacterPreviewRig.Instance?.SetActive(false);
+            // Keep preview alive if the asynchronous room connection fails. Close/scene unload owns cleanup.
             if (lobbyManager != null)
             {
                 lobbyManager.JoinLANClient(ip);

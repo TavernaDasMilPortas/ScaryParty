@@ -144,6 +144,8 @@ namespace ScaryParty.VisualStyles
         public void ApplyToRenderer(Renderer renderer, string contextKey = null, VisualSemanticRole defaultRole = VisualSemanticRole.Unclassified, string categoryHint = VisualCategoryIds.Props, bool recordOriginal = true)
         {
             if (renderer == null || _library == null) return;
+            int previewLayer = LayerMask.NameToLayer("CharacterPreview");
+            if (previewLayer >= 0 && renderer.gameObject.layer == previewLayer) return;
             if (renderer is ParticleSystemRenderer || renderer is TrailRenderer || renderer is LineRenderer || renderer is SpriteRenderer)
             {
                 return;
