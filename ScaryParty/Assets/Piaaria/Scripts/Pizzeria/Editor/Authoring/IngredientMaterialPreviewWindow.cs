@@ -10,6 +10,10 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
     public sealed class IngredientMaterialPreviewWindow : EditorWindow
     {
         private IngredientDef ingredient;
+        private bool draftMode;
+        private string draftName;
+        private Dictionary<Material, Color> draftColors;
+        private readonly List<Material> temporaryMaterials = new List<Material>();
         private List<(string label, GameObject model)> models;
         private string[] labels;
         private int selected;
@@ -21,14 +25,33 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         {
             var window = GetWindow<IngredientMaterialPreviewWindow>("Materiais • Original / Preset");
             window.minSize = new Vector2(440, 340);
+            window.draftMode = false;
+            window.draftColors = null;
             window.ingredient = definition;
+            window.RefreshModels();
+            window.Show();
+        }
+
+        public static void OpenDraft(string name, List<(string label, GameObject model)> selectedModels,
+            IReadOnlyDictionary<Material, Color> colors)
+        {
+            var window = GetWindow<IngredientMaterialPreviewWindow>("Materiais • Original / Preset");
+            window.minSize = new Vector2(440, 340);
+            window.draftMode = true;
+            window.ingredient = null;
+            window.draftName = name;
+            window.models = new List<(string, GameObject)>(selectedModels);
+            window.draftColors = new Dictionary<Material, Color>();
+            foreach (var pair in colors) window.draftColors[pair.Key] = pair.Value;
             window.RefreshModels();
             window.Show();
         }
 
         private void RefreshModels()
         {
-            models = VisualStyleAssetDiscoveryService.CollectIngredientModels(ingredient);
+            if (!draftMode) models = VisualStyleAssetDiscoveryService.CollectIngredientModels(ingredient);
+            if (models == null) models = new List<(string, GameObject)>();
+            models.RemoveAll(m => m.model == null);
             labels = models.ConvertAll(m => m.label + " — " + m.model.name).ToArray();
             selected = Mathf.Clamp(selected, 0, Mathf.Max(0, models.Count - 1));
             Rebuild();
@@ -39,7 +62,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             Release();
             profile = IngredientMaterialStudio.ActiveProfile;
             if (profile == null || models == null || models.Count == 0) return;
-            var rules = VisualStyleMaterialFactory.LoadLibrary(profile.styleId)?.ruleSet
+            var rules = profile.discovery.conversionRuleSet ?? VisualStyleMaterialFactory.LoadLibrary(profile.styleId)?.ruleSet
                 ?? VisualStylePresetSeeder.EnsureDefaultRuleSet();
             preview = new VisualStylePreviewRenderer
             {
@@ -51,19 +74,60 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             slot.dynamicTintEnabled = false;
             // Use actual converted assets for mapped slots; leave unmapped slots original rather than misrepresent gameplay.
             foreach (var target in slot.targets)
-                target.transientToonMaterial = IngredientMaterialStudio.MappedMaterial(profile, target.originalMaterial);
+            {
+                if (!draftMode)
+                {
+                    target.transientToonMaterial = IngredientMaterialStudio.MappedMaterial(profile, target.originalMaterial);
+                    continue;
+                }
+                Material source = target.originalMaterial;
+                if (source == null) continue;
+                bool edited = draftColors.TryGetValue(source, out Color color);
+                var mapped = IngredientMaterialStudio.MappedMaterial(profile, source);
+                if (!edited && mapped != null)
+                {
+                    target.transientToonMaterial = mapped;
+                    continue;
+                }
+                var descriptor = target.descriptor;
+                if (!descriptor.hasDeclaredMetadata)
+                {
+                    descriptor.hasDeclaredMetadata = true;
+                    descriptor.declaredCategoryId = VisualCategoryIds.Food;
+                    descriptor.declaredRole = VisualSemanticRole.FoodGeneric;
+                    descriptor.declaredAllowDynamicTint = true;
+                }
+                var decision = rules.Evaluate(descriptor);
+                Material input = source;
+                string property = IngredientMaterialStudio.ColorProperty(source);
+                if (edited && property != null)
+                {
+                    input = new Material(source) { hideFlags = HideFlags.HideAndDontSave };
+                    input.SetColor(property, color);
+                    temporaryMaterials.Add(input);
+                }
+                if (decision.action != VisualConversionAction.Convert ||
+                    decision.shaderFamily == IllustrateShaderFamily.PreserveOriginal)
+                {
+                    target.transientToonMaterial = input;
+                    continue;
+                }
+                var converted = VisualStylePreviewRenderer.CreateTransientPreviewMaterial(input, decision, profile);
+                if (converted != null) temporaryMaterials.Add(converted);
+                target.transientToonMaterial = converted ?? input;
+            }
             preview.RenderSlot(slot, profile);
         }
 
         private void OnGUI()
         {
-            if (ingredient == null)
+            if (ingredient == null && !draftMode)
             {
                 EditorGUILayout.HelpBox("Abra a prévia na aba Materiais e Cores de um ingrediente.", MessageType.Info);
                 return;
             }
             if (models == null) RefreshModels();
-            EditorGUILayout.LabelField("Ingrediente", ingredient.ingredientName);
+            EditorGUILayout.LabelField("Ingrediente", draftMode ? draftName : ingredient.ingredientName);
             if (GUILayout.Button("Atualizar modelos e materiais")) RefreshModels();
             if (models.Count == 0 || profile == null || slot == null)
             {
@@ -74,7 +138,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             selected = EditorGUILayout.Popup("Representação", selected, labels);
             if (EditorGUI.EndChangeCheck()) Rebuild();
             if (slot == null) return;
-            EditorGUILayout.HelpBox("Preview de materiais gerados, sem tonalidade de cozimento. Slots sem mapeamento ficam originais; sincronize pelo Studio.", MessageType.Info);
+            EditorGUILayout.HelpBox(draftMode ? "Prévia estimada do rascunho; reabra pelo Wizard após alterar cores. Não grava assets e não inclui tonalidade de cozimento." : "Preview de materiais gerados, sem tonalidade de cozimento. Slots sem mapeamento ficam originais; sincronize pelo Studio.", MessageType.Info);
             EditorGUI.BeginChangeCheck();
             slot.yaw = EditorGUILayout.Slider("Órbita", slot.yaw, -180f, 180f);
             slot.pitch = EditorGUILayout.Slider("Inclinação", slot.pitch, -80f, 80f);
@@ -107,6 +171,9 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             preview?.Dispose();
             preview = null;
             slot = null;
+            foreach (var material in temporaryMaterials)
+                if (material != null) DestroyImmediate(material);
+            temporaryMaterials.Clear();
         }
 
         private void OnDisable() => Release();
