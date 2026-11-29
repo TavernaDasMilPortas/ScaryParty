@@ -30,6 +30,17 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         [DisplayAsString(false)]
         private string _headerNotice => "Configure a transformação física e temporal do ingrediente e simule o corte no Estúdio 3D.";
 
+        [Button("Configurar ingrediente, bancadas e estoque por passos", ButtonSizes.Large)]
+        private void OpenGuidedSetup()
+        {
+            if (Definition == null) return;
+            var input = Definition.inputIngredient;
+            if (input == null)
+                input = IngredientSetupFlow.Assets<IngredientDef>().Find(i => i.id == Definition.EffectiveInputIngredientId);
+            if (input != null) IngredientAdvancedWindow.OpenFlow(input);
+            else EditorUtility.DisplayDialog("Ingrediente ausente", "Atribua o ingrediente de entrada deste processo.", "OK");
+        }
+
         #region Aba 1: Vínculos & Parâmetros
         [TabGroup("Abas", "⚙️ Configuração")]
         [OnValueChanged(nameof(SaveDefinitionChanges))]

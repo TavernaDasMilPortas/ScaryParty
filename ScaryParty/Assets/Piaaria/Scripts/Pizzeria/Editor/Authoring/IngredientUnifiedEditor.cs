@@ -298,7 +298,8 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             if (PerfilVisualNaPizza == null)
             {
                 var stage = Definition.requiresPrep ? ProcessingStage.Raw : ProcessingStage.Prepared;
-                PerfilVisualNaPizza = PizzaVisualCatalog.Instance?.GetProfile(Definition.id, stage);
+                var catalog = PizzaVisualCatalog.Instance;
+                PerfilVisualNaPizza = catalog.profiles?.Find(p => p != null && p.ingredientId == Definition.id && p.stage == stage);
 
                 if (PerfilVisualNaPizza == null)
                 {
@@ -322,7 +323,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 for (int i = 0; i < presGuids.Length; i++)
                 {
                     var p = AssetDatabase.LoadAssetAtPath<ItemPresentationProfile>(AssetDatabase.GUIDToAssetPath(presGuids[i]));
-                    if (p != null && (p.definitionId == Definition.id || p.presentationKey.EndsWith($"_{Definition.id}")))
+                    if (p != null && !p.isTool && (p.definitionId == Definition.id || (p.definitionId == 0 && p.presentationKey == $"Ingredient_{Definition.id}")))
                     {
                         PerfilApresentacaoMao = p;
                         break;

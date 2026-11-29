@@ -87,10 +87,22 @@ namespace ScaryParty.Pizzeria.Domain.Services
             int maxDistinct = catalog.CompositionRules != null ? catalog.CompositionRules.MaxDistinctIngredientsOnPizza : ItemState.DefaultMaxDistinctIngredients;
             ItemId newItemId = state.GenerateItemId();
             var newItem = new ItemState(newItemId, ingredientDefId, ingData.Category, targetHand, maxDistinct);
+            // Readiness belongs to the ingredient definition, including newly authored IDs.
+            if (!ingData.RequiresPrep && !HasRawProcess(catalog, ingredientDefId))
+                newItem.PrepStage = ProcessingStage.Prepared;
             state.Items[newItemId] = newItem;
             state.IncrementRevision();
 
             return CommandResult<ItemId>.Ok(newItemId);
+        }
+
+        private static bool HasRawProcess(DefinitionCatalog catalog, int ingredientId)
+        {
+            // Older assets may omit RequiresPrep while still declaring a raw-input process.
+            foreach (var process in catalog.Processes.Values)
+                if (process.InputIngredientId == ingredientId && process.InputStage == ProcessingStage.Raw)
+                    return true;
+            return false;
         }
 
         public static CommandResult TransferItem(

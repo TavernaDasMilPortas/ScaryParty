@@ -97,3 +97,9 @@
 - [Checklist da Pizzaria](Pizzeria/Checklist.md)
 - [ADR-0001: Política de Execução Manual e Regras do Agente](Decisions/ADR-0001-politica-execucao-manual-e-agentes.md)
 - [Auditoria de Headless](AgentOperations/HEADLESS_AUDIT.md)
+
+## Cadastro guiado de ingredientes — 28/11/2026
+
+O Wizard de Conteúdo abre criação e edição de ingredientes em seis passos, com registro de perfis, processos, bancadas e estoque na configuração selecionada. A aba de processos oferece acesso ao mesmo fluxo. IDs novos são automáticos, poses existentes são preservadas e erros de salvamento restauram os assets tocados. O visual de ingrediente sem perfil específico usa o prefab da definição. Validação sintática e diff realizadas. Compilação e interação no Unity Editor pendentes.
+
+O passo **Na mão** abre o Attachment Studio com rascunhos separados para cada estágio e permite ajustar as duas mãos nas duas perspectivas antes da gravação final.
