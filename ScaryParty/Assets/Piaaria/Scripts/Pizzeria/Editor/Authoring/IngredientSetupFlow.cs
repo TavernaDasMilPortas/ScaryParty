@@ -209,7 +209,11 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 draft.presentationKey = string.Empty;
                 draft.name = label;
             }
-            draft.visualPrefab = prefab;
+            using (var edit = new IngredientAssetEdit())
+            {
+                draft.visualPrefab = edit.CenterImportedModel(prefab);
+                edit.Commit();
+            }
             AttachmentStudioWindow.OpenFor(draft);
         }
 
@@ -351,12 +355,13 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                     if (ingredient.id == 0) ingredient.id = Assets<IngredientDef>().Max(i => i.id) + 1;
                     ingredient.ingredientName = ingredientName.Trim();
                     ingredient.category = category;
-                    bool replaceHandModel = ingredient.placeholderPrefab != model;
-                    ingredient.placeholderPrefab = model;
+                    var handModel = edit.CenterImportedModel(model);
+                    bool replaceHandModel = ingredient.placeholderPrefab != handModel;
+                    ingredient.placeholderPrefab = handModel;
                     ingredient.requiresPrep = needsPrep;
                     if (config.ingredients == null) config.ingredients = new List<IngredientDef>();
                     if (!config.ingredients.Contains(ingredient)) config.ingredients.Add(ingredient);
-                    SaveHandProfile(edit, ingredient, model, replaceHandModel, initialHand);
+                    SaveHandProfile(edit, ingredient, handModel, replaceHandModel, initialHand);
                     if (needsPrep) SaveProcess(edit);
                     SavePizzaProfile(edit, needsPrep ? output : ingredient);
                     SaveStock();
@@ -383,12 +388,13 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             if (output.id == 0) output.id = Assets<IngredientDef>().Max(i => i.id) + 1;
             output.ingredientName = outputName.Trim();
             output.category = category;
-            bool replacePreparedModel = output.placeholderPrefab != preparedModel;
-            output.placeholderPrefab = preparedModel;
+            var preparedVisual = edit.CenterImportedModel(preparedModel);
+            bool replacePreparedModel = output.placeholderPrefab != preparedVisual;
+            output.placeholderPrefab = preparedVisual;
             ingredient.preparedIngredient = output;
             ingredient.preparedIngredientId = output.id;
             if (!config.ingredients.Contains(output)) config.ingredients.Add(output);
-            SaveHandProfile(edit, output, preparedModel, replacePreparedModel, preparedHandOwner == oldOutputForHand ? preparedHand : null);
+            SaveHandProfile(edit, output, preparedVisual, replacePreparedModel, preparedHandOwner == oldOutputForHand ? preparedHand : null);
             if (process == null) process = edit.Create<ProcessDef>(Folder, "Process");
             edit.Touch(process);
             if (process.id == 0) process.id = Assets<ProcessDef>().Max(p => p.id) + 1;
@@ -482,7 +488,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 profile.displayName = definition.ingredientName;
                 profile.stage = ProcessingStage.Prepared;
                 profile.placementMode = placement;
-                profile.unitPrefab = pizzaModel != null ? pizzaModel : definition.placeholderPrefab;
+                profile.unitPrefab = pizzaModel != null ? edit.CenterImportedModel(pizzaModel) : definition.placeholderPrefab;
                 if (!catalog.profiles.Contains(profile)) catalog.profiles.Add(profile);
             }
         }

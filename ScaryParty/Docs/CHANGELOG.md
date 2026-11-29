@@ -326,3 +326,5 @@ Para alterações rotineiras de código, consulte o histórico do Git (`git log`
 6. Executar IngredientSetupRegressionTests no Test Runner do Editor. Conferir Undo após salvar e retomar o asset pelo menu para recarregar seu estado.
 
 O passo **Na mão** abre o Attachment Studio com rascunhos separados para cada estágio e permite ajustar as duas mãos nas duas perspectivas antes da gravação final.
+
+O cadastro guiado centraliza FBXs de ingredientes cujo centro visual dista da origem mais que a maior dimensão do modelo. A prévia e o salvamento reutilizam um prefab com a correção de posição. Para atualizar um cadastro existente, abra o ingrediente e use **Revisar e salvar → Salvar e conectar tudo**.
