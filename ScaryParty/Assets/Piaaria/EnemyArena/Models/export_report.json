@@ -1,0 +1,202 @@
+[
+  {
+    "variant": "WerewolfMale",
+    "sourceWalk": "walk/lobinhoanda.blend",
+    "sourceRun": "run/lobinho_corre.blend",
+    "bones": 16,
+    "meshes": 2,
+    "vertices": 4468,
+    "repairedUnweightedVertices": {
+      "body_lobi_boy": 258,
+      "body_lobi_boy.001": 0
+    },
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Attack",
+      "Hit",
+      "Death",
+      "LungePrep",
+      "Lunge",
+      "Recover",
+      "BlinkOut",
+      "BlinkIn",
+      "RoofPrep",
+      "Land"
+    ],
+    "runFallback": false,
+    "restPoseMatchesRun": true
+  },
+  {
+    "variant": "WerewolfFemale",
+    "sourceWalk": "walk/lobinha.blend",
+    "sourceRun": "run/lobinha_corre.blend",
+    "bones": 16,
+    "meshes": 2,
+    "vertices": 7460,
+    "repairedUnweightedVertices": {
+      "body_lobi_girl": 0,
+      "body_lobi_girl.001": 79
+    },
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Attack",
+      "Hit",
+      "Death",
+      "LungePrep",
+      "Lunge",
+      "Recover",
+      "BlinkOut",
+      "BlinkIn",
+      "RoofPrep",
+      "Land"
+    ],
+    "runFallback": false,
+    "restPoseMatchesRun": true
+  },
+  {
+    "variant": "VampireMale",
+    "sourceWalk": "walk/vampiro.blend",
+    "sourceRun": "run/vampiro_corre.blend",
+    "bones": 16,
+    "meshes": 2,
+    "vertices": 9948,
+    "repairedUnweightedVertices": {
+      "cloak_boy": 0,
+      "cloak_boy.009": 0
+    },
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Attack",
+      "Hit",
+      "Death",
+      "LungePrep",
+      "Lunge",
+      "Recover",
+      "BlinkOut",
+      "BlinkIn",
+      "RoofPrep",
+      "Land"
+    ],
+    "runFallback": false,
+    "restPoseMatchesRun": true
+  },
+  {
+    "variant": "VampireFemale",
+    "sourceWalk": "walk/vampira.blend",
+    "sourceRun": "run/vampira_corre.blend",
+    "bones": 16,
+    "meshes": 2,
+    "vertices": 11450,
+    "repairedUnweightedVertices": {
+      "cloak_boy": 0,
+      "cloak_boy.009": 0
+    },
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Attack",
+      "Hit",
+      "Death",
+      "LungePrep",
+      "Lunge",
+      "Recover",
+      "BlinkOut",
+      "BlinkIn",
+      "RoofPrep",
+      "Land"
+    ],
+    "runFallback": false,
+    "restPoseMatchesRun": true
+  },
+  {
+    "variant": "Ghost",
+    "sourceWalk": "walk/fantasma_semi_ok.blend",
+    "sourceRun": "run/fantasma_corre.blend",
+    "bones": 16,
+    "meshes": 1,
+    "vertices": 3488,
+    "repairedUnweightedVertices": {
+      "fantasma": 0
+    },
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Attack",
+      "Hit",
+      "Death",
+      "LungePrep",
+      "Lunge",
+      "Recover",
+      "BlinkOut",
+      "BlinkIn",
+      "RoofPrep",
+      "Land"
+    ],
+    "runFallback": false,
+    "restPoseMatchesRun": true
+  },
+  {
+    "variant": "ZombieMale",
+    "sourceWalk": "walk/zumbimeninoanda.blend",
+    "sourceRun": null,
+    "bones": 16,
+    "meshes": 1,
+    "vertices": 12782,
+    "repairedUnweightedVertices": {
+      "body_zombie_boy.002": 699
+    },
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Attack",
+      "Hit",
+      "Death",
+      "LungePrep",
+      "Lunge",
+      "Recover",
+      "BlinkOut",
+      "BlinkIn",
+      "RoofPrep",
+      "Land"
+    ],
+    "runFallback": true,
+    "restPoseMatchesRun": true
+  },
+  {
+    "variant": "ZombieFemale",
+    "sourceWalk": "walk/zumbimeninaanda.blend",
+    "sourceRun": null,
+    "bones": 16,
+    "meshes": 1,
+    "vertices": 26318,
+    "repairedUnweightedVertices": {
+      "body_zombie_boy.002": 699
+    },
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Attack",
+      "Hit",
+      "Death",
+      "LungePrep",
+      "Lunge",
+      "Recover",
+      "BlinkOut",
+      "BlinkIn",
+      "RoofPrep",
+      "Land"
+    ],
+    "runFallback": true,
+    "restPoseMatchesRun": true
+  }
+]
