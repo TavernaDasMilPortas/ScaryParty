@@ -119,3 +119,28 @@
 .modifier-card-btn-selected {
     background-color: #3ca34d;
 }
+
+/* V2: contorno marrom único, seleção por tonalidade. */
+.vote-page-header { margin-bottom:8px; flex-shrink:0; }
+.modifier-card { flex-basis:30%; min-width:240px; max-width:none; min-height:250px; margin:7px; background-color:#f8d5ae; background-image:url("../Resources/NightIntermissionArt/Paper.png"); -unity-background-scale-mode:scale-and-crop; -unity-background-image-tint-color:#fff0d9; border-width:0; border-radius:2px; padding:22px 24px; overflow:hidden; }
+.modifier-card-selected { background-color:#e7a854; -unity-background-image-tint-color:#efbd77; border-width:0; }
+.modifier-card-winner { background-color:#ecc35b; -unity-background-image-tint-color:#f2ce86; border-width:0; }
+.modifier-card-top { margin-bottom:10px; }
+.modifier-card-icon { font-size:68px; color:#35170d; width:104px; height:104px; -unity-text-align:middle-center; flex-shrink:0; }
+.modifier-card-tag { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); background-image: url("../Resources/NightIntermissionArt/Ticket.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.55; background-color:transparent; border-width:0; border-radius:0; padding:10px 14px; font-size:20px; color:#35170d; }
+.modifier-card-title { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); font-size:31px; color:#35170d; margin-bottom:9px; }
+.modifier-card-desc { font-size:23px; color:#5c3524; }
+.modifier-card-footer { flex-wrap:wrap; }
+.modifier-card-tickets { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); font-size:22px; color:#35170d; }
+.modifier-card-btn { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); background-image: url("../Resources/NightIntermissionArt/Orange.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.65; height:65px; min-width:140px; padding:0 14px; background-color:transparent; border-width:0; border-radius:0; color:#fff5ea; font-size:23px; -unity-text-outline-width:1px; -unity-text-outline-color:#35170d; }
+.modifier-card-btn:hover,.modifier-card-btn:focus,.modifier-card-btn:active { background-color:transparent; border-width:0; color:#fff5ea; }
+.modifier-card-btn-selected { background-image: url("../Resources/NightIntermissionArt/Green.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.65; background-color:transparent; }
+.modifier-card-btn:disabled { opacity:.55; }
+.shop-modifier-card { background-image: url("../Resources/NightIntermissionArt/Ticket.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.7; background-color:transparent; -unity-background-image-tint-color:#ffffff; min-height:190px; flex-basis:30%; padding:12px 18px; margin:5px; }
+.shop-modifier-card .modifier-card-top { margin-bottom:3px; height:42px; }
+.shop-modifier-card .modifier-card-icon { font-size:36px; width:52px; height:42px; }
+.shop-modifier-card .modifier-card-title { font-size:24px; margin-bottom:4px; }
+.shop-modifier-card .modifier-card-desc { font-size:18px; }
+.shop-modifier-card .modifier-card-footer { margin-top:4px; }
+.shop-modifier-card .modifier-card-btn { height:48px; font-size:19px; min-width:140px; }
+.intermission-shortcut { background-image: url("../Resources/NightIntermissionArt/Blue.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.65; font-size:20px; }

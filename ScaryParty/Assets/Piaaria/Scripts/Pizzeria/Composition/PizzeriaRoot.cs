@@ -654,7 +654,8 @@ namespace ScaryParty.Pizzeria.Composition
                 foreach (var kvp in Catalog.Tools)
                 {
                     var toolData = kvp.Value;
-                    for (int i = 0; i < toolData.InitialCount; i++)
+                    int initialToolCount = Mathf.Max(3, toolData.InitialCount);
+                    for (int i = 0; i < initialToolCount; i++)
                     {
                         var toolId = DomainState.GenerateToolId();
                         int slotIndex = globalToolSlotIndex++;

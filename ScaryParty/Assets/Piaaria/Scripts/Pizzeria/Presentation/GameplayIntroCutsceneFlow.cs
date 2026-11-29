@@ -310,7 +310,25 @@ namespace ScaryParty.Pizzeria.Presentation
             panelRect.offsetMax = Vector2.zero;
 
             var bg = panelGo.AddComponent<Image>();
-            bg.color = new Color(0.25f, 0.14f, 0.09f, 0.94f);
+            bg.color = new Color32(248, 209, 174, 255);
+            bg.raycastTarget = false;
+            var paper = Resources.Load<Sprite>("NightIntermissionArt/Paper");
+            if (paper != null) { bg.sprite = paper; bg.color = Color.white; }
+            var frameSprite = Resources.Load<Sprite>("NightIntermissionArt/Frame");
+            if (frameSprite != null)
+            {
+                var frameGo = new GameObject("PaperFrame", typeof(RectTransform), typeof(Image));
+                frameGo.transform.SetParent(panelGo.transform, false);
+                var frameRect = frameGo.GetComponent<RectTransform>();
+                frameRect.anchorMin = Vector2.zero;
+                frameRect.anchorMax = Vector2.one;
+                frameRect.offsetMin = frameRect.offsetMax = Vector2.zero;
+                var frame = frameGo.GetComponent<Image>();
+                frame.sprite = frameSprite;
+                frame.type = Image.Type.Sliced;
+                frame.raycastTarget = false;
+            }
+            var uiCatalog = ScaryParty.UI.Piaria.Core.PiariaUIAssetCatalog.Instance;
 
             var titleGo = new GameObject("Title");
             titleGo.transform.SetParent(panelGo.transform, false);
@@ -320,14 +338,21 @@ namespace ScaryParty.Pizzeria.Presentation
             titleRect.offsetMin = Vector2.zero;
             titleRect.offsetMax = Vector2.zero;
             var titleText = titleGo.AddComponent<Text>();
-            titleText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            titleText.fontSize = 52;
+            titleText.font = uiCatalog != null && uiCatalog.fontCastleChunk != null ? uiCatalog.fontCastleChunk : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            titleText.fontSize = 72;
+            titleText.raycastTarget = false;
+            titleText.resizeTextForBestFit = true;
+            titleText.resizeTextMinSize = 32;
+            titleText.resizeTextMaxSize = 72;
             titleText.fontStyle = FontStyle.Bold;
             titleText.alignment = TextAnchor.MiddleCenter;
-            titleText.color = new Color(0.99f, 0.83f, 0.30f, 1f);
+            titleText.color = new Color32(255, 135, 55, 255);
+            var titleOutline = titleGo.AddComponent<UnityEngine.UI.Outline>();
+            titleOutline.effectColor = new Color32(53, 23, 13, 255);
+            titleOutline.effectDistance = new Vector2(2f, -2f);
             titleText.text = nightNumber == 0
                 ? "NOITE 0 — TUTORIAL"
-                : (nightNumber == 1 ? "PRIMEIRA NOITE" : $"NOITE {nightNumber}");
+                : $"NOITE {nightNumber}";
 
             var subGo = new GameObject("Objective");
             subGo.transform.SetParent(panelGo.transform, false);
@@ -337,12 +362,16 @@ namespace ScaryParty.Pizzeria.Presentation
             subRect.offsetMin = Vector2.zero;
             subRect.offsetMax = Vector2.zero;
             var subText = subGo.AddComponent<Text>();
-            subText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            subText.fontSize = 32;
+            subText.font = uiCatalog != null && uiCatalog.fontCastleChunk != null ? uiCatalog.fontCastleChunk : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            subText.fontSize = 42;
+            subText.raycastTarget = false;
+            subText.resizeTextForBestFit = true;
+            subText.resizeTextMinSize = 22;
+            subText.resizeTextMaxSize = 42;
             subText.alignment = TextAnchor.MiddleCenter;
-            subText.color = new Color(1f, 0.96f, 0.90f, 1f);
+            subText.color = new Color32(53, 23, 13, 255);
             subText.text = revenueGoal > 0
-                ? $"Objetivo da Noite: R$ {revenueGoal}"
+                ? $"META: R$ {revenueGoal}"
                 : "Atenda os clientes e prepare a equipe!";
 
             float fade = ScaryParty.UI.Piaria.Core.UIToolkitTweenService.ReduceMotion ? 0.12f : 0.58f;
@@ -364,9 +393,22 @@ namespace ScaryParty.Pizzeria.Presentation
             }
             cg.alpha = 1f;
             panelRect.anchoredPosition = Vector2.zero;
-            ScaryParty.UI.Piaria.Core.UIFeedbackService.Instance?.PlaySuccess();
+            ScaryParty.UI.Piaria.Core.NightIntermissionFeelBridge.EnsureInstance();
+            ScaryParty.UI.Piaria.Core.NightIntermissionFeelBridge.Play(ScaryParty.UI.Piaria.Core.NightUIFeedbackId.IntermissionOpen);
+            if (!ScaryParty.UI.Piaria.Core.UIToolkitTweenService.ReduceMotion)
+            {
+                float pulse = 0f;
+                while (pulse < 0.22f)
+                {
+                    pulse += Time.unscaledDeltaTime;
+                    float u = Mathf.Clamp01(pulse / 0.22f);
+                    titleRect.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(u * Mathf.PI));
+                    yield return null;
+                }
+                titleRect.localScale = Vector3.one;
+            }
 
-            yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, nightBannerDurationSeconds));
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, nightBannerDurationSeconds - (ScaryParty.UI.Piaria.Core.UIToolkitTweenService.ReduceMotion ? 0f : 0.22f)));
 
             t = 0f;
             float outDur = ScaryParty.UI.Piaria.Core.UIToolkitTweenService.ReduceMotion ? 0.10f : 0.48f;
@@ -382,6 +424,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 yield return null;
             }
 
+            ScaryParty.UI.Piaria.Core.NightIntermissionFeelBridge.Play(ScaryParty.UI.Piaria.Core.NightUIFeedbackId.IntermissionClose, ScaryParty.UI.Piaria.Core.FeedbackPriority.Low);
             Destroy(canvasGo);
         }
 

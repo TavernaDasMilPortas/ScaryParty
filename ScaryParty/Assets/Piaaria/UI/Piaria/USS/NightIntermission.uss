@@ -195,3 +195,43 @@
     color: #402318;
     -unity-font-style: bold;
 }
+
+/* V2 — arte fatiada e papel contido (1920x1080). */
+.intermission-root { background-color:rgba(67,43,33,0.78); padding:24px; }
+.intermission-shell { width:95%; max-width:1620px; height:94%; max-height:920px; background-color:transparent; border-width:0; border-radius:0; padding:0; }
+.intermission-header { min-height:100px; margin:0 18px 12px 18px; }
+.intermission-title { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); font-size:37px; color:#35170d; white-space:normal; margin:0; }
+#intermission-title { font-size:56px; color:#ff8c43; -unity-text-outline-width:2px; -unity-text-outline-color:#35170d; }
+.intermission-subtitle { font-size:23px; color:#593225; white-space:normal; margin:5px 0 12px 0; }
+#intermission-subtitle { color:#fff0de; margin:3px 0 0 0; }
+.intermission-budget-pill { background-image: url("../Resources/NightIntermissionArt/Ticket.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.7; background-color:transparent; border-width:0; border-radius:0; padding:12px 24px; min-width:245px; flex-shrink:0; justify-content:center; }
+.intermission-budget-label { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); font-size:26px; color:#35170d; }
+.intermission-tabs { flex-wrap:nowrap; align-items:flex-end; height:76px; margin:0 20px 0 20px; }
+.intermission-tab { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); background-image: url("../Resources/NightIntermissionArt/Tab.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 22; -unity-slice-right: 22; -unity-slice-top: 22; -unity-slice-bottom: 22; -unity-slice-scale: 0.7; flex-grow:1; flex-basis:0; min-width:0; height:70px; margin:0 5px; padding:0 8px; border-width:0; border-radius:0; background-color:transparent; color:#fff1e6; font-size:23px; white-space:normal; }
+.intermission-tab:hover, .intermission-tab:focus, .intermission-tab:active { border-width:0; background-color:transparent; color:#fff1e6; }
+.intermission-tab-active, .intermission-tab-active:hover, .intermission-tab-active:focus, .intermission-tab-active:active { background-image: url("../Resources/NightIntermissionArt/TabActive.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 22; -unity-slice-right: 22; -unity-slice-top: 22; -unity-slice-bottom: 22; -unity-slice-scale: 0.7; height:76px; color:#35170d; }
+.intermission-tab:disabled { opacity:.65; }
+.intermission-page-frame { flex-grow:1; min-height:0; background-color:#f8d1ae; border-radius:3px; overflow:hidden; padding:13px; }
+.intermission-frame { position:absolute; left:0; top:0; right:0; bottom:0; background-image: url("../Resources/NightIntermissionArt/Frame.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 22; -unity-slice-right: 22; -unity-slice-top: 22; -unity-slice-bottom: 22; -unity-slice-scale: 0.64; }
+.intermission-page-scroll { flex-grow:1; min-height:0; background-color:#f8d1ae; background-image:url("../Resources/NightIntermissionArt/Paper.png"); -unity-background-scale-mode:scale-and-crop; border-width:0; border-radius:0; overflow:hidden; }
+.intermission-page-host { padding:22px 24px; min-width:0; }
+.intermission-footer { min-height:82px; margin:4px 20px 0 20px; }
+.intermission-status-label { font-size:22px; color:#fff1e6; flex-basis:0; margin-right:16px; }
+.intermission-primary-btn { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); background-image: url("../Resources/NightIntermissionArt/Green.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.75; height:72px; min-width:245px; padding:0 20px; background-color:transparent; border-width:0; border-radius:0; color:#fff5ea; font-size:24px; -unity-text-outline-width:1px; -unity-text-outline-color:#35170d; }
+.intermission-primary-btn:hover, .intermission-primary-btn:active, .intermission-primary-btn:focus { background-color:transparent; border-width:0; color:#fff5ea; }
+.intermission-primary-btn:disabled { opacity:.5; }
+.summary-grid { margin-top:8px; }
+.summary-kpi-card { background-image: url("../Resources/NightIntermissionArt/Ticket.png"); -unity-background-scale-mode: stretch-to-fill; -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18; -unity-slice-scale: 0.7; flex-basis:30%; min-width:180px; min-height:155px; background-color:transparent; border-width:0; border-radius:0; padding:16px 24px; margin:6px; }
+.summary-kpi-title { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); font-size:25px; color:#70442e; margin-bottom:8px; }
+.summary-kpi-value { -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); font-size:43px; color:#35170d; }
+.intermission-team-card { flex-basis:22%; min-width:165px; min-height:216px; padding:14px 18px; }
+.intermission-team-paint { width:66px; height:50px; align-self:center; -unity-background-scale-mode:scale-to-fit; margin-bottom:8px; }
+.intermission-team-paint-0 { background-image:url("ReadyArt/paint0.png"); }
+.intermission-team-paint-1 { background-image:url("ReadyArt/paint1.png"); }
+.intermission-team-paint-2 { background-image:url("ReadyArt/paint2.png"); }
+.intermission-team-paint-3 { background-image:url("ReadyArt/paint3.png"); }
+.intermission-ready-state { color:#53721a; -unity-font-style:bold; }
+.intermission-ready-progress { height:40px; width:504px; max-width:100%; margin-top:12px; background-image:url("ReadyArt/capacityEmpty.png"); -unity-background-scale-mode:stretch-to-fill; overflow:hidden; }
+.intermission-ready-progress-clip { position:absolute; left:0; top:0; bottom:0; overflow:hidden; }
+.intermission-ready-progress-fill { position:absolute; left:0; top:0; width:504px; height:40px; background-image:url("ReadyArt/capacityFull.png"); -unity-background-scale-mode:stretch-to-fill; }
+.intermission-ready-progress-text { position:absolute; left:0; top:0; right:0; bottom:0; -unity-text-align:middle-center; -unity-font-definition: url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); font-size:22px; color:#fff7e9; -unity-text-outline-width:1px; -unity-text-outline-color:#35170d; }

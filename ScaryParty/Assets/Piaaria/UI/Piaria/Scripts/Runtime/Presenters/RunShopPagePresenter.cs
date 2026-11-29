@@ -23,6 +23,10 @@ namespace ScaryParty.UI.Piaria.Presenters
         private readonly VisualElement _shortcutsRow;
         private readonly VisualElement _teamCardsContainer;
         private readonly Button _readyBtn;
+        private readonly Dictionary<ulong, bool> _lastReady = new Dictionary<ulong, bool>();
+        private VisualElement _progressClip;
+        private Label _progressText;
+        private string _teamSignature;
         private readonly Action<NightIntermissionPresenter.TabPage> _navigateTab;
 
         // Estado pendente compartilhado fora da instância da página para sobreviver a trocas de aba
@@ -59,6 +63,22 @@ namespace ScaryParty.UI.Piaria.Presenters
             _shortcutsRow = pageRoot.Q<VisualElement>("prepare-shortcuts-row");
             _teamCardsContainer = pageRoot.Q<VisualElement>("prepare-team-cards");
             _readyBtn = pageRoot.Q<Button>("prepare-ready-btn");
+            if (_readyBtn != null) UIToolkitTweenService.BindInteractiveFeedback(_readyBtn, 1.008f, 0.97f);
+            if (_teamCardsContainer != null && _teamCardsContainer.parent != null)
+            {
+                var progress = new VisualElement { pickingMode = PickingMode.Ignore };
+                progress.AddToClassList("intermission-ready-progress");
+                _progressClip = new VisualElement { pickingMode = PickingMode.Ignore };
+                _progressClip.AddToClassList("intermission-ready-progress-clip");
+                var fill = new VisualElement { pickingMode = PickingMode.Ignore };
+                fill.AddToClassList("intermission-ready-progress-fill");
+                _progressClip.Add(fill);
+                progress.Add(_progressClip);
+                _progressText = new Label("0/0") { pickingMode = PickingMode.Ignore };
+                _progressText.AddToClassList("intermission-ready-progress-text");
+                progress.Add(_progressText);
+                _teamCardsContainer.parent.Add(progress);
+            }
         }
 
         public void Bind(bool isPrepareTab, PizzeriaNetworkState net)
@@ -120,13 +140,16 @@ namespace ScaryParty.UI.Piaria.Presenters
 
                 var card = new VisualElement();
                 card.AddToClassList("modifier-card");
-                card.style.width = Length.Percent(32f);
-                card.style.marginBottom = 10f;
+                card.AddToClassList("shop-modifier-card");
+                card.style.width = Length.Percent(31f);
+                card.style.marginBottom = 5f;
                 _shopCardsByOfferId[offerId] = card;
 
                 var top = new VisualElement();
                 top.AddToClassList("modifier-card-top");
-                top.Add(new Label(icons != null ? icons.ResolveSymbol(offerId, RunModifierKind.PermanentUpgrade) : "🛒") { pickingMode = PickingMode.Ignore });
+                var icon = new Label(icons != null ? icons.ResolveSymbol(offerId, RunModifierKind.PermanentUpgrade) : "🛒") { pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("modifier-card-icon");
+                top.Add(icon);
                 top.Add(new Label($"Nv. {offer.CurrentLevel}/{offer.MaxLevel}") { pickingMode = PickingMode.Ignore });
 
                 var title = new Label(offer.DisplayName.ToString());
@@ -185,6 +208,8 @@ namespace ScaryParty.UI.Piaria.Presenters
                 buyBtn.AddToClassList("modifier-card-btn");
                 buyBtn.SetEnabled(canBuy);
                 _shopBuyButtons.Add(buyBtn);
+                UIToolkitTweenService.BindInteractiveFeedback(buyBtn, 1.008f, 0.97f);
+                card.RegisterCallback<PointerEnterEvent>(_ => NightIntermissionFeelBridge.Play(NightUIFeedbackId.ShopItemHover, FeedbackPriority.Low));
 
                 footer.Add(buyBtn);
                 card.Add(top);
@@ -220,8 +245,23 @@ namespace ScaryParty.UI.Piaria.Presenters
                 _votesSummaryLabel.text = $"Seus votos: Imprevisto ({hName})  |  Oportunidade ({oName})";
             }
 
-            if (_shortcutsRow != null)
+            var teamSignature = new System.Text.StringBuilder();
+            int readyCount = 0;
+            for (int i = 0; i < net.RunPlayerStates.Count; i++)
             {
+                var player = net.RunPlayerStates[i];
+                if (player.IsReady) readyCount++;
+                teamSignature.Append(player.ClientId).Append('|').Append(player.PlayerName).Append('|').Append(player.HasVotedHindrance).Append('|').Append(player.HasVotedOpportunity).Append('|').Append(player.IsReady).Append(';');
+            }
+            string nextTeamSignature = teamSignature.ToString();
+            bool teamChanged = _teamSignature != nextTeamSignature;
+            _teamSignature = nextTeamSignature;
+            int total = net.RunPlayerStates.Count;
+            if (_progressClip != null) _progressClip.style.width = Length.Percent(total > 0 ? 100f * readyCount / total : 0f);
+            if (_progressText != null) _progressText.text = $"{readyCount}/{total}";
+            if (_shortcutsRow != null && teamChanged)
+            {
+                UIToolkitTweenService.KillTweensRecursive(_shortcutsRow);
                 _shortcutsRow.Clear();
                 if (!hasH)
                 {
@@ -230,6 +270,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                         text = "Votar em Imprevistos →"
                     };
                     btnH.AddToClassList("modifier-card-btn");
+                    btnH.AddToClassList("intermission-shortcut");
                     btnH.style.marginRight = 8f;
                     _shortcutsRow.Add(btnH);
                 }
@@ -240,24 +281,39 @@ namespace ScaryParty.UI.Piaria.Presenters
                         text = "Votar em Oportunidades →"
                     };
                     btnO.AddToClassList("modifier-card-btn");
+                    btnO.AddToClassList("intermission-shortcut");
                     _shortcutsRow.Add(btnO);
                 }
             }
 
-            if (_teamCardsContainer != null)
+            if (_teamCardsContainer != null && teamChanged)
             {
+                UIToolkitTweenService.KillTweensRecursive(_teamCardsContainer);
                 _teamCardsContainer.Clear();
                 for (int i = 0; i < net.RunPlayerStates.Count; i++)
                 {
                     var p = net.RunPlayerStates[i];
                     var card = new VisualElement();
                     card.AddToClassList("summary-kpi-card");
-                    card.style.width = Length.Percent(23.5f);
+                    card.AddToClassList("intermission-team-card");
+                    card.style.width = Length.Percent(23f);
+                    var paint = new VisualElement { pickingMode = PickingMode.Ignore };
+                    paint.AddToClassList("intermission-team-paint");
+                    paint.AddToClassList($"intermission-team-paint-{i % 4}");
+                    card.Add(paint);
                     card.Add(new Label(p.PlayerName.ToString()) { style = { unityFontStyleAndWeight = UnityEngine.FontStyle.Bold } });
                     card.Add(new Label($"Imprevisto: {(p.HasVotedHindrance ? "✓" : "...")}"));
                     card.Add(new Label($"Oportunidade: {(p.HasVotedOpportunity ? "✓" : "...")}"));
-                    card.Add(new Label(p.IsReady ? "PRONTO ✓" : "Aguardando..."));
+                    var state = new Label(p.IsReady ? "PRONTO ✓" : "Aguardando...");
+                    state.EnableInClassList("intermission-ready-state", p.IsReady);
+                    card.Add(state);
                     _teamCardsContainer.Add(card);
+                    if (_lastReady.TryGetValue(p.ClientId, out bool previous) && previous != p.IsReady)
+                    {
+                        UIToolkitTweenService.PulseBadge(paint);
+                        NightIntermissionFeelBridge.Play(p.ClientId == localId ? (p.IsReady ? NightUIFeedbackId.ReadyToggleOn : NightUIFeedbackId.ReadyToggleOff) : NightUIFeedbackId.PlayerStatusUpdate, FeedbackPriority.Normal);
+                    }
+                    _lastReady[p.ClientId] = p.IsReady;
                 }
             }
 
@@ -287,9 +343,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 }
             }
 
-            NightIntermissionFeelBridge.Play(
-                currentlyReady ? NightUIFeedbackId.ReadyToggleOff : NightUIFeedbackId.ReadyToggleOn,
-                FeedbackPriority.Normal);
+            NightIntermissionFeelBridge.Play(NightUIFeedbackId.CardPress, FeedbackPriority.Low);
             PizzeriaCommandHandler.Instance?.SetRunReadyServerRpc(!currentlyReady);
         }
 
@@ -343,7 +397,11 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (success)
             {
                 NightIntermissionFeelBridge.Play(NightUIFeedbackId.ShopItemPurchaseSuccess, FeedbackPriority.High);
-                if (net != null) BindShop(net);
+                if (net != null && _shopGrid != null && _shopGrid.panel != null && _shopSection.resolvedStyle.display != DisplayStyle.None)
+                {
+                    BindShop(net);
+                    if (_shopCardsByOfferId.TryGetValue(completedOfferId, out var purchased)) UIToolkitTweenService.SelectCardPulse(purchased, 1.035f);
+                }
             }
             else
             {

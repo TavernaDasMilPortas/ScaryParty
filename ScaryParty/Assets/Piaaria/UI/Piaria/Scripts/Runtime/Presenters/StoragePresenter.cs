@@ -292,7 +292,23 @@ namespace ScaryParty.UI.Piaria.Presenters
             _storageList?.SetEnabled(true);
 
             if (_storageTitle != null)
-                _storageTitle.text = $"ESTOQUE — ARMAZÉM #{stationId}";
+            {
+                string titleText = $"ESTOQUE — ARMAZÉM #{stationId}";
+                if (StationRegistry.TryGetStation(stationId, out var stTrans) && stTrans != null)
+                {
+                    var sv = stTrans.GetComponent<ScaryParty.Pizzeria.Stations.StationView>();
+                    if (sv is ScaryParty.Pizzeria.Stations.ToolRackStation)
+                    {
+                        string sName = string.IsNullOrWhiteSpace(sv.stationName) ? $"SUPORTE #{stationId}" : sv.stationName.ToUpperInvariant();
+                        titleText = $"UTENSÍLIOS — {sName}";
+                    }
+                    else if (sv != null && !string.IsNullOrWhiteSpace(sv.stationName))
+                    {
+                        titleText = $"ESTOQUE — {sv.stationName.ToUpperInvariant()}";
+                    }
+                }
+                _storageTitle.text = titleText;
+            }
 
             // Pega a mão ativa do jogador local por padrão
             var localPlayer = NetworkManager.Singleton?.LocalClient?.PlayerObject;
@@ -417,36 +433,50 @@ namespace ScaryParty.UI.Piaria.Presenters
                 }
             }
 
-            // 2. Ferramentas no armazém
+            // 2. Ferramentas no armazém / suporte de utensílios (agrupadas por tipo, estilo geladeira/dispensa)
+            var toolGroups = new System.Collections.Generic.Dictionary<int, (int available, ulong firstToolId)>();
             for (int i = 0; i < netState.Tools.Count; i++)
             {
                 var tool = netState.Tools[i];
                 if (tool.LocationType == (byte)LocationType.StationSlot && tool.HolderId == (ulong)_currentStationId)
                 {
-                    count++;
-                    string toolName = tool.DefinitionId == 1 ? "Ralador de Queijo" : "Faca de Corte";
-                    ulong tId = tool.ToolId;
-
-                    var row = CreateItemRow(toolName, "Ferramenta", () =>
-                    {
-                        if (_isPending) return;
-                        _isPending = true;
-                        _pendingStorageId = -1;
-                        _pendingIngredientId = -1;
-                        _pendingPreviousQuantity = -1;
-                        _pendingToolId = tId;
-                        _storageList?.SetEnabled(false);
-                        if (_statusLabel != null) _statusLabel.text = "Pegando ferramenta...";
-
-                        if (NetworkManager.Singleton != null)
-                        {
-                            PizzeriaCommandHandler.Instance?.TransferToolServerRpc(tId, (byte)LocationType.Hand, NetworkManager.Singleton.LocalClientId, (int)_selectedHand);
-                            _timeoutCoroutine = StartCoroutine(PendingTimeoutCoroutine());
-                        }
-                    });
-
-                    _storageList.Add(row);
+                    if (toolGroups.TryGetValue(tool.DefinitionId, out var grp))
+                        toolGroups[tool.DefinitionId] = (grp.available + 1, grp.firstToolId);
+                    else
+                        toolGroups[tool.DefinitionId] = (1, tool.ToolId);
                 }
+            }
+
+            foreach (var kvp in toolGroups)
+            {
+                count++;
+                int defId = kvp.Key;
+                int available = kvp.Value.available;
+                ulong tId = kvp.Value.firstToolId;
+                string toolName = catalog != null && catalog.Tools.TryGetValue(defId, out var tDef)
+                    ? tDef.Name
+                    : (defId == 1 ? "Ralador de Queijo" : "Faca de Corte");
+                string badge = available == 1 ? "1 disponível" : $"{available} disponíveis";
+
+                var row = CreateItemRow(toolName, badge, () =>
+                {
+                    if (_isPending) return;
+                    _isPending = true;
+                    _pendingStorageId = -1;
+                    _pendingIngredientId = -1;
+                    _pendingPreviousQuantity = -1;
+                    _pendingToolId = tId;
+                    _storageList?.SetEnabled(false);
+                    if (_statusLabel != null) _statusLabel.text = "Pegando utensílio...";
+
+                    if (NetworkManager.Singleton != null)
+                    {
+                        PizzeriaCommandHandler.Instance?.TransferToolServerRpc(tId, (byte)LocationType.Hand, NetworkManager.Singleton.LocalClientId, (int)_selectedHand);
+                        _timeoutCoroutine = StartCoroutine(PendingTimeoutCoroutine());
+                    }
+                });
+
+                _storageList.Add(row);
             }
 
             // 3. Pedidos de reposição ativos (O8 / N6)

@@ -16,272 +16,128 @@ MonoBehaviour:
     nodes:
     - id: 0
       worldPosition: {x: 0, y: 0, z: 0}
-      connectedEdges: 00000000010000000a000000
+      connectedEdges: 000000000500000009000000
     - id: 1
-      worldPosition: {x: -4.6175003, y: 0, z: 119.91113}
-      connectedEdges: 000000000200000008000000
+      worldPosition: {x: -88.62893, y: 0, z: 80.900635}
+      connectedEdges: 0000000001000000
     - id: 2
-      worldPosition: {x: -119.927505, y: 0, z: 4.170635}
-      connectedEdges: 0100000003000000
+      worldPosition: {x: -63.94305, y: 0, z: 105.371994}
+      connectedEdges: 0100000002000000
     - id: 3
-      worldPosition: {x: 42.072456, y: 0, z: 119.057434}
-      connectedEdges: 02000000040000000f000000
+      worldPosition: {x: -29.291122, y: 0, z: 106.60975}
+      connectedEdges: 0200000003000000
     - id: 4
-      worldPosition: {x: -119.34175, y: 0, z: 53.689945}
-      connectedEdges: 030000000500000006000000
+      worldPosition: {x: 40.059143, y: 0, z: 110.940155}
+      connectedEdges: 030000000400000009000000
     - id: 5
-      worldPosition: {x: 99.84439, y: 0, z: 117.94554}
-      connectedEdges: 040000000e000000
+      worldPosition: {x: 95.75226, y: 0, z: 114.31487}
+      connectedEdges: 0400000008000000
     - id: 6
-      worldPosition: {x: -75.716095, y: 0, z: 57.72156}
-      connectedEdges: 0500000009000000
+      worldPosition: {x: 119.58801, y: 0, z: -9.935115}
+      connectedEdges: 0500000006000000
     - id: 7
-      worldPosition: {x: -117.00409, y: 0, z: 106.358765}
+      worldPosition: {x: 117.81443, y: 0, z: 28.009945}
       connectedEdges: 0600000007000000
     - id: 8
-      worldPosition: {x: -85.781425, y: 0, z: 109.159836}
-      connectedEdges: 070000000800000009000000
-    - id: 9
-      worldPosition: {x: 119.78791, y: 0, z: 7.1313624}
-      connectedEdges: 0a0000000b000000
-    - id: 10
-      worldPosition: {x: 119.91836, y: 0, z: 48.07696}
-      connectedEdges: 0b0000000c000000
-    - id: 11
-      worldPosition: {x: 82.31578, y: 0, z: 52.027115}
-      connectedEdges: 0c0000000d0000000e000000
-    - id: 12
-      worldPosition: {x: 39.677776, y: 0, z: 49.6042}
-      connectedEdges: 0d0000000f000000
+      worldPosition: {x: 118.325615, y: 0, z: 62.308605}
+      connectedEdges: 0700000008000000
     edges:
     - id: 0
       nodeA: 0
       nodeB: 1
-      length: 120.00001
-      isBlocked: 0
-      streetType: 0
-    - id: 1
-      nodeA: 0
-      nodeB: 2
       length: 120
       isBlocked: 0
       streetType: 0
-    - id: 2
+    - id: 1
       nodeA: 1
+      nodeB: 2
+      length: 34.759747
+      isBlocked: 0
+      streetType: 1
+    - id: 2
+      nodeA: 2
       nodeB: 3
-      length: 46.69776
+      length: 34.674026
       isBlocked: 0
       streetType: 1
     - id: 3
-      nodeA: 2
+      nodeA: 3
       nodeB: 4
-      length: 49.522774
+      length: 69.48534
       isBlocked: 0
       streetType: 1
     - id: 4
-      nodeA: 3
+      nodeA: 4
       nodeB: 5
-      length: 57.782635
+      length: 55.795265
       isBlocked: 0
       streetType: 1
     - id: 5
-      nodeA: 4
+      nodeA: 0
       nodeB: 6
-      length: 43.81155
+      length: 120
       isBlocked: 0
-      streetType: 1
+      streetType: 0
     - id: 6
-      nodeA: 4
+      nodeA: 6
       nodeB: 7
-      length: 52.720673
+      length: 37.98649
       isBlocked: 0
       streetType: 1
     - id: 7
       nodeA: 7
       nodeB: 8
-      length: 31.348059
+      length: 34.30247
       isBlocked: 0
       streetType: 1
     - id: 8
       nodeA: 8
-      nodeB: 1
-      length: 81.87291
+      nodeB: 5
+      length: 56.69399
       isBlocked: 0
       streetType: 1
     - id: 9
-      nodeA: 6
-      nodeB: 8
-      length: 52.413803
-      isBlocked: 0
-      streetType: 1
-    - id: 10
       nodeA: 0
-      nodeB: 9
-      length: 120
+      nodeB: 4
+      length: 117.951065
       isBlocked: 0
       streetType: 0
-    - id: 11
-      nodeA: 9
-      nodeB: 10
-      length: 40.945805
-      isBlocked: 0
-      streetType: 1
-    - id: 12
-      nodeA: 10
-      nodeB: 11
-      length: 37.80949
-      isBlocked: 0
-      streetType: 1
-    - id: 13
-      nodeA: 11
-      nodeB: 12
-      length: 42.70679
-      isBlocked: 0
-      streetType: 1
-    - id: 14
-      nodeA: 11
-      nodeB: 5
-      length: 68.209175
-      isBlocked: 0
-      streetType: 1
-    - id: 15
-      nodeA: 12
-      nodeB: 3
-      length: 69.4945
-      isBlocked: 0
-      streetType: 1
   blocks:
-  - worldCenter: {x: 55.22594, y: 0, z: 54.00451}
-    size: {x: 112.278694, y: 0, z: 107.44251}
+  - worldCenter: {x: 80.33037, y: 0, z: 50.703716}
+    size: {x: 104.97149, y: 0, z: 111.46175}
     zoneType: 0
     deliveryPointIndices: 
     polygon:
-    - {x: 5.759787, y: 0, z: 6.3535223}
-    - {x: 113.8059, y: 0, z: 12.785856}
-    - {x: 113.901115, y: 0, z: 42.67606}
-    - {x: 82.171616, y: 0, z: 46.009247}
-    - {x: 33.454807, y: 0, z: 43.240902}
-    - {x: 35.8659, y: 0, z: 113.16992}
-    - {x: 1.6224241, y: 0, z: 113.796036}
-    area: 5993.2935
+    - {x: 8.304055, y: 0, z: 5.330787}
+    - {x: 113.27554, y: 0, z: -3.3900194}
+    - {x: 111.81234, y: 0, z: 27.914452}
+    - {x: 112.307014, y: 0, z: 61.10545}
+    - {x: 91.92128, y: 0, z: 108.071724}
+    - {x: 44.36196, y: 0, z: 105.18988}
+    area: 8682.322
+    hasPizzaria: 0
+  - worldCenter: {x: -28.317297, y: 0, z: 79.205505}
+    size: {x: 111.237526, y: 0, z: 93.8929}
+    zoneType: 0
+    deliveryPointIndices: 
+    polygon:
+    - {x: -2.5915897, y: 0, z: 10.489367}
+    - {x: 31.311996, y: 0, z: 104.38226}
+    - {x: -28.996586, y: 0, z: 100.61645}
+    - {x: -61.384777, y: 0, z: 99.45955}
+    - {x: -79.92553, y: 0, z: 81.07991}
+    area: 5607.323
     hasPizzaria: 1
-  - worldCenter: {x: -65.181465, y: 0, z: 55.65045}
-    size: {x: 107.614586, y: 0, z: 106.87733}
-    zoneType: 0
-    deliveryPointIndices: 
-    polygon:
-    - {x: -6.2439938, y: 0, z: 6.220771}
-    - {x: -10.359592, y: 0, z: 113.0981}
-    - {x: -78.6677, y: 0, z: 104.04973}
-    - {x: -68.55278, y: 0, z: 52.35799}
-    - {x: -113.40613, y: 0, z: 48.212917}
-    - {x: -113.85858, y: 0, z: 9.963208}
-    area: 8268.804
-    hasPizzaria: 0
-  - worldCenter: {x: 65.87012, y: 0, z: 84.694244}
-    size: {x: 46.179104, y: 0, z: 56.977345}
-    zoneType: 0
-    deliveryPointIndices: 
-    polygon:
-    - {x: 47.865265, y: 0, z: 112.94484}
-    - {x: 45.900745, y: 0, z: 55.967495}
-    - {x: 77.6346, y: 0, z: 57.770782}
-    - {x: 92.07985, y: 0, z: 112.09387}
-    area: 2109.3665
-    hasPizzaria: 0
-  - worldCenter: {x: -99.448975, y: 0, z: 81.73375}
-    size: {x: 30.163162, y: 0, z: 42.40301}
-    zoneType: 0
-    deliveryPointIndices: 
-    polygon:
-    - {x: -113.04257, y: 0, z: 60.29764}
-    - {x: -82.87941, y: 0, z: 63.08514}
-    - {x: -90.631294, y: 0, z: 102.70065}
-    - {x: -111.242615, y: 0, z: 100.85155}
-    area: 1024.539
-    hasPizzaria: 0
-  pizzariaPosition: {x: 29.061665, y: 2.15, z: 8.241644}
-  pizzariaRotation: {x: 0, y: 0.7278146, z: 0, w: -0.6857741}
-  bancadaPosition: {x: 31.115421, y: 1.02, z: 7.0616093}
-  pizzariaBlockIndex: 0
+  pizzariaPosition: {x: 9.144993, y: 2.15, z: 44.464977}
+  pizzariaRotation: {x: 0, y: 0.98502827, z: 0, w: -0.17239356}
+  bancadaPosition: {x: 11.040179, y: 1.02, z: 45.885777}
+  pizzariaBlockIndex: 1
   hasPizzariaReserved: 1
   enemySpawnPoints: []
-  specialLots:
-  - lotId: Plaza_B0_0
-    lotType: 1
-    presetId: Plaza_Cross
-    blockIndex: 0
-    blockZone: 0
-    worldCenter: {x: 23.726055, y: 0.52, z: 57.084362}
-    yawDegrees: 91.974724
-    usableSize: {x: 24, y: 18}
-    reservedSize: {x: 26, y: 20}
-    externalMargin: 1
-    targetEntrances: 2
-    plazaArchetype: 2
-    localSeed: 611668823
-    visualSeed: 1321144557
-    sourceEdgeIndex: 4
-    edgeOutwardNormal: {x: 0.9994061, y: -0, z: -0.03445864}
-    boundaryCorners:
-    - {x: 13.284032, y: 0, z: 44.43667}
-    - {x: 14.179957, y: 0, z: 70.42123}
-    - {x: 34.16808, y: 0, z: 69.732056}
-    - {x: 33.272152, y: 0, z: 43.747498}
-    anchors:
-    - anchorId: Center
-      kind: Center
-      worldPosition: {x: 23.726055, y: 0.52, z: 57.084362}
-      worldForward: {x: 0.99940616, y: 0, z: -0.034458753}
-    - anchorId: Entrance_0
-      kind: Entrance
-      worldPosition: {x: 32.72071, y: 0.52, z: 56.77423}
-      worldForward: {x: 0.99940616, y: 0, z: -0.034458753}
-    - anchorId: Entrance_1
-      kind: Entrance
-      worldPosition: {x: 24.13956, y: 0.52, z: 69.07724}
-      worldForward: {x: 0.034458753, y: 0, z: 0.99940616}
-    - anchorId: Entrance_2
-      kind: Entrance
-      worldPosition: {x: 23.31255, y: 0.52, z: 45.091488}
-      worldForward: {x: -0.034458753, y: 0, z: -0.99940616}
-    - anchorId: Stroll_0
-      kind: Stroll
-      worldPosition: {x: 28.223383, y: 0.52, z: 56.9293}
-      worldForward: {x: 0.99940616, y: 0, z: -0.034458753}
-    - anchorId: Stroll_1
-      kind: Stroll
-      worldPosition: {x: 23.519302, y: 0.52, z: 51.087925}
-      worldForward: {x: 0.99940616, y: 0, z: -0.034458753}
-    - anchorId: Bench_0
-      kind: Seat
-      worldPosition: {x: 24.884653, y: 0.52, z: 63.698368}
-      worldForward: {x: -0.99940616, y: 0, z: 0.034458812}
-    - anchorId: Bench_1
-      kind: Seat
-      worldPosition: {x: 28.905045, y: 0.52, z: 57.836346}
-      worldForward: {x: -0.034458634, y: 0, z: -0.9994061}
-    - anchorId: Bench_2
-      kind: Seat
-      worldPosition: {x: 24.426352, y: 0.52, z: 50.406265}
-      worldForward: {x: -0.99940616, y: 0, z: 0.034458812}
-    - anchorId: Bench_3
-      kind: Seat
-      worldPosition: {x: 18.61116, y: 0.52, z: 58.191273}
-      worldForward: {x: -0.034458634, y: 0, z: -0.9994061}
-    walkways:
-    - startWorld: {x: 32.72071, y: 0.52, z: 56.77423}
-      endWorld: {x: 23.726055, y: 0.52, z: 57.084362}
-      width: 2
-    - startWorld: {x: 24.13956, y: 0.52, z: 69.07724}
-      endWorld: {x: 23.726055, y: 0.52, z: 57.084362}
-      width: 2
-    - startWorld: {x: 23.31255, y: 0.52, z: 45.091488}
-      endWorld: {x: 23.726055, y: 0.52, z: 57.084362}
-      width: 2
+  specialLots: []
   _gridWidth: 3
   _gridHeight: 3
   _blockWidth: 80
   _blockDepth: 80
   _streetWidth: 6
-  _deliveryPointCount: 18
+  _deliveryPointCount: 11

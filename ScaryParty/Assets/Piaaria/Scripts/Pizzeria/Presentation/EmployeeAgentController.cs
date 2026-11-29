@@ -228,7 +228,7 @@ namespace ScaryParty.Pizzeria.Presentation
                     _agent.speed = 4.5f;
                     _agent.stoppingDistance = 0.25f;
                 }
-                _agent.autoTraverseOffMeshLink = false;
+                _agent.autoTraverseOffMeshLink = true;
                 _agent.baseOffset = 0f;
             }
 
@@ -630,14 +630,13 @@ namespace ScaryParty.Pizzeria.Presentation
             if (_agent != null && !_agent.enabled) _agent.enabled = true;
             if (_agent != null && _agent.enabled)
             {
-                _agent.autoTraverseOffMeshLink = false;
+                _agent.autoTraverseOffMeshLink = true;
                 _agent.baseOffset = 0f;
                 if (_agent.isStopped) _agent.isStopped = false;
 
                 float floorY = CustomerSpawner.SnapToFloor(transform.position).y;
-                if (transform.position.y > floorY + 0.35f || _agent.isOnOffMeshLink)
+                if (transform.position.y > floorY + 0.35f)
                 {
-                    if (_agent.isOnOffMeshLink) _agent.CompleteOffMeshLink();
                     if (TrySampleFloorNavMesh(transform.position, 6f, out var floorPos))
                     {
                         _agent.Warp(floorPos);
@@ -1137,7 +1136,7 @@ namespace ScaryParty.Pizzeria.Presentation
                             actorKey,
                             root.Catalog,
                             (float)now,
-                            ProcessingService.DefaultLeaseDuration);
+                            3.0f);
 
                         if (!beginRes.Success)
                         {
@@ -1154,7 +1153,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
                     if (root.DomainState.ActiveOperations.TryGetValue(prepSlot, out var prepOp))
                     {
-                        root.ProcessingService.Heartbeat(root.DomainState, prepSlot, actorKey, (float)now, ProcessingService.DefaultLeaseDuration);
+                        root.ProcessingService.Heartbeat(root.DomainState, prepSlot, actorKey, (float)now, 3.0f);
                         float p = prepOp.ComputeCurrentProgress(now);
                         _actionProgressNormalized = Mathf.Clamp01(p);
                         if (p < 1f)
@@ -1227,9 +1226,37 @@ namespace ScaryParty.Pizzeria.Presentation
                     }
                 }
 
-                Component asmStation = (Component)EmployeeStationCache.GetAssembly() ?? EmployeeStationCache.GetPrep();
-                int asmSlot = pizza.Location.Type == LocationType.StationSlot ? pizza.Location.SlotId : -1;
-                if (!MoveToWorkPointAndFace(asmStation, asmSlot, actorKey, now, dt, out bool pathBlocked, out _))
+                if (_hasStartedIngProcessOp && _processStationId > 0 && _processSlotIndex >= 0)
+                {
+                    var activeProcSlot = new StationSlotId(_processStationId, _processSlotIndex);
+                    if (root.DomainState.ActiveOperations.ContainsKey(activeProcSlot))
+                    {
+                        root.ProcessingService.Heartbeat(root.DomainState, activeProcSlot, actorKey, (float)now, 3.0f);
+                    }
+                }
+
+                Component targetWorkStation = null;
+                int targetWorkSlot = -1;
+                if (_hasStartedIngProcessOp && _processStationId > 0 &&
+                    StationRegistry.TryGetStation(_processStationId, out var procStTrans) && procStTrans != null)
+                {
+                    targetWorkStation = procStTrans.GetComponent<StationView>();
+                    targetWorkSlot = _processSlotIndex;
+                }
+                else if (pizza.Location.Type == LocationType.StationSlot &&
+                         StationRegistry.TryGetStation((int)pizza.Location.HolderId, out var pizzaStTrans) && pizzaStTrans != null)
+                {
+                    targetWorkStation = pizzaStTrans.GetComponent<StationView>();
+                    targetWorkSlot = pizza.Location.SlotId;
+                }
+
+                if (targetWorkStation == null)
+                {
+                    targetWorkStation = (Component)EmployeeStationCache.GetAssembly() ?? EmployeeStationCache.GetPrep();
+                    targetWorkSlot = pizza.Location.Type == LocationType.StationSlot ? pizza.Location.SlotId : -1;
+                }
+
+                if (!MoveToWorkPointAndFace(targetWorkStation, targetWorkSlot, actorKey, now, dt, out bool pathBlocked, out _))
                 {
                     _actionProgressNormalized = 0f;
                     if (pathBlocked) RecordBlock(root, currentTask, EmployeeBlockReason.PathBlocked, "Caminho até Bancada de Montagem bloqueado.");
@@ -1407,6 +1434,15 @@ namespace ScaryParty.Pizzeria.Presentation
                     ? (Component)EmployeeStationCache.GetPackaging() ?? EmployeeStationCache.GetStaging()
                     : (Component)EmployeeStationCache.GetStaging() ?? EmployeeStationCache.GetPackaging();
 
+                if (_hasStartedPackageOp && _packagingStationId > 0 && _packagingSlotIndex >= 0)
+                {
+                    var activePkgSlot = new StationSlotId(_packagingStationId, _packagingSlotIndex);
+                    if (root.DomainState.ActiveOperations.ContainsKey(activePkgSlot))
+                    {
+                        root.ProcessingService.Heartbeat(root.DomainState, activePkgSlot, actorKey, (float)now, 3.0f);
+                    }
+                }
+
                 if (!MoveToWorkPointAndFace(pkgOrStageStation, _packagingSlotIndex, actorKey, now, dt, out bool pathBlocked, out _))
                 {
                     _actionProgressNormalized = 0f;
@@ -1458,7 +1494,7 @@ namespace ScaryParty.Pizzeria.Presentation
                             actorKey,
                             root.Catalog,
                             (float)now,
-                            ProcessingService.DefaultLeaseDuration,
+                            3.0f,
                             pkgDur);
 
                         if (!pkgBegin.Success)
@@ -1475,7 +1511,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
                     if (root.DomainState.ActiveOperations.TryGetValue(pkgSlot, out var pkgOp))
                     {
-                        root.ProcessingService.Heartbeat(root.DomainState, pkgSlot, actorKey, (float)now, ProcessingService.DefaultLeaseDuration);
+                        root.ProcessingService.Heartbeat(root.DomainState, pkgSlot, actorKey, (float)now, 3.0f);
                         float p = pkgOp.ComputeCurrentProgress(now);
                         _actionProgressNormalized = Mathf.Clamp01(p);
                         if (p < 1f)
@@ -1665,7 +1701,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 var procSlot = new StationSlotId(_processStationId, _processSlotIndex);
                 if (root.DomainState.ActiveOperations.TryGetValue(procSlot, out var ingOp))
                 {
-                    root.ProcessingService.Heartbeat(root.DomainState, procSlot, actorKey, (float)now, ProcessingService.DefaultLeaseDuration);
+                    root.ProcessingService.Heartbeat(root.DomainState, procSlot, actorKey, (float)now, 3.0f);
                     if (ingOp.ComputeCurrentProgress(now) < 1f)
                     {
                         return AssembleStepStatus.Waiting;
@@ -1687,8 +1723,13 @@ namespace ScaryParty.Pizzeria.Presentation
                     ItemState processedItem = FindItemInSlot(root.DomainState, _processStationId, _processSlotIndex);
                     if (processedItem != null)
                     {
+                        if (!TryFindFreeEmployeeHand(root.DomainState, actorKey, out HandSlotIndex targetHand))
+                        {
+                            ReturnHandItemsOrPlaceOnCounter(root, actorKey, keepWorkingPizzaOnStation: true);
+                            TryFindFreeEmployeeHand(root.DomainState, actorKey, out targetHand);
+                        }
                         var takeRes = TransferService.TransferItem(
-                            root.DomainState, processedItem.Id, LocationRef.InHand(actorKey, HandSlotIndex.Right), actorKey, bypassReservation: false);
+                            root.DomainState, processedItem.Id, LocationRef.InHand(actorKey, targetHand), actorKey, bypassReservation: false);
                         ReleaseSpecificSlotReservation(root.DomainState, _processStationId, _processSlotIndex, actorKey);
                         _processStationId = -1;
                         _processSlotIndex = -1;
@@ -1698,14 +1739,39 @@ namespace ScaryParty.Pizzeria.Presentation
                             blockMessage = $"Não foi possível pegar ingrediente preparado: {takeRes.Message}";
                             return AssembleStepStatus.Blocked;
                         }
+                        PizzeriaCommandHandler.Instance?.CommitAndReplicate();
+                        return AssembleStepStatus.Waiting;
                     }
                 }
                 else
                 {
                     _hasStartedIngProcessOp = false;
-                    ReleaseSpecificSlotReservation(root.DomainState, _processStationId, _processSlotIndex, actorKey);
-                    _processStationId = -1;
-                    _processSlotIndex = -1;
+                    _leasedToolId = ToolItemId.None;
+                    ItemState finishedItem = FindItemInSlot(root.DomainState, _processStationId, _processSlotIndex);
+                    if (finishedItem != null && finishedItem.DefinitionId == targetIngId && finishedItem.PrepStage == targetStage)
+                    {
+                        if (!TryFindFreeEmployeeHand(root.DomainState, actorKey, out HandSlotIndex targetHand))
+                        {
+                            ReturnHandItemsOrPlaceOnCounter(root, actorKey, keepWorkingPizzaOnStation: true);
+                            TryFindFreeEmployeeHand(root.DomainState, actorKey, out targetHand);
+                        }
+                        var takeRes = TransferService.TransferItem(
+                            root.DomainState, finishedItem.Id, LocationRef.InHand(actorKey, targetHand), actorKey, bypassReservation: false);
+                        ReleaseSpecificSlotReservation(root.DomainState, _processStationId, _processSlotIndex, actorKey);
+                        _processStationId = -1;
+                        _processSlotIndex = -1;
+                        if (takeRes.Success)
+                        {
+                            PizzeriaCommandHandler.Instance?.CommitAndReplicate();
+                            return AssembleStepStatus.Waiting;
+                        }
+                    }
+                    else
+                    {
+                        ReleaseSpecificSlotReservation(root.DomainState, _processStationId, _processSlotIndex, actorKey);
+                        _processStationId = -1;
+                        _processSlotIndex = -1;
+                    }
                 }
             }
 
@@ -1717,7 +1783,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 if (CanDispenseIngredientFromAnyStorage(root, targetIngId))
                 {
                     var readyStorage = FindStorageStationWithIngredient(root, targetIngId);
-                    if (readyStorage != null && HorizontalDistanceSqr(transform.position, readyStorage.transform.position) > 2.4f * 2.4f)
+                    if (readyStorage != null && HorizontalDistanceSqr(transform.position, readyStorage.transform.position) > 1.15f * 1.15f)
                     {
                         _pendingFetchIngredientId = targetIngId;
                         return AssembleStepStatus.Waiting;
@@ -1781,7 +1847,7 @@ namespace ScaryParty.Pizzeria.Presentation
                     else
                     {
                         var rawStorage = FindStorageStationWithIngredient(root, procData.InputIngredientId);
-                        if (rawStorage != null && HorizontalDistanceSqr(transform.position, rawStorage.transform.position) > 2.4f * 2.4f)
+                        if (rawStorage != null && HorizontalDistanceSqr(transform.position, rawStorage.transform.position) > 1.15f * 1.15f)
                         {
                             _pendingFetchIngredientId = procData.InputIngredientId;
                             return AssembleStepStatus.Waiting;
@@ -1829,7 +1895,7 @@ namespace ScaryParty.Pizzeria.Presentation
                         actorKey,
                         root.Catalog,
                         (float)now,
-                        ProcessingService.DefaultLeaseDuration);
+                        3.0f);
 
                     if (!beginProcRes.Success)
                     {
@@ -1927,15 +1993,15 @@ namespace ScaryParty.Pizzeria.Presentation
             if (root == null || root.DomainState == null) return;
             if (_hasStartedPrepOp && _prepStationId > 0 && _prepSlotIndex >= 0)
             {
-                root.ProcessingService.Heartbeat(root.DomainState, new StationSlotId(_prepStationId, _prepSlotIndex), actorKey, (float)now, ProcessingService.DefaultLeaseDuration);
+                root.ProcessingService.Heartbeat(root.DomainState, new StationSlotId(_prepStationId, _prepSlotIndex), actorKey, (float)now, 3.0f);
             }
             if (_hasStartedIngProcessOp && _processStationId > 0 && _processSlotIndex >= 0)
             {
-                root.ProcessingService.Heartbeat(root.DomainState, new StationSlotId(_processStationId, _processSlotIndex), actorKey, (float)now, ProcessingService.DefaultLeaseDuration);
+                root.ProcessingService.Heartbeat(root.DomainState, new StationSlotId(_processStationId, _processSlotIndex), actorKey, (float)now, 3.0f);
             }
             if (_hasStartedPackageOp && _packagingStationId > 0 && _packagingSlotIndex >= 0)
             {
-                root.ProcessingService.Heartbeat(root.DomainState, new StationSlotId(_packagingStationId, _packagingSlotIndex), actorKey, (float)now, ProcessingService.DefaultLeaseDuration);
+                root.ProcessingService.Heartbeat(root.DomainState, new StationSlotId(_packagingStationId, _packagingSlotIndex), actorKey, (float)now, 3.0f);
             }
         }
 
@@ -2247,10 +2313,25 @@ namespace ScaryParty.Pizzeria.Presentation
             return null;
         }
 
+        private static bool TryFindFreeEmployeeHand(PizzeriaState state, ulong actorKey, out HandSlotIndex freeHand)
+        {
+            if (!TransferService.IsLocationOccupied(state, LocationRef.InHand(actorKey, HandSlotIndex.Right)))
+            {
+                freeHand = HandSlotIndex.Right;
+                return true;
+            }
+            if (!TransferService.IsLocationOccupied(state, LocationRef.InHand(actorKey, HandSlotIndex.Left)))
+            {
+                freeHand = HandSlotIndex.Left;
+                return true;
+            }
+            freeHand = HandSlotIndex.Right;
+            return false;
+        }
+
         private static bool IsEmployeeRightHandFree(PizzeriaState state, ulong actorKey)
         {
-            var loc = LocationRef.InHand(actorKey, HandSlotIndex.Right);
-            return !TransferService.IsLocationOccupied(state, loc);
+            return TryFindFreeEmployeeHand(state, actorKey, out _);
         }
 
         private static bool CanDispenseIngredientFromAnyStorage(PizzeriaRoot root, int ingredientDefId)
@@ -2310,6 +2391,9 @@ namespace ScaryParty.Pizzeria.Presentation
             out ItemId spawnedId)
         {
             spawnedId = ItemId.None;
+            if (!TryFindFreeEmployeeHand(root.DomainState, actorKey, out HandSlotIndex targetHand))
+                return false;
+
             foreach (var kvp in root.DomainState.StorageSlots)
             {
                 if (kvp.Key.ingredientDefId == ingredientDefId && kvp.Value != null && kvp.Value.Quantity > 0)
@@ -2320,7 +2404,7 @@ namespace ScaryParty.Pizzeria.Presentation
                         kvp.Key.storageId,
                         ingredientDefId,
                         actorKey,
-                        HandSlotIndex.Right);
+                        targetHand);
                     if (res.Success)
                     {
                         spawnedId = res.Value;
@@ -2386,11 +2470,22 @@ namespace ScaryParty.Pizzeria.Presentation
 
         internal static bool TrySampleFloorNavMesh(Vector3 rawPos, float maxRadius, out Vector3 floorNavPos)
         {
+            int interiorMask = ScaryParty.Navigation.Core.NavigationRegion.GetAreaMask(
+                ScaryParty.Navigation.Core.NavigationRegion.AreaPizzeriaInterior);
+            if (interiorMask != 0 && TrySampleFloorNavMeshWithMask(rawPos, maxRadius, interiorMask, out floorNavPos))
+            {
+                return true;
+            }
+            return TrySampleFloorNavMeshWithMask(rawPos, maxRadius, NavMesh.AllAreas, out floorNavPos);
+        }
+
+        private static bool TrySampleFloorNavMeshWithMask(Vector3 rawPos, float maxRadius, int areaMask, out Vector3 floorNavPos)
+        {
             Vector3 snapped = CustomerSpawner.SnapToFloor(rawPos);
             float floorY = snapped.y;
 
-            if (NavMesh.SamplePosition(snapped, out var directHit, Mathf.Min(1.2f, maxRadius), NavMesh.AllAreas) &&
-                Mathf.Abs(directHit.position.y - floorY) <= 0.35f)
+            if (NavMesh.SamplePosition(snapped, out var directHit, Mathf.Min(1.2f, maxRadius), areaMask) &&
+                Mathf.Abs(directHit.position.y - floorY) <= 1.35f)
             {
                 floorNavPos = directHit.position;
                 return true;
@@ -2412,8 +2507,8 @@ namespace ScaryParty.Pizzeria.Presentation
                         floorY,
                         snapped.z + Mathf.Sin(angle) * radius);
 
-                    if (NavMesh.SamplePosition(probe, out var cand, 0.65f, NavMesh.AllAreas) &&
-                        Mathf.Abs(cand.position.y - floorY) <= 0.35f)
+                    if (NavMesh.SamplePosition(probe, out var cand, 1.5f, areaMask) &&
+                        Mathf.Abs(cand.position.y - floorY) <= 1.35f)
                     {
                         float dSqr = HorizontalDistanceSqr(cand.position, snapped);
                         if (dSqr < bestDistSqr)
@@ -2457,9 +2552,11 @@ namespace ScaryParty.Pizzeria.Presentation
             else
             {
                 Vector3 anchorPos = station != null ? station.transform.position : transform.position;
-                if (station is StationView sv && sv.slotAnchors != null && slotIndex >= 0 && slotIndex < sv.slotAnchors.Length && sv.slotAnchors[slotIndex] != null)
+                if (station is StationView sv && sv.slotAnchors != null && sv.slotAnchors.Length > 0)
                 {
-                    anchorPos = sv.slotAnchors[slotIndex].position;
+                    int fallbackIdx = (slotIndex >= 0 && slotIndex < sv.slotAnchors.Length) ? slotIndex : 0;
+                    if (sv.slotAnchors[fallbackIdx] != null)
+                        anchorPos = sv.slotAnchors[fallbackIdx].position;
                 }
                 else if (station is DiningTableStation dtStation)
                 {
@@ -2483,7 +2580,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 return false;
             }
 
-            if (HorizontalDistanceSqr(transform.position, resolvedNavPos) > 0.55f * 0.55f)
+            if (HorizontalDistanceSqr(transform.position, resolvedNavPos) > 0.35f * 0.35f)
             {
                 return false;
             }
@@ -2562,17 +2659,27 @@ namespace ScaryParty.Pizzeria.Presentation
             resolvedNavPos = destination;
             if (_agent == null || !_agent.enabled) return true;
 
-            _agent.autoTraverseOffMeshLink = false;
+            _agent.autoTraverseOffMeshLink = true;
+
+            if (_agent.isOnOffMeshLink)
+            {
+                resolvedNavPos = _hasResolvedNavPos ? _resolvedNavPos : destination;
+                return true;
+            }
 
             if (!TrySampleFloorNavMesh(destination, 4.0f, out var targetNavPos))
             {
+                if (Time.time - _lastBlockLogAt >= 5.0f)
+                {
+                    Debug.LogWarning($"[EmployeeAgentController #{EmployeeId}] TrySampleFloorNavMesh(dest) falhou: dest={destination}, agent={_agent.transform.position}");
+                }
                 _hasResolvedNavPos = false;
                 pathBlocked = true;
                 return false;
             }
             resolvedNavPos = targetNavPos;
 
-            if (!_agent.isOnNavMesh || _agent.isOnOffMeshLink)
+            if (!_agent.isOnNavMesh)
             {
                 if (TrySampleFloorNavMesh(transform.position, 6.0f, out var selfFloorPos))
                 {
@@ -2580,6 +2687,10 @@ namespace ScaryParty.Pizzeria.Presentation
                 }
                 else
                 {
+                    if (Time.time - _lastBlockLogAt >= 5.0f)
+                    {
+                        Debug.LogWarning($"[EmployeeAgentController #{EmployeeId}] Agente fora da NavMesh e TrySampleFloorNavMesh(self) falhou: agent={transform.position}");
+                    }
                     pathBlocked = true;
                     return false;
                 }
@@ -2606,6 +2717,11 @@ namespace ScaryParty.Pizzeria.Presentation
                 if (!NavMesh.CalculatePath(_agent.transform.position, targetNavPos, NavMesh.AllAreas, _reusableNavPath) ||
                     _reusableNavPath.status != NavMeshPathStatus.PathComplete)
                 {
+                    if (Time.time - _lastBlockLogAt >= 5.0f)
+                    {
+                        _lastBlockLogAt = Time.time;
+                        Debug.LogWarning($"[EmployeeAgentController #{EmployeeId}] CalculatePath falhou: status={_reusableNavPath.status}, agent={_agent.transform.position}, dest={destination}, sampled={targetNavPos}, onNavMesh={_agent.isOnNavMesh}");
+                    }
                     _hasResolvedNavPos = false;
                     pathBlocked = true;
                     return false;
@@ -2631,6 +2747,10 @@ namespace ScaryParty.Pizzeria.Presentation
                     _stuckAccumSeconds += Time.deltaTime;
                     if (_stuckAccumSeconds >= 4.5f)
                     {
+                        if (Time.time - _lastBlockLogAt >= 5.0f)
+                        {
+                            Debug.LogWarning($"[EmployeeAgentController #{EmployeeId}] Stuck timeout (4.5s): agent={transform.position}, dest={destination}, sampled={resolvedNavPos}");
+                        }
                         _stuckAccumSeconds = 0f;
                         _nextPathCalcTime = 0f;
                         pathBlocked = true;
