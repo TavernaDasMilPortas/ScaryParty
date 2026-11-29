@@ -63,6 +63,28 @@ namespace ScaryParty.VisualStyles
 
             if (_library == null) return sourceMaterial;
 
+            // Authored food models may have several renderers and identically named FBX materials.
+            // Resolve each actual asset reference first; a shared role or name fallback would repaint
+            // their distinct colors/textures. Missing mappings remain original until editor sync.
+            if (sourceMaterial != null && roleHint == VisualSemanticRole.FoodGeneric &&
+                categoryHint == VisualCategoryIds.Food)
+            {
+                if (_library.ContainsTargetMaterial(sourceMaterial)) return sourceMaterial;
+                if (_library.TryGetMappedMaterial(sourceMaterial, out MappedMaterialEntry foodMapping) &&
+                    foodMapping.sourceMaterial == sourceMaterial)
+                {
+                    shouldPreserve = foodMapping.preservedOriginal || foodMapping.action == VisualConversionAction.Preserve ||
+                        foodMapping.action == VisualConversionAction.Skip;
+                    allowsDynamicTint = foodMapping.allowsDynamicTint;
+                    if (!shouldPreserve && foodMapping.targetMaterial != null) return foodMapping.targetMaterial;
+                    return sourceMaterial;
+                }
+                shouldPreserve = true;
+                wasUnmapped = true;
+                UnmappedAssetCount++;
+                return sourceMaterial;
+            }
+
             // 1. Context + slot binding (e.g., modular piece slots or custom multi-slot prefabs)
             if (!string.IsNullOrEmpty(contextKey) &&
                 _library.TryGetContextSlotMaterial(contextKey, slotIndex, out ContextSlotBindingEntry binding))
