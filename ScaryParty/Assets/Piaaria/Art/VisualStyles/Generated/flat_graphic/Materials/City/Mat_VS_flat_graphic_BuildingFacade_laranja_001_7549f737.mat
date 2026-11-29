@@ -133,7 +133,7 @@ Material:
     - _NoiseUVSource: 0
     - _NormalMode: 0
     - _NormalSurfaceOutline: 0
-    - _OutlineWidth: 0.020000001
+    - _OutlineWidth: 0.1
     - _PosterizeColors: 0
     - _PosterizeLight: 1
     - _PuddleScale: 0.4
