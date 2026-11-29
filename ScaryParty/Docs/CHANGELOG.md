@@ -307,3 +307,22 @@ Para alterações rotineiras de código, consulte o histórico do Git (`git log`
   - Correção do minimapa com posicionamento dinâmico da câmera do minimapa.
 - **Validação:** Testes em PlayMode e conexões multiplayer de rede.
 - **Referência:** Commit `466c067` e anteriores.
+
+## 2026-11-28 — Cadastro guiado de ingredientes
+
+- Seis passos no Wizard existente para modelo, preparo/bancadas, visual da pizza, estoque e revisão.
+- Criação e registro automático de ingrediente preparado, processo e perfis nos catálogos existentes, incluindo catálogos de estilo. Edição repetida reutiliza referências. Alterações de modelos existentes são propagadas quando o modelo base muda, preservando poses.
+- Sugestão de bancadas por capacidade dos processos já aceitos. Revisão mostra seleção e estoque antes da gravação, com Undo e restauração em falhas.
+- Ingredientes sem perfil exato deixam de herdar modelos de outros ingredientes. Perfis do editor usam identidade exata. Ingredientes prontos saem do estoque preparados, respeitando processos de entrada crua de cadastros legados.
+- Testes de regressão adicionados para resolução de visual e estágio ao retirar do estoque. Execução NUnit e Unity pendentes, conforme política manual do repositório.
+
+### Validação manual no Editor
+
+1. Abrir Tools → Scary Party → Wizards → Pizzaria → Conteúdo da Pizzaria (Odin Wizard), Ingredientes → Criar Novo Ingrediente.
+2. Criar presunto com modelo, habilitar Fatiar, atribuir modelo preparado, conferir bancadas sugeridas e definir geladeira/quantidade. Salvar no último passo.
+3. Salvar novamente e conferir ausência de novos IDs/assets/slots duplicados. Ajustar uma pose pelo botão de opções avançadas, salvar estoque pelo fluxo e verificar a pose preservada.
+4. Em Play Mode, retirar presunto, preparar com faca em bancada selecionada e adicionar à pizza. Repetir com cliente conectado e preset visual ativo.
+5. Criar ingrediente pronto, verificar estágio preparado ao retirar. Retirar ingrediente legado com processo cru e verificar que ainda exige preparo.
+6. Executar IngredientSetupRegressionTests no Test Runner do Editor. Conferir Undo após salvar e retomar o asset pelo menu para recarregar seu estado.
+
+O passo **Na mão** abre o Attachment Studio com rascunhos separados para cada estágio e permite ajustar as duas mãos nas duas perspectivas antes da gravação final.

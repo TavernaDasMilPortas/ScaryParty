@@ -83,7 +83,7 @@ namespace ScaryParty.Pizzeria.Editor
             }
 
             // 3. Ingredientes Centralizados com Sub-Abas
-            tree.Add("Ingredientes/➕ Criar Novo Ingrediente", new IngredientCreationActions());
+            tree.Add("Ingredientes/➕ Criar Novo Ingrediente", new IngredientSetupFlow(modularConfig));
             string[] ingGuids = AssetDatabase.FindAssets("t:IngredientDef");
             var ingredients = new List<IngredientDef>();
             for (int i = 0; i < ingGuids.Length; i++)
@@ -98,7 +98,7 @@ namespace ScaryParty.Pizzeria.Editor
                 string displayName = !string.IsNullOrEmpty(ing.ingredientName) ? ing.ingredientName : ing.name;
                 string badge = (ing.placeholderPrefab == null || (ing.requiresPrep && ing.preparedIngredient == null)) ? "⚠️ " : "";
                 string menuPath = $"Ingredientes/{badge}{ing.id:D2} - {displayName}";
-                tree.Add(menuPath, new IngredientUnifiedEditor(ing));
+                tree.Add(menuPath, new IngredientSetupFlow(modularConfig, ing));
             }
 
             // 4. Utensílios

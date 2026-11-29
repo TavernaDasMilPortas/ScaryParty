@@ -550,7 +550,8 @@ namespace ScaryParty.Pizzeria.Presentation
             bool isIngredient = item.Category == (byte)ItemCategory.Dough ||
                                 item.Category == (byte)ItemCategory.Sauce ||
                                 item.Category == (byte)ItemCategory.Cheese ||
-                                item.Category == (byte)ItemCategory.Topping;
+                                item.Category == (byte)ItemCategory.Topping ||
+                                item.Category == (byte)ItemCategory.Ingredient;
 
             GameObject go;
             if (isBoxed)

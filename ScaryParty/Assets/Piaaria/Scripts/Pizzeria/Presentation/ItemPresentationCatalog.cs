@@ -40,6 +40,12 @@ namespace ScaryParty.Pizzeria.Presentation
                 if (match != null) return match;
             }
 
+            // Ingredients must never borrow another ingredient's visual. The visualizer
+            // can fall back to the IngredientDef prefab when its exact profile is absent.
+            if (!isTool && !isBoxed && (category == ItemCategory.Dough || category == ItemCategory.Sauce ||
+                category == ItemCategory.Cheese || category == ItemCategory.Topping || category == ItemCategory.Ingredient))
+                return null;
+
             // Busca por categoria
             var catMatch = profiles.Find(p => p != null && !p.isTool && p.category == category);
             if (catMatch != null) return catMatch;
