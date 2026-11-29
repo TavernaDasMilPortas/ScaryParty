@@ -39,9 +39,21 @@ public class TrafficLight : MonoBehaviour
         new System.Collections.Generic.List<TrafficLight>();
 
     private Renderer _lightRenderer;
+    private Renderer _redLensRenderer;
+    private Renderer _yellowLensRenderer;
+    private Renderer _greenLensRenderer;
+    private bool _multiLensMode;
+    private bool _hasRenderedInitial;
+    private TrafficLightState _lastRenderedState;
     private MaterialPropertyBlock _propBlock;
     private float _timer;
     private float _timeOffset;
+
+    private static readonly int MainColorShaderId = Shader.PropertyToID("_MainColor");
+    private static readonly int BaseColorShaderId = Shader.PropertyToID("_BaseColor");
+    private static readonly int ColorShaderId = Shader.PropertyToID("_Color");
+    private static readonly int UseEmissionShaderId = Shader.PropertyToID("_UseEmission");
+    private static readonly int EmissionColorShaderId = Shader.PropertyToID("_EmissionColor");
 
     private void OnEnable()
     {
@@ -74,10 +86,15 @@ public class TrafficLight : MonoBehaviour
     /// </summary>
     public void Setup(Renderer lightRenderer, float timeOffset)
     {
+        _multiLensMode = false;
         _lightRenderer = lightRenderer;
+        _redLensRenderer = null;
+        _yellowLensRenderer = null;
+        _greenLensRenderer = null;
         _timeOffset = timeOffset;
         _propBlock = new MaterialPropertyBlock();
         _timer = timeOffset;
+        _hasRenderedInitial = false;
         UpdateVisual();
     }
 
@@ -91,6 +108,36 @@ public class TrafficLight : MonoBehaviour
         intersectionCenter = center == default && controller != null ? controller.transform.position : center;
         stopLineRadius = Mathf.Max(3f, stopRadius);
         Setup(lightRenderer, timeOffset);
+    }
+
+    /// <summary>
+    /// Setup para o modelo urbano de 3 lentes (vermelho, amarelo e verde separados),
+    /// preservando integralmente o controle lógico do cruzamento.
+    /// </summary>
+    public void SetupMultiLens(
+        Renderer redLens,
+        Renderer yellowLens,
+        Renderer greenLens,
+        float timeOffset,
+        int[] edgeIds,
+        int groupIndex = 0,
+        Vector3 center = default,
+        float stopRadius = 6.5f)
+    {
+        controlledEdgeIds = edgeIds;
+        signalGroupIndex = groupIndex;
+        intersectionCenter = center == default && controller != null ? controller.transform.position : center;
+        stopLineRadius = Mathf.Max(3f, stopRadius);
+        _multiLensMode = redLens != null && yellowLens != null && greenLens != null;
+        _redLensRenderer = redLens;
+        _yellowLensRenderer = yellowLens;
+        _greenLensRenderer = greenLens;
+        _lightRenderer = redLens != null ? redLens : (yellowLens != null ? yellowLens : greenLens);
+        _timeOffset = timeOffset;
+        _propBlock = new MaterialPropertyBlock();
+        _timer = timeOffset;
+        _hasRenderedInitial = false;
+        UpdateVisual();
     }
 
     private void Update()
@@ -136,7 +183,20 @@ public class TrafficLight : MonoBehaviour
 
     private void UpdateVisual()
     {
-        if (_lightRenderer == null || _propBlock == null) return;
+        if (_propBlock == null) return;
+        if (_hasRenderedInitial && currentState == _lastRenderedState) return;
+
+        if (_multiLensMode)
+        {
+            ApplyLensVisual(_redLensRenderer, currentState == TrafficLightState.Red, new Color(1.0f, 0.14f, 0.10f), new Color(0.24f, 0.06f, 0.06f));
+            ApplyLensVisual(_yellowLensRenderer, currentState == TrafficLightState.Yellow, new Color(1.0f, 0.84f, 0.12f), new Color(0.24f, 0.20f, 0.06f));
+            ApplyLensVisual(_greenLensRenderer, currentState == TrafficLightState.Green, new Color(0.14f, 0.96f, 0.26f), new Color(0.06f, 0.22f, 0.08f));
+            _lastRenderedState = currentState;
+            _hasRenderedInitial = true;
+            return;
+        }
+
+        if (_lightRenderer == null) return;
 
         Color color;
         switch (currentState)
@@ -147,9 +207,27 @@ public class TrafficLight : MonoBehaviour
             default: color = Color.white; break;
         }
 
-        _propBlock.SetColor("_Color", color);
-        _propBlock.SetColor("_BaseColor", color);
-        _propBlock.SetColor("_EmissionColor", color * 2f);
+        _propBlock.Clear();
+        _propBlock.SetColor(MainColorShaderId, color);
+        _propBlock.SetColor(ColorShaderId, color);
+        _propBlock.SetColor(BaseColorShaderId, color);
+        _propBlock.SetFloat(UseEmissionShaderId, 1f);
+        _propBlock.SetColor(EmissionColorShaderId, color * 2f);
         _lightRenderer.SetPropertyBlock(_propBlock);
+        _lastRenderedState = currentState;
+        _hasRenderedInitial = true;
+    }
+
+    private void ApplyLensVisual(Renderer lensRenderer, bool isActive, Color activeColor, Color inactiveColor)
+    {
+        if (lensRenderer == null) return;
+        _propBlock.Clear();
+        Color baseCol = isActive ? activeColor : inactiveColor;
+        _propBlock.SetColor(MainColorShaderId, baseCol);
+        _propBlock.SetColor(BaseColorShaderId, baseCol);
+        _propBlock.SetColor(ColorShaderId, baseCol);
+        _propBlock.SetFloat(UseEmissionShaderId, isActive ? 1f : 0f);
+        _propBlock.SetColor(EmissionColorShaderId, isActive ? activeColor * 2.2f : Color.black);
+        lensRenderer.SetPropertyBlock(_propBlock);
     }
 }

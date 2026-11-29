@@ -207,6 +207,7 @@ namespace Piaaria.TrailerStudio
             _runtimeCityConfig.maxTrafficVehicles = 0;
             _runtimeCityConfig.minEventInterval = 9999f;
             _runtimeCityConfig.maxEventInterval = 9999f;
+            _runtimeCityConfig.enableUrbanExpansion = profile == null || profile.enableUrbanExpansion;
             cityGenerator.config = _runtimeCityConfig;
 
             if (cityGenerator.pizzeriaPrefab == null && profile.pizzeriaPrefab != null)

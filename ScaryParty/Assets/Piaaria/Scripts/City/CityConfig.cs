@@ -249,6 +249,34 @@ public class CityConfig : ScriptableObject
     [LabelText("Duração de Ruas Bloqueadas (s)")]
     public float blockadeDuration = 45f;
 
+    // --- EXPANSÃO URBANA (QUADRAS, PRAÇAS E MOBILIÁRIO) ---
+    [TabGroup("Expansão Urbana")]
+    [ToggleLeft]
+    [LabelText("Habilitar Expansão Urbana")]
+    [PropertyTooltip("Ativa quadras esportivas, praças, mobiliário de rua e semáforos urbanos sem alterar legado quando desligado.")]
+    public bool enableUrbanExpansion = false;
+
+    [TabGroup("Expansão Urbana")]
+    [LabelText("Catálogo Urbano")]
+    public ScaryParty.City.UrbanProps.UrbanPropCatalog urbanCatalog;
+
+    [TabGroup("Expansão Urbana")]
+    [LabelText("Perfil de Mobiliário de Rua")]
+    public ScaryParty.City.UrbanProps.UrbanPropProfile urbanPropProfile;
+
+    [TabGroup("Expansão Urbana")]
+    [LabelText("Perfil de Quadras Esportivas")]
+    public ScaryParty.City.SpecialLots.CourtProfile courtProfile;
+
+    [TabGroup("Expansão Urbana")]
+    [LabelText("Perfil de Praças Públicas")]
+    public ScaryParty.City.SpecialLots.PlazaProfile plazaProfile;
+
+    [TabGroup("Expansão Urbana")]
+    [LabelText("Cap Global de Quarteirões Especiais")]
+    [PropertyTooltip("Fração máxima de quarteirões elegíveis alocada para lotes especiais (padrão 0.20 = 20%).")]
+    [Range(0f, 0.5f)] public float maxSpecialLotBlockShare = 0.20f;
+
 
     private void OnValidate()
     {

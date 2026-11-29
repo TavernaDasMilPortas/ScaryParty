@@ -18,11 +18,14 @@ namespace ScaryParty.Pizzeria.Network
 
         private void Awake()
         {
+            if (Application.isPlaying && transform.root != null && transform.root.name == "__City__")
+                return;
             Instance = this;
         }
 
         public override void OnNetworkSpawn()
         {
+            Instance = this;
             if (IsServer)
             {
                 OnServerResetNightCombatRequested -= HandleResetNightCombatRequestedServer;

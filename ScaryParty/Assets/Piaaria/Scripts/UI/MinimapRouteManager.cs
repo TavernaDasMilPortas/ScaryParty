@@ -181,6 +181,13 @@ public class MinimapRouteManager : MonoBehaviour
         if (_city.CityData.blocks != null)
             foreach (var block in _city.CityData.blocks)
                 if (block.polygon != null) foreach (var vertex in block.polygon) Include(vertex);
+        if (_city.CityData.specialLots != null)
+            foreach (var lot in _city.CityData.specialLots)
+            {
+                if (lot == null) continue;
+                Include(lot.worldCenter);
+                if (lot.boundaryCorners != null) foreach (var corner in lot.boundaryCorners) Include(corner);
+            }
         Include(_city.CityData.pizzariaPosition);
         foreach (var point in FindObjectsByType<DeliveryPoint>(FindObjectsSortMode.None)) Include(point.transform.position);
         float highest = 0f;

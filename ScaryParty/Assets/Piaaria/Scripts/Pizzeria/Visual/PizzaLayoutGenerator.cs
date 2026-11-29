@@ -78,7 +78,7 @@ namespace ScaryParty.Pizzeria.Visual
                 return a.DefinitionId.CompareTo(b.DefinitionId);
             });
 
-            // 1. Processar Total (Molho e Queijo Fundido) - Escala e apoia dinamicamente na malha
+            // 1. Processar Total (Molho, Queijo Fundido ou Camada Única de Modelo 3D)
             float autoCoatingScale = usableRadius / 0.155f;
             float totalLayerY = floorY + 0.002f;
             foreach (var ing in sortedIngredients)
@@ -86,23 +86,27 @@ namespace ScaryParty.Pizzeria.Visual
                 var profile = catalog != null ? catalog.GetProfile(ing.DefinitionId, (ProcessingStage)ing.Stage) : null;
                 if (profile == null || profile.placementMode != PizzaPlacementMode.Total) continue;
 
+                GameObject effectivePrefab = ResolvePrefab(profile, catalog);
                 float cScale = profile.coatingScale;
-                if (cScale < 0.5f && cScale > 0.1f) cScale = 1.0f;
+                if (effectivePrefab == null && cScale < 0.5f && cScale > 0.1f) cScale = 1.0f;
                 if (cScale <= 0f) cScale = 1.0f;
-                float finalScale = cScale * autoCoatingScale;
-                float yThick = (profile.thickness > 0.05f) ? profile.thickness : 1.0f;
+
+                float finalScale = (effectivePrefab != null) ? cScale : (cScale * autoCoatingScale);
+                float yThick = (effectivePrefab != null)
+                    ? (profile.thickness > 0.01f ? profile.thickness : 1.0f)
+                    : ((profile.thickness > 0.05f) ? profile.thickness : 1.0f);
+
+                Vector3 modeScale = new Vector3(finalScale, yThick, finalScale);
 
                 result.Placements.Add(new PizzaPiecePlacement
                 {
                     IngredientId = ing.DefinitionId,
-                    Prefab = profile.unitPrefab,
+                    Prefab = effectivePrefab,
                     MaterialOverride = profile.overrideMaterial,
-                    LocalPosition = new Vector3(0f, totalLayerY, 0f),
-                    LocalRotation = Quaternion.identity,
-                    LocalScale = (profile.unitPrefab != null)
-                        ? new Vector3(finalScale, profile.thickness, finalScale)
-                        : new Vector3(finalScale, yThick, finalScale),
-                    TintColor = GetBakeTintColor(profile.tintColor, profile.bakedTintColor, profile.burnedTintColor, comp),
+                    LocalPosition = new Vector3(0f, totalLayerY, 0f) + profile.unitPositionOffset,
+                    LocalRotation = ApplyRotationOffset(Quaternion.identity, profile.unitRotationEulerOffset),
+                    LocalScale = ApplyScaleOffset(modeScale, profile.EffectiveUnitBaseScale),
+                    TintColor = GetProfileBakeTintColor(profile, comp),
                     Mode = PizzaPlacementMode.Total,
                     IsCoating = true
                 });
@@ -117,6 +121,7 @@ namespace ScaryParty.Pizzeria.Visual
                 var profile = catalog != null ? catalog.GetProfile(ing.DefinitionId, (ProcessingStage)ing.Stage) : null;
                 if (profile == null || profile.placementMode != PizzaPlacementMode.Specific) continue;
 
+                GameObject effectivePrefab = ResolvePrefab(profile, catalog);
                 if (profile.specificPoses != null && profile.specificPoses.Count > 0)
                 {
                     for (int p = 0; p < profile.specificPoses.Count; p++)
@@ -134,12 +139,12 @@ namespace ScaryParty.Pizzeria.Visual
                         result.Placements.Add(new PizzaPiecePlacement
                         {
                             IngredientId = ing.DefinitionId,
-                            Prefab = profile.unitPrefab,
+                            Prefab = effectivePrefab,
                             MaterialOverride = profile.overrideMaterial,
-                            LocalPosition = adjustedPos,
-                            LocalRotation = Quaternion.Euler(pose.localRotationEuler),
-                            LocalScale = pose.localScale,
-                            TintColor = GetBakeTintColor(profile.tintColor, profile.bakedTintColor, profile.burnedTintColor, comp),
+                            LocalPosition = adjustedPos + profile.unitPositionOffset,
+                            LocalRotation = ApplyRotationOffset(Quaternion.Euler(pose.localRotationEuler), profile.unitRotationEulerOffset),
+                            LocalScale = ApplyScaleOffset(pose.localScale, profile.EffectiveUnitBaseScale),
+                            TintColor = GetProfileBakeTintColor(profile, comp),
                             Mode = PizzaPlacementMode.Specific,
                             IsCoating = false
                         });
@@ -156,23 +161,24 @@ namespace ScaryParty.Pizzeria.Visual
                 }
             }
 
-            // 3. Processar Central (Manjericão, Decoração Central)
+            // 3. Processar Central (Manjericão, Decoração Central ou Modelo Único Centralizado)
             foreach (var ing in sortedIngredients)
             {
                 var profile = catalog != null ? catalog.GetProfile(ing.DefinitionId, (ProcessingStage)ing.Stage) : null;
                 if (profile == null || profile.placementMode != PizzaPlacementMode.Central) continue;
 
+                GameObject effectivePrefab = ResolvePrefab(profile, catalog);
                 float centralY = baseToppingSupportY + profile.centralYOffset;
-                Vector3 pos = profile.centerOffset + new Vector3(0f, centralY, 0f);
+                Vector3 pos = profile.centerOffset + new Vector3(0f, centralY, 0f) + profile.unitPositionOffset;
                 result.Placements.Add(new PizzaPiecePlacement
                 {
                     IngredientId = ing.DefinitionId,
-                    Prefab = profile.unitPrefab,
+                    Prefab = effectivePrefab,
                     MaterialOverride = profile.overrideMaterial,
                     LocalPosition = pos,
-                    LocalRotation = Quaternion.identity,
-                    LocalScale = profile.centerScale,
-                    TintColor = GetBakeTintColor(profile.tintColor, profile.bakedTintColor, profile.burnedTintColor, comp),
+                    LocalRotation = ApplyRotationOffset(Quaternion.identity, profile.unitRotationEulerOffset),
+                    LocalScale = ApplyScaleOffset(profile.centerScale, profile.EffectiveUnitBaseScale),
+                    TintColor = GetProfileBakeTintColor(profile, comp),
                     Mode = PizzaPlacementMode.Central,
                     IsCoating = false
                 });
@@ -190,10 +196,11 @@ namespace ScaryParty.Pizzeria.Visual
                 var profile = catalog != null ? catalog.GetProfile(ing.DefinitionId, (ProcessingStage)ing.Stage) : null;
                 if (profile == null || profile.placementMode != PizzaPlacementMode.Ring) continue;
 
+                GameObject effectivePrefab = ResolvePrefab(profile, catalog);
                 int ringCount = Mathf.Max(1, profile.piecesInRing);
                 float angleStep = 360f / ringCount;
                 float baseAngle = profile.startAngleDegrees;
-                float clampedRingRadius = Mathf.Clamp(profile.ringRadius * autoCoatingScale, 0.03f, usableRadius - 0.025f);
+                float clampedRingRadius = Mathf.Clamp(profile.ringRadius * autoCoatingScale, 0.02f, usableRadius - 0.015f);
 
                 for (int i = 0; i < ringCount; i++)
                 {
@@ -203,17 +210,17 @@ namespace ScaryParty.Pizzeria.Visual
 
                     Vector2 circlePos = new Vector2(Mathf.Cos(angleRad) * clampedRingRadius, Mathf.Sin(angleRad) * clampedRingRadius);
                     float microY = baseToppingSupportY + profile.ringYOffset + ((float)rng.NextDouble() * 0.001f);
-                    Vector3 pos = new Vector3(circlePos.x, microY, circlePos.y);
+                    Vector3 pos = new Vector3(circlePos.x, microY, circlePos.y) + profile.unitPositionOffset;
 
                     result.Placements.Add(new PizzaPiecePlacement
                     {
                         IngredientId = ing.DefinitionId,
-                        Prefab = profile.unitPrefab,
+                        Prefab = effectivePrefab,
                         MaterialOverride = profile.overrideMaterial,
                         LocalPosition = pos,
-                        LocalRotation = Quaternion.Euler(0f, -angleDeg, 0f),
-                        LocalScale = Vector3.one,
-                        TintColor = GetBakeTintColor(profile.tintColor, profile.bakedTintColor, profile.burnedTintColor, comp),
+                        LocalRotation = ApplyRotationOffset(Quaternion.Euler(0f, -angleDeg, 0f), profile.unitRotationEulerOffset),
+                        LocalScale = ApplyScaleOffset(Vector3.one, profile.EffectiveUnitBaseScale),
+                        TintColor = GetProfileBakeTintColor(profile, comp),
                         Mode = PizzaPlacementMode.Ring,
                         IsCoating = false
                     });
@@ -254,7 +261,7 @@ namespace ScaryParty.Pizzeria.Visual
                 if (pieceList.Count > 0) multiToppingLists.Add(pieceList);
             }
 
-            // Intercalação determinística entre ingredientes (ex: Calabresa 1, Cogumelo 1, Tomate 1, Calabresa 2...)
+            // Intercalação determinística entre ingredientes (ex: Calabresa 1, Cogumelo 1, Presunto 1, Calabresa 2...)
             var interleavedPieces = new List<PieceCandidate>();
             int maxListCount = 0;
             for (int l = 0; l < multiToppingLists.Count; l++)
@@ -279,27 +286,28 @@ namespace ScaryParty.Pizzeria.Visual
                 var candPiece = interleavedPieces[q];
                 var profile = candPiece.Profile;
                 var ing = candPiece.Ingredient;
+                GameObject effectivePrefab = ResolvePrefab(profile, catalog);
 
                 float occRadius = profile.placementMode == PizzaPlacementMode.Sliced
-                    ? (profile.occupancyRadius > 0.01f && profile.occupancyRadius < 0.08f ? profile.occupancyRadius : 0.028f)
-                    : profile.minSpacing * 0.5f;
+                    ? Mathf.Clamp(profile.occupancyRadius > 0.001f ? profile.occupancyRadius : 0.028f, 0.005f, 0.14f)
+                    : Mathf.Max(0.004f, profile.minSpacing * 0.5f);
                 float minSpacing = profile.placementMode == PizzaPlacementMode.Sliced
-                    ? (profile.minDistanceBetweenPieces > 0.01f && profile.minDistanceBetweenPieces < 0.12f ? profile.minDistanceBetweenPieces : 0.050f)
-                    : profile.minSpacing;
+                    ? Mathf.Clamp(profile.minDistanceBetweenPieces > 0.001f ? profile.minDistanceBetweenPieces : 0.050f, 0.005f, 0.15f)
+                    : Mathf.Max(0.005f, profile.minSpacing);
                 float yOffset = profile.placementMode == PizzaPlacementMode.Sliced
-                    ? (profile.yOffset > 0.005f && profile.yOffset < 0.035f ? profile.yOffset : 0.015f)
-                    : profile.scatterYOffset;
+                    ? Mathf.Clamp(profile.yOffset, -0.03f, 0.08f)
+                    : Mathf.Clamp(profile.scatterYOffset, -0.03f, 0.08f);
 
                 bool placed = false;
                 for (int attempt = 0; attempt < 35; attempt++)
                 {
-                    float borderClearance = 0.015f;
-                    float maxAllowedR = usableRadius - occRadius - borderClearance;
+                    float borderClearance = 0.012f;
+                    float maxAllowedR = Mathf.Max(0.02f, usableRadius - occRadius - borderClearance);
                     float minR = profile.placementMode == PizzaPlacementMode.Sliced
-                        ? Mathf.Min(profile.minRadius > 0.01f && profile.minRadius < 0.08f ? profile.minRadius : 0.035f, maxAllowedR * 0.4f)
-                        : 0.02f;
+                        ? Mathf.Clamp(profile.minRadius, 0.0f, maxAllowedR * 0.85f)
+                        : 0.015f;
                     float maxR = profile.placementMode == PizzaPlacementMode.Sliced
-                        ? Mathf.Min(profile.maxRadius > 0.05f && profile.maxRadius < 0.16f ? profile.maxRadius : maxAllowedR, maxAllowedR)
+                        ? Mathf.Clamp(profile.maxRadius, minR + 0.005f, maxAllowedR)
                         : maxAllowedR;
 
                     float u = (float)rng.NextDouble();
@@ -327,24 +335,26 @@ namespace ScaryParty.Pizzeria.Visual
                             ? Mathf.Lerp(profile.scaleRange.x, profile.scaleRange.y, (float)rng.NextDouble())
                             : profile.scatterScale;
 
-                        Vector3 localScale = profile.placementMode == PizzaPlacementMode.Sliced
+                        Vector3 modeScale = profile.placementMode == PizzaPlacementMode.Sliced
                             ? Vector3.one * scaleMult
-                            : new Vector3(scaleMult, scaleMult * 0.5f, scaleMult);
+                            : (effectivePrefab != null
+                                ? Vector3.one * scaleMult
+                                : new Vector3(scaleMult, scaleMult * 0.5f, scaleMult));
 
                         float microY = baseToppingSupportY + yOffset + ((float)rng.NextDouble() * 0.0016f);
                         float tiltX = ((float)rng.NextDouble() * 4f - 2f);
                         float tiltZ = ((float)rng.NextDouble() * 4f - 2f);
-                        Quaternion pieceRot = Quaternion.Euler(tiltX, rotY, tiltZ);
+                        Quaternion pieceRot = ApplyRotationOffset(Quaternion.Euler(tiltX, rotY, tiltZ), profile.unitRotationEulerOffset);
 
                         result.Placements.Add(new PizzaPiecePlacement
                         {
                             IngredientId = ing.DefinitionId,
-                            Prefab = profile.unitPrefab,
+                            Prefab = effectivePrefab,
                             MaterialOverride = profile.overrideMaterial,
-                            LocalPosition = new Vector3(candidate.x, microY, candidate.y),
+                            LocalPosition = new Vector3(candidate.x, microY, candidate.y) + profile.unitPositionOffset,
                             LocalRotation = pieceRot,
-                            LocalScale = localScale,
-                            TintColor = GetBakeTintColor(profile.tintColor, profile.bakedTintColor, profile.burnedTintColor, comp),
+                            LocalScale = ApplyScaleOffset(modeScale, profile.EffectiveUnitBaseScale),
+                            TintColor = GetProfileBakeTintColor(profile, comp),
                             Mode = profile.placementMode,
                             IsCoating = false
                         });
@@ -367,6 +377,36 @@ namespace ScaryParty.Pizzeria.Visual
             }
 
             return result;
+        }
+
+        private static GameObject ResolvePrefab(PizzaIngredientVisualProfile profile, PizzaVisualCatalog catalog)
+        {
+            if (profile == null) return null;
+            if (profile.unitPrefab != null) return profile.unitPrefab;
+            return catalog != null ? catalog.ResolveEffectiveUnitPrefab(profile) : null;
+        }
+
+        private static Quaternion ApplyRotationOffset(Quaternion baseRot, Vector3 eulerOffset)
+        {
+            return eulerOffset.sqrMagnitude > 0.00001f ? (baseRot * Quaternion.Euler(eulerOffset)) : baseRot;
+        }
+
+        private static Vector3 ApplyScaleOffset(Vector3 modeScale, Vector3 unitBaseScale)
+        {
+            return Vector3.Scale(modeScale, unitBaseScale);
+        }
+
+        private static Color GetProfileBakeTintColor(PizzaIngredientVisualProfile profile, PizzaVisualComposition comp)
+        {
+            if (profile == null) return Color.white;
+            if (comp == null) return profile.tintColor;
+
+            if (!profile.tintOnBake && comp.CookingStage != CookingStage.Burned && comp.BurnProgress <= 0f)
+            {
+                return profile.tintColor;
+            }
+
+            return GetBakeTintColor(profile.tintColor, profile.bakedTintColor, profile.burnedTintColor, comp);
         }
 
         private static Color GetBakeTintColor(Color rawColor, Color bakedColor, Color burnedColor, PizzaVisualComposition comp)

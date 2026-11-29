@@ -126,6 +126,9 @@ public class CityData : ScriptableObject
 
     public List<EnemySpawnPoint> enemySpawnPoints = new List<EnemySpawnPoint>();
 
+    [Tooltip("Lotes especiais planejados (quadras esportivas e praças públicas) para minimapa, navegação e validação.")]
+    public List<ScaryParty.City.SpecialLots.SpecialLotLayout> specialLots = new List<ScaryParty.City.SpecialLots.SpecialLotLayout>();
+
     [SerializeField] private int _gridWidth;
     [SerializeField] private int _gridHeight;
     [SerializeField] private float _blockWidth;
@@ -149,6 +152,7 @@ public class CityData : ScriptableObject
         bancadaPosition = Vector3.zero;
         hasPizzariaReserved = false;
         enemySpawnPoints.Clear();
+        specialLots.Clear();
     }
 
     public StreetNode GetNearestIntersection(Vector3 pos)

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5589bbf0c3324a85b7120f616b31287b, type: 3}
+  m_Name: UrbanPropCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.UrbanProps.UrbanPropCatalog
+  catalogVersion: 1
+  definitions:
+  - {fileID: 11400000, guid: dbed4e3224e84a4d7c9625a0f78c389b, type: 2}
+  - {fileID: 11400000, guid: 30ec897c5602f6fa1ce578b4efe7a397, type: 2}
+  - {fileID: 11400000, guid: b149014ec1fdc5069a1317d079708f07, type: 2}
+  - {fileID: 11400000, guid: 8f5d472d51d2e3471c874073c405e63f, type: 2}
+  - {fileID: 11400000, guid: 40ffab9a75b2bde52c0397a1c3bb5ac5, type: 2}
+  - {fileID: 11400000, guid: 39903a15be7980900aae17a730a9cd7b, type: 2}
+  - {fileID: 11400000, guid: 7e81a4653de223a6d5dabd9337557e4b, type: 2}
+  - {fileID: 11400000, guid: 1233799501e3d3529b60ff2cab98b521, type: 2}
+  - {fileID: 11400000, guid: b6a76563170b649fd6d61562f1c9e206, type: 2}
+  - {fileID: 11400000, guid: c20b175c666405361a563a65a4b964ae, type: 2}
+  - {fileID: 11400000, guid: d2a8ef02ca447402e6e980779d96363a, type: 2}
+  - {fileID: 11400000, guid: 88efe28939dfd547df7a89fa22b8840b, type: 2}
+  - {fileID: 11400000, guid: 4695346a771c9bf1dd7b4227a4e63583, type: 2}

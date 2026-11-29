@@ -34,6 +34,56 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             : "Ingrediente";
 
         #region Sub-Aba 1: Visual na Pizza
+        private bool IsRawWithPreparedTarget =>
+            Definition != null && Definition.requiresPrep && Definition.preparedIngredient != null && Definition.preparedIngredient != Definition;
+
+        private string RawRedirectNotice => IsRawWithPreparedTarget
+            ? $"Este é o ingrediente bruto ('{Definition.ingredientName}'). Na pizza é usado o processado '{Definition.preparedIngredient.ingredientName}' (#{Definition.preparedIngredient.id}) — defina o modelo de pizza nele ou clique no botão abaixo para abrir o processado no Pizza Studio."
+            : string.Empty;
+
+        private bool NeedsPersistentPizzaProfile =>
+            Definition != null && (PerfilVisualNaPizza == null || !EditorUtility.IsPersistent(PerfilVisualNaPizza));
+
+        [TabGroup("Abas", "🍕 Visual na Pizza")]
+        [ShowIf(nameof(IsRawWithPreparedTarget))]
+        [InfoBox("$RawRedirectNotice", InfoMessageType.Warning)]
+        [ShowInInspector, HideLabel, DisplayAsString]
+        private string _rawRedirectSpacer => string.Empty;
+
+        [TabGroup("Abas", "🍕 Visual na Pizza")]
+        [Title("Modelo 3D Posicionado na Pizza")]
+        [Tooltip("Prefab ou FBX posicionado sobre a pizza (ex: presunto_pizza, fatia unitária ou camada). Distinto do pote/recipiente usado na bancada.")]
+        [ShowInInspector]
+        public GameObject ModeloVisualNaPizza
+        {
+            get
+            {
+                if (PerfilVisualNaPizza != null && PerfilVisualNaPizza.unitPrefab != null)
+                    return PerfilVisualNaPizza.unitPrefab;
+                return Definition != null ? Definition.pizzaVisualPrefab : null;
+            }
+            set
+            {
+                if (Definition == null) return;
+                Undo.RecordObject(Definition, "Definir Modelo Visual na Pizza");
+                Definition.pizzaVisualPrefab = value;
+                EditorUtility.SetDirty(Definition);
+
+                var stage = Definition.requiresPrep ? ProcessingStage.Raw : ProcessingStage.Prepared;
+                PerfilVisualNaPizza = PizzaVisualCatalog.EnsurePersistentProfileAsset(PerfilVisualNaPizza, Definition.id, stage, Definition);
+                if (PerfilVisualNaPizza != null)
+                {
+                    Undo.RecordObject(PerfilVisualNaPizza, "Definir Modelo Visual na Pizza");
+                    PerfilVisualNaPizza.unitPrefab = value;
+                    EditorUtility.SetDirty(PerfilVisualNaPizza);
+                }
+
+                AssetDatabase.SaveAssets();
+                PizzaVisualCatalog.Instance.InvalidateCache();
+                PizzaVisualPreviewWindow.NotifyProfileChanged();
+            }
+        }
+
         [TabGroup("Abas", "🍕 Visual na Pizza")]
         [InfoBox("Configura a fatia ou cobertura sobre a pizza. No modo 'Specific', você define a posição XYZ, rotação Euler e escala exatas de cada fatia manual. No modo 'Sliced', você calibra a variação de escala, altura Y, rotações e densidade.")]
         [InlineEditor(InlineEditorObjectFieldModes.Boxed)]
@@ -46,40 +96,46 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         public void TestarNoPizzaStudio()
         {
             if (Definition == null) return;
-            PizzaVisualPreviewWindow.ShowWindow();
-            PizzaVisualPreviewWindow.NotifyProfileChanged();
+            var targetDef = IsRawWithPreparedTarget ? Definition.preparedIngredient : Definition;
+            PizzaVisualPreviewWindow.FocusIngredient(targetDef, Definition);
         }
 
         [TabGroup("Abas", "🍕 Visual na Pizza")]
-        [ShowIf("@PerfilVisualNaPizza == null")]
-        [Button("➕ Criar Perfil Visual na Pizza para este Ingrediente", ButtonSizes.Medium)]
+        [ShowIf(nameof(NeedsPersistentPizzaProfile))]
+        [Button("💾 Criar / Fixar Perfil Visual Persistente na Pizza", ButtonSizes.Medium)]
         [GUIColor(0.2f, 0.8f, 0.4f)]
         public void CriarPerfilVisual()
         {
             if (Definition == null) return;
-            string dir = "Assets/Piaaria/ScriptableObjects/Pizzeria/Profiles";
-            if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-
-            string assetPath = $"{dir}/Profile_Pizza_{Definition.name}.asset";
-            var profile = ScriptableObject.CreateInstance<PizzaIngredientVisualProfile>();
-            profile.displayName = !string.IsNullOrEmpty(Definition.ingredientName) ? Definition.ingredientName : Definition.name;
-            profile.ingredientId = Definition.id;
-            profile.stage = Definition.requiresPrep ? ProcessingStage.Raw : ProcessingStage.Prepared;
-            profile.placementMode = PizzaPlacementMode.Sliced;
-            profile.unitPrefab = Definition.placeholderPrefab;
-            profile.tintColor = Definition.placeholderColor;
-
-            AssetDatabase.CreateAsset(profile, assetPath);
-            AssetDatabase.SaveAssets();
-            PerfilVisualNaPizza = profile;
+            var stage = Definition.requiresPrep ? ProcessingStage.Raw : ProcessingStage.Prepared;
+            PerfilVisualNaPizza = PizzaVisualCatalog.EnsurePersistentProfileAsset(PerfilVisualNaPizza, Definition.id, stage, Definition);
+            if (PerfilVisualNaPizza != null && PerfilVisualNaPizza.unitPrefab == null && Definition.pizzaVisualPrefab != null)
+            {
+                PerfilVisualNaPizza.unitPrefab = Definition.pizzaVisualPrefab;
+                EditorUtility.SetDirty(PerfilVisualNaPizza);
+                AssetDatabase.SaveAssets();
+            }
             OnPizzaProfileChanged();
         }
 
         private void OnPizzaProfileChanged()
         {
-            if (PerfilVisualNaPizza != null)
+            if (PerfilVisualNaPizza != null && Definition != null)
             {
+                var stage = Definition.requiresPrep ? ProcessingStage.Raw : ProcessingStage.Prepared;
+                if (!EditorUtility.IsPersistent(PerfilVisualNaPizza))
+                {
+                    PerfilVisualNaPizza = PizzaVisualCatalog.EnsurePersistentProfileAsset(PerfilVisualNaPizza, Definition.id, stage, Definition);
+                }
+
+                if (PerfilVisualNaPizza.unitPrefab != Definition.pizzaVisualPrefab)
+                {
+                    Definition.pizzaVisualPrefab = PerfilVisualNaPizza.unitPrefab;
+                    EditorUtility.SetDirty(Definition);
+                }
+
                 EditorUtility.SetDirty(PerfilVisualNaPizza);
+                PizzaVisualCatalog.Instance.InvalidateCache();
                 PizzaVisualPreviewWindow.NotifyProfileChanged();
             }
         }
@@ -294,25 +350,14 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         {
             if (Definition == null) return;
 
-            // 1. Resolver Perfil Visual na Pizza
+            // 1. Resolver Perfil Visual na Pizza (prioriza asset persistente antes do fallback procedural)
             if (PerfilVisualNaPizza == null)
             {
                 var stage = Definition.requiresPrep ? ProcessingStage.Raw : ProcessingStage.Prepared;
-                var catalog = PizzaVisualCatalog.Instance;
-                PerfilVisualNaPizza = catalog.profiles?.Find(p => p != null && p.ingredientId == Definition.id && p.stage == stage);
-
+                PerfilVisualNaPizza = PizzaVisualCatalog.Instance?.FindConfiguredProfile(Definition.id, stage);
                 if (PerfilVisualNaPizza == null)
                 {
-                    string[] guids = AssetDatabase.FindAssets("t:PizzaIngredientVisualProfile");
-                    for (int i = 0; i < guids.Length; i++)
-                    {
-                        var p = AssetDatabase.LoadAssetAtPath<PizzaIngredientVisualProfile>(AssetDatabase.GUIDToAssetPath(guids[i]));
-                        if (p != null && p.ingredientId == Definition.id)
-                        {
-                            PerfilVisualNaPizza = p;
-                            break;
-                        }
-                    }
+                    PerfilVisualNaPizza = PizzaVisualCatalog.Instance?.GetProfile(Definition.id, stage);
                 }
             }
 

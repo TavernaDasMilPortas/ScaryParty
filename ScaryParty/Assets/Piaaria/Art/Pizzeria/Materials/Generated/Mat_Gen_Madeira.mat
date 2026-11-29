@@ -338,7 +338,7 @@ Material:
     - _GradientChannelMask: {r: 0, g: 1, b: 0, a: 0}
     - _GradientPositionalOffset: {r: 0, g: 0, b: 0, a: 0}
     - _LightColor: {r: 1, g: 1, b: 1, a: 1}
-    - _MainColor: {r: 0.5216, g: 0.3529, b: 0.2314, a: 1}
+    - _MainColor: {r: 0.47058827, g: 0.227451, b: 0.16078432, a: 1}
     - _MainColor1: {r: 1, g: 1, b: 1, a: 0}
     - _MainGlowFresnel: {r: 0, g: 0, b: 0, a: 0}
     - _NearColor: {r: 1, g: 1, b: 1, a: 1}

@@ -16,7 +16,7 @@ MonoBehaviour:
   generateBorderWalls: 1
   generateSolidCore: 0
   fillBlockGroundInRoadMesh: 1
-  seed: 248172785
+  seed: 1902610247
   gridWidth: 3
   gridHeight: 3
   minStreetBranchLength: 30
@@ -63,3 +63,9 @@ MonoBehaviour:
   minEventInterval: 30
   maxEventInterval: 90
   blockadeDuration: 45
+  enableUrbanExpansion: 1
+  urbanCatalog: {fileID: 11400000, guid: fd965cce5ac52b2046291c6b82d33770, type: 2}
+  urbanPropProfile: {fileID: 11400000, guid: 2beca49ccc91de62293e2a4b4f37ad88, type: 2}
+  courtProfile: {fileID: 11400000, guid: 2afb5baf3f5e0542ba6a36d33f14132d, type: 2}
+  plazaProfile: {fileID: 11400000, guid: 80b41f48e1f8de5d5b95df2c097fe666, type: 2}
+  maxSpecialLotBlockShare: 0.2

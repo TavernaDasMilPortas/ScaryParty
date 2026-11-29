@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e70f6b60c3c5a5e429f208e4bca03460, type: 3}
+  m_Name: PropDef_street_bus_stop
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.UrbanProps.UrbanPropDefinition
+  propId: street_bus_stop
+  displayName: Ponto de Ônibus
+  category: 4
+  enabled: 1
+  prefab: {fileID: 0}
+  sourceModelFallback: {fileID: 919132149155446097, guid: 571327a6e9c8a66e1889e7202f6e5617, type: 3}
+  visualScale: {x: 0.65, y: 0.65, z: 0.65}
+  visualPositionOffset: {x: 0, y: 0, z: 0}
+  visualRotationOffset: {x: 0, y: -90, z: 0}
+  autoCenterChildName: banco
+  footprintSize: {x: 3.85, y: 3.24}
+  supportFootprintSize: {x: 3.85, y: 1.15}
+  clearanceMargin: 0.45
+  minFreeHeadHeight: 3.23
+  canopyOverhangSize: {x: 3.85, y: 3.24}
+  canopyClearanceHeight: 2.25
+  placementSide: 0
+  collisionMode: 2
+  allowedZones: 00000000010000000200000003000000
+  selectionWeight: 1.0
+  minSpacing: 45.0
+  castShadows: 1
+  materialRole: 130
+  visualCategoryId: Props
+  primaryMaterial: {fileID: 2100000, guid: 79e253ddd9ce4da4a9c8e892c84b6b86, type: 2}
+  secondaryMaterial: {fileID: 2100000, guid: 1331d2ede7ac7b0a973ab5abe5a63e3c, type: 2}
+  tertiaryMaterial: {fileID: 2100000, guid: 23848b4b0d6785e679711dafff44b489, type: 2}
+  colliders:
+  - name: RearSpine
+    kind: 1
+    localCenter: {x: 0, y: 1.25, z: -0.45}
+    localSize: {x: 3.05, y: 2.5, z: 0.28}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  - name: BenchSeat
+    kind: 1
+    localCenter: {x: 0, y: 0.3, z: 0.05}
+    localSize: {x: 2.9, y: 0.58, z: 0.5}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  - name: AdPanel
+    kind: 1
+    localCenter: {x: 1.62, y: 1.15, z: 0.15}
+    localSize: {x: 0.28, y: 2.25, z: 1.25}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  anchors:
+  - anchorName: WaitPoint
+    localPosition: {x: -0.35, y: 0, z: 0.55}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+  - anchorName: Approach
+    localPosition: {x: 0, y: 0, z: 1.05}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+  measuredLocalBoundsCenter: {x: 0, y: 0, z: 0}
+  measuredLocalBoundsSize: {x: 0, y: 0, z: 0}
+  importStatusNotes: Pending Unity Editor prefab bake (runtime fallback ready)

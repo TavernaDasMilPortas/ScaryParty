@@ -77,19 +77,36 @@ namespace ScaryParty.Pizzeria.Presentation
             }
         }
 
+        public static bool IsAnyMenuOrModalOpen()
+        {
+            return IsMenuOrLobbyScene() ||
+                   (ScaryParty.UI.Piaria.Core.UIScreenRouter.Instance != null &&
+                    ScaryParty.UI.Piaria.Core.UIScreenRouter.Instance.ActiveScreen is UnityEngine.Object screenObj &&
+                    screenObj != null &&
+                    ScaryParty.UI.Piaria.Core.UIScreenRouter.Instance.ActiveScreen.State != ScaryParty.UI.Piaria.Core.ScreenState.Hidden) ||
+                   (ScaryParty.UI.Piaria.Core.UIModalStack.Instance != null && ScaryParty.UI.Piaria.Core.UIModalStack.Instance.HasActiveModal) ||
+                   (ScaryParty.UI.Piaria.Presenters.MainMenuPresenter.Instance != null && ScaryParty.UI.Piaria.Presenters.MainMenuPresenter.Instance.State != ScaryParty.UI.Piaria.Core.ScreenState.Hidden) ||
+                   (ScaryParty.UI.Piaria.Presenters.LobbyPresenter.Instance != null && ScaryParty.UI.Piaria.Presenters.LobbyPresenter.Instance.State != ScaryParty.UI.Piaria.Core.ScreenState.Hidden) ||
+                   (ScaryParty.UI.Piaria.Presenters.ReadyRoomPresenter.Instance != null && ScaryParty.UI.Piaria.Presenters.ReadyRoomPresenter.Instance.State != ScaryParty.UI.Piaria.Core.ScreenState.Hidden);
+        }
+
+        /// <summary>
+        /// Reaplica o travamento do cursor na janela de gameplay (ex.: ao clicar na tela após perda de foco ou fim assíncrono de timer/cutscene),
+        /// somente quando nenhum lock ou menu/modal estiver aberto.
+        /// </summary>
+        public static bool TryRelockGameplayCursor()
+        {
+            if (IsLocked || IsAnyMenuOrModalOpen())
+                return false;
+
+            ApplyState();
+            return Cursor.lockState == CursorLockMode.Locked && !Cursor.visible;
+        }
+
         private static void ApplyState()
         {
             bool locked = IsLocked;
-
-            bool isMenuOpen = IsMenuOrLobbyScene() ||
-                              (ScaryParty.UI.Piaria.Core.UIScreenRouter.Instance != null &&
-                               ScaryParty.UI.Piaria.Core.UIScreenRouter.Instance.ActiveScreen is UnityEngine.Object screenObj &&
-                               screenObj != null &&
-                               ScaryParty.UI.Piaria.Core.UIScreenRouter.Instance.ActiveScreen.State != ScaryParty.UI.Piaria.Core.ScreenState.Hidden) ||
-                              (ScaryParty.UI.Piaria.Core.UIModalStack.Instance != null && ScaryParty.UI.Piaria.Core.UIModalStack.Instance.HasActiveModal) ||
-                              (ScaryParty.UI.Piaria.Presenters.MainMenuPresenter.Instance != null && ScaryParty.UI.Piaria.Presenters.MainMenuPresenter.Instance.State != ScaryParty.UI.Piaria.Core.ScreenState.Hidden) ||
-                              (ScaryParty.UI.Piaria.Presenters.LobbyPresenter.Instance != null && ScaryParty.UI.Piaria.Presenters.LobbyPresenter.Instance.State != ScaryParty.UI.Piaria.Core.ScreenState.Hidden) ||
-                              (ScaryParty.UI.Piaria.Presenters.ReadyRoomPresenter.Instance != null && ScaryParty.UI.Piaria.Presenters.ReadyRoomPresenter.Instance.State != ScaryParty.UI.Piaria.Core.ScreenState.Hidden);
+            bool isMenuOpen = IsAnyMenuOrModalOpen();
 
             bool effectiveLocked = locked || isMenuOpen;
 

@@ -12,13 +12,13 @@ namespace ScaryParty.City.Editor.Modular
     /// Janela de inspeção, preview e troca visual do kit de cidade modular.
     /// Organizada nas 4 abas especificadas no plano: Kit, Prédio, Cidade e Validação.
     /// </summary>
-    public class ModularCityPreviewWindow : OdinEditorWindow
+    public partial class ModularCityPreviewWindow : OdinEditorWindow
     {
         [MenuItem("Tools/Scary Party/Wizards/Cidade/Cidade Modular (Painel de Controle)", false, 50)]
         public static void OpenWindow()
         {
             var win = GetWindow<ModularCityPreviewWindow>("Cidade Modular");
-            win.minSize = new Vector2(650, 600);
+            win.minSize = new Vector2(820, 640);
             win.Show();
         }
 
@@ -337,10 +337,10 @@ namespace ScaryParty.City.Editor.Modular
             if (gen == null) return;
             EnsureCityConfigAssigned(gen);
 
-            int current = gen.config != null ? gen.config.seed : 12345;
-            gen.ClearCity();
-            if (gen.config != null) gen.config.seed = current;
-            gen.GenerateCity();
+            int seedToKeep = gen.CurrentSeed != 0
+                ? gen.CurrentSeed
+                : (gen.config != null && gen.config.seed != 0 ? gen.config.seed : 12345);
+            gen.RegenerateSameSeed(seedToKeep);
         }
 
         [TabGroup("Tabs", "Cidade")]
@@ -723,12 +723,23 @@ namespace ScaryParty.City.Editor.Modular
                 CityGenerator gen = FindFirstObjectByType<CityGenerator>();
                 if (gen != null) activeConfig = gen.config;
             }
+            InitUrbanEditorState();
+            AssemblyReloadEvents.beforeAssemblyReload -= HandleBeforeAssemblyReload;
+            AssemblyReloadEvents.beforeAssemblyReload += HandleBeforeAssemblyReload;
         }
 
         protected override void OnDestroy()
         {
             base.OnDestroy();
+            AssemblyReloadEvents.beforeAssemblyReload -= HandleBeforeAssemblyReload;
             CleanupPreview();
+            CleanupUrbanPreview();
+        }
+
+        private void HandleBeforeAssemblyReload()
+        {
+            CleanupPreview();
+            CleanupUrbanPreview();
         }
 
         private void LoadOrCreateCatalog()
@@ -754,8 +765,9 @@ namespace ScaryParty.City.Editor.Modular
                 {
                     catalog.RebuildLookup();
                     gen.config.modularCatalog = catalog;
-                    EditorUtility.SetDirty(gen.config);
                 }
+                EnsureUrbanProfilesAssigned(gen.config);
+                EditorUtility.SetDirty(gen.config);
             }
         }
     }
