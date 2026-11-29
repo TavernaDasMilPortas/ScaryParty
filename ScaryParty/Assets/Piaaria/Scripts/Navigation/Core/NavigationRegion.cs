@@ -25,7 +25,7 @@ namespace ScaryParty.Navigation.Core
         public static int GetAreaMask(string areaName)
         {
             int areaIndex = NavMesh.GetAreaFromName(areaName);
-            if (areaIndex < 0) return NavMesh.AllAreas;
+            if (areaIndex < 0) return 0;
             return 1 << areaIndex;
         }
 
@@ -39,7 +39,7 @@ namespace ScaryParty.Navigation.Core
             mask |= GetAreaMask(AreaCrosswalk);
             mask |= GetAreaMask(AreaBuildingEntrance);
             mask |= GetAreaMask(AreaPizzeriaInterior);
-            return mask != 0 ? mask : NavMesh.AllAreas;
+            return mask;
         }
 
         public static int GetMonsterAreaMask()

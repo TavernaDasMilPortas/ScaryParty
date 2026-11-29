@@ -23,5 +23,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5c4fbb40ee5d58a4b92d813b12ff807b, type: 2}
   - {fileID: 11400000, guid: b24bc8e57cece87428365b823402380e, type: 2}
   - {fileID: 11400000, guid: d48f19c37a124e849b2011fc53a90414, type: 2}
-  acceptedProcessIds: 01000000020000000300000004000000
+  - {fileID: 11400000, guid: db1845abf5af3f34582bac6152db294f, type: 2}
+  acceptedProcessIds: 0100000002000000030000000400000005000000
   durationOverrides: []

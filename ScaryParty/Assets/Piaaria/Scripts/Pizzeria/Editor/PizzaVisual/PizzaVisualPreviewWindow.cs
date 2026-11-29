@@ -30,15 +30,65 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
 
         public static void NotifyProfileChanged()
         {
+            PizzaVisualCatalog.Instance.InvalidateCache();
             if (HasOpenInstances<PizzaVisualPreviewWindow>())
             {
                 var win = GetWindow<PizzaVisualPreviewWindow>(null, false);
                 if (win != null)
                 {
+                    if (win.ActiveProfileForTuning != null)
+                    {
+                        win.ActiveProfileForTuning = PizzaVisualCatalog.Instance.GetProfile(
+                            win.ActiveProfileForTuning.ingredientId,
+                            win.ActiveProfileForTuning.stage);
+                    }
+                    win.RefreshSidebarUI();
+                    win.RebuildActiveTabModels();
                     win.RebuildPizzaPreview();
                     win._viewport3DContainer?.MarkDirtyRepaint();
                     win.Repaint();
                 }
+            }
+        }
+
+        public static void FocusIngredient(IngredientDef pizzaTargetDef, IngredientDef rawSourceDef = null)
+        {
+            var win = GetWindow<PizzaVisualPreviewWindow>("Pizza Studio 2.0");
+            win.minSize = new Vector2(1000, 720);
+            win.Show();
+
+            if (pizzaTargetDef != null)
+            {
+                var stage = pizzaTargetDef.requiresPrep ? ProcessingStage.Raw : ProcessingStage.Prepared;
+                string dispName = !string.IsNullOrWhiteSpace(pizzaTargetDef.ingredientName) ? pizzaTargetDef.ingredientName : pizzaTargetDef.name;
+
+                int existingIdx = win.ActiveIngredients.FindIndex(x => x.IngredientDefId == pizzaTargetDef.id);
+                if (existingIdx < 0)
+                {
+                    win.ActiveIngredients.Add(new PreviewIngredientEntry
+                    {
+                        IngredientDefId = pizzaTargetDef.id,
+                        Name = dispName,
+                        Stage = stage,
+                        Count = 1
+                    });
+                }
+                else
+                {
+                    win.ActiveIngredients[existingIdx].Name = dispName;
+                    win.ActiveIngredients[existingIdx].Stage = stage;
+                }
+
+                win.ProcessedIngredient = pizzaTargetDef;
+                if (rawSourceDef != null && rawSourceDef != pizzaTargetDef)
+                {
+                    win.OriginalIngredient = rawSourceDef;
+                }
+
+                PizzaVisualCatalog.Instance.InvalidateCache();
+                win.ActiveProfileForTuning = PizzaVisualCatalog.Instance.GetProfile(pizzaTargetDef.id, stage);
+                win.SwitchTab(StudioTab.Montagem);
+                win.RebuildPizzaPreview();
             }
         }
 
@@ -92,6 +142,8 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
         [SerializeField] public PizzaIngredientVisualProfile ActiveProfileForTuning;
         [SerializeField] public IngredientDef OriginalIngredient;
         [SerializeField] public IngredientDef ProcessedIngredient;
+        [SerializeField] private bool _showPizzaModelInProcessedTab = true;
+        [SerializeField] private bool _modelTransformFoldoutOpen = true;
 
         // Diagnóstico
         private int _diagPieceCount;
@@ -447,10 +499,10 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
 
         private List<AvailableIngredientOption> GetAvailableIngredientOptions()
         {
-            var list = new List<AvailableIngredientOption>(s_standardIngredients);
+            var list = new List<AvailableIngredientOption>();
             try
             {
-                // 1. Escanear todos os IngredientDefs do projeto
+                // 1. Priorizar IngredientDefs reais do projeto (fonte de verdade para IDs e nomes)
                 var guids = AssetDatabase.FindAssets("t:IngredientDef");
                 for (int i = 0; i < guids.Length; i++)
                 {
@@ -467,7 +519,7 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
                     }
                 }
 
-                // 2. Escanear todos os perfis visuais de pizza
+                // 2. Escanear todos os perfis visuais de pizza persistentes
                 var profGuids = AssetDatabase.FindAssets("t:PizzaIngredientVisualProfile");
                 for (int i = 0; i < profGuids.Length; i++)
                 {
@@ -484,7 +536,16 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
                     }
                 }
 
-                // Ordenação determinística por ID
+                // 3. Fallbacks padrão apenas para IDs ainda inexistentes no projeto
+                for (int i = 0; i < s_standardIngredients.Count; i++)
+                {
+                    var std = s_standardIngredients[i];
+                    if (!list.Exists(x => x.Id == std.Id))
+                    {
+                        list.Add(std);
+                    }
+                }
+
                 list.Sort((a, b) => a.Id.CompareTo(b.Id));
             }
             catch {}
@@ -505,34 +566,47 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
                 int idx = i;
                 var ing = ActiveIngredients[i];
 
+                int matchedOptIdx = options.FindIndex(x => x.Id == ing.IngredientDefId);
+                if (matchedOptIdx >= 0)
+                {
+                    ing.Name = options[matchedOptIdx].Name;
+                    ing.Stage = options[matchedOptIdx].Stage;
+                }
+
                 if (!string.IsNullOrEmpty(IngredientFilter))
                 {
                     if (!ing.Name.ToLowerInvariant().Contains(IngredientFilter) && !ing.IngredientDefId.ToString().Contains(IngredientFilter))
                         continue;
                 }
 
+                bool isSelectedForTuning = ActiveProfileForTuning != null && ActiveProfileForTuning.ingredientId == ing.IngredientDefId;
+                var profPreview = PizzaVisualCatalog.Instance?.GetProfile(ing.IngredientDefId, ing.Stage);
+                bool hasCustomModel = PizzaVisualCatalog.Instance != null && PizzaVisualCatalog.Instance.ResolveEffectiveUnitPrefab(profPreview) != null;
+
                 var row = new VisualElement();
                 row.style.flexDirection = FlexDirection.Row;
                 row.style.alignItems = Align.Center;
-                row.style.backgroundColor = new Color(0.22f, 0.22f, 0.24f);
+                row.style.backgroundColor = isSelectedForTuning ? new Color(0.24f, 0.28f, 0.35f) : new Color(0.22f, 0.22f, 0.24f);
                 row.style.marginTop = 4;
                 row.style.paddingLeft = 6;
                 row.style.paddingRight = 6;
                 row.style.paddingTop = 4;
                 row.style.paddingBottom = 4;
                 row.style.borderLeftWidth = 3;
-                row.style.borderLeftColor = new Color(0.85f, 0.55f, 0.22f);
+                row.style.borderLeftColor = isSelectedForTuning ? new Color(0.35f, 0.72f, 1.0f) : new Color(0.85f, 0.55f, 0.22f);
                 row.style.borderTopRightRadius = 4;
                 row.style.borderBottomRightRadius = 4;
 
-                var idBadge = new Label($"#{ing.IngredientDefId}");
+                var idBadge = new Label($"{(hasCustomModel ? "📦" : "⚪")}#{ing.IngredientDefId}");
+                idBadge.tooltip = hasCustomModel
+                    ? "Usando modelo 3D customizado na pizza"
+                    : "Usando malha procedural (nenhum modelo 3D atribuído ainda)";
                 idBadge.style.fontSize = 10;
-                idBadge.style.color = new Color(0.6f, 0.8f, 1f);
-                idBadge.style.width = 30;
+                idBadge.style.color = hasCustomModel ? new Color(0.55f, 0.95f, 0.65f) : new Color(0.6f, 0.8f, 1f);
+                idBadge.style.width = 42;
                 row.Add(idBadge);
 
-                // Dropdown para seleção direta do ingrediente
-                int selectedIndex = options.FindIndex(x => x.Id == ing.IngredientDefId);
+                int selectedIndex = matchedOptIdx;
                 if (selectedIndex < 0)
                 {
                     var customOpt = new AvailableIngredientOption { Id = ing.IngredientDefId, Name = ing.Name, Stage = ing.Stage };
@@ -555,8 +629,9 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
                         ing.IngredientDefId = chosen.Id;
                         ing.Name = chosen.Name;
                         ing.Stage = chosen.Stage;
-                        idBadge.text = $"#{chosen.Id}";
+                        SelectProfileForTuning(chosen.Id, chosen.Stage);
                         RebuildPizzaPreview();
+                        RefreshIngredientCards();
                         _viewport3DContainer?.MarkDirtyRepaint();
                     }
                 });
@@ -593,9 +668,10 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
                 var tuneBtn = new Button(() =>
                 {
                     SelectProfileForTuning(ing.IngredientDefId, ing.Stage);
+                    RefreshIngredientCards();
                 })
                 { text = "⚙️" };
-                tuneBtn.tooltip = "Ajustar perfil visual deste ingrediente";
+                tuneBtn.tooltip = "Editar modelo 3D e posicionamento deste ingrediente na pizza";
                 tuneBtn.style.width = 26;
                 row.Add(tuneBtn);
 
@@ -618,13 +694,25 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
         private void AddNewIngredient()
         {
             Undo.RecordObject(this, "Add Ingredient to Pizza");
+            var options = GetAvailableIngredientOptions();
+            AvailableIngredientOption pick = new AvailableIngredientOption { Id = 7, Name = "Calabresa Fatiada", Stage = ProcessingStage.Prepared };
+            for (int i = options.Count - 1; i >= 0; i--)
+            {
+                if (options[i].Stage == ProcessingStage.Prepared && !ActiveIngredients.Exists(a => a.IngredientDefId == options[i].Id))
+                {
+                    pick = options[i];
+                    break;
+                }
+            }
+
             ActiveIngredients.Add(new PreviewIngredientEntry
             {
-                IngredientDefId = 7,
-                Name = "Calabresa Adicional",
-                Stage = ProcessingStage.Prepared,
+                IngredientDefId = pick.Id,
+                Name = pick.Name,
+                Stage = pick.Stage,
                 Count = 1
             });
+            SelectProfileForTuning(pick.Id, pick.Stage);
             RebuildPizzaPreview();
             RefreshIngredientCards();
             _viewport3DContainer?.MarkDirtyRepaint();
@@ -635,9 +723,36 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
             var catalog = PizzaVisualCatalog.Instance;
             if (catalog != null)
             {
+                catalog.InvalidateCache();
                 ActiveProfileForTuning = catalog.GetProfile(id, stage);
                 RefreshProfileTuningUI();
             }
+        }
+
+        private PizzaIngredientVisualProfile EnsureTuningProfilePersistent(string undoLabel)
+        {
+            if (ActiveProfileForTuning == null) return null;
+            if (!EditorUtility.IsPersistent(ActiveProfileForTuning))
+            {
+                ActiveProfileForTuning = PizzaVisualCatalog.EnsurePersistentProfileAsset(
+                    ActiveProfileForTuning,
+                    ActiveProfileForTuning.ingredientId,
+                    ActiveProfileForTuning.stage);
+            }
+            if (ActiveProfileForTuning != null)
+            {
+                Undo.RecordObject(ActiveProfileForTuning, undoLabel);
+            }
+            return ActiveProfileForTuning;
+        }
+
+        private void CommitProfileEdit(PizzaIngredientVisualProfile prof)
+        {
+            if (prof == null) return;
+            EditorUtility.SetDirty(prof);
+            PizzaVisualCatalog.Instance?.InvalidateCache();
+            RebuildPizzaPreview();
+            _viewport3DContainer?.MarkDirtyRepaint();
         }
 
         private void RefreshProfileTuningUI()
@@ -655,119 +770,590 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
             }
 
             var prof = ActiveProfileForTuning;
+            var linkedDef = PizzaVisualCatalog.ResolveIngredientDef(prof.ingredientId, true);
+            string displayTitle = linkedDef != null && !string.IsNullOrWhiteSpace(linkedDef.ingredientName)
+                ? linkedDef.ingredientName
+                : prof.displayName;
 
-            var title = new Label($"Editando: {prof.displayName} (#{prof.ingredientId})");
+            var headerRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, marginBottom = 4 } };
+            var title = new Label($"Editando: {displayTitle} (#{prof.ingredientId})");
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.color = new Color(0.9f, 0.7f, 0.3f);
-            title.style.marginBottom = 6;
-            _tuningProfileElement.Add(title);
+            title.style.color = new Color(0.95f, 0.72f, 0.30f);
+            title.style.flexGrow = 1;
+            headerRow.Add(title);
 
+            if (EditorUtility.IsPersistent(prof))
+            {
+                var pingBtn = new Button(() =>
+                {
+                    Selection.activeObject = prof;
+                    EditorGUIUtility.PingObject(prof);
+                })
+                { text = "📂 Asset" };
+                pingBtn.tooltip = AssetDatabase.GetAssetPath(prof);
+                pingBtn.style.height = 20;
+                headerRow.Add(pingBtn);
+            }
+            _tuningProfileElement.Add(headerRow);
+
+            if (linkedDef != null && linkedDef.requiresPrep && linkedDef.preparedIngredient != null && linkedDef.preparedIngredient != linkedDef)
+            {
+                var rawWarnBox = new VisualElement();
+                rawWarnBox.style.backgroundColor = new Color(0.35f, 0.25f, 0.12f);
+                rawWarnBox.style.paddingLeft = 6;
+                rawWarnBox.style.paddingRight = 6;
+                rawWarnBox.style.paddingTop = 4;
+                rawWarnBox.style.paddingBottom = 4;
+                rawWarnBox.style.marginBottom = 6;
+                rawWarnBox.style.borderTopLeftRadius = 4;
+                rawWarnBox.style.borderTopRightRadius = 4;
+                rawWarnBox.style.borderBottomLeftRadius = 4;
+                rawWarnBox.style.borderBottomRightRadius = 4;
+
+                var warnLbl = new Label($"⚠️ Este é o item bruto. Na pizza vai '{linkedDef.preparedIngredient.ingredientName}' (#{linkedDef.preparedIngredient.id}).");
+                warnLbl.style.whiteSpace = WhiteSpace.Normal;
+                warnLbl.style.fontSize = 11;
+                rawWarnBox.Add(warnLbl);
+
+                var switchPreparedBtn = new Button(() =>
+                {
+                    FocusIngredient(linkedDef.preparedIngredient, linkedDef);
+                })
+                { text = $"Ir para {linkedDef.preparedIngredient.ingredientName} (#{linkedDef.preparedIngredient.id})" };
+                switchPreparedBtn.style.marginTop = 4;
+                rawWarnBox.Add(switchPreparedBtn);
+                _tuningProfileElement.Add(rawWarnBox);
+            }
+
+            // =========================================================
+            // 1. MODELO 3D NA PIZZA E MATERIAL (SINCRONIZADO COM INGREDIENTDEF)
+            // =========================================================
+            GameObject effectiveModel = prof.unitPrefab != null
+                ? prof.unitPrefab
+                : PizzaVisualCatalog.Instance?.ResolveEffectiveUnitPrefab(prof);
+
+            var modelField = new ObjectField("Modelo na Pizza (3D)")
+            {
+                objectType = typeof(GameObject),
+                allowSceneObjects = false,
+                value = effectiveModel,
+                tooltip = "Arraste aqui o Prefab ou FBX que deve ser posicionado sobre a pizza (ex: presunto_pizza, fatia de cobertura). Sincroniza automaticamente com o IngredientDef."
+            };
+            modelField.RegisterValueChangedCallback(evt =>
+            {
+                var p = EnsureTuningProfilePersistent("Set Pizza Unit Prefab");
+                if (p == null) return;
+                var newPrefab = evt.newValue as GameObject;
+                p.unitPrefab = newPrefab;
+                PizzaVisualCatalog.SyncPizzaPrefabWithIngredientDef(p.ingredientId, newPrefab);
+                CommitProfileEdit(p);
+                RefreshIngredientCards();
+                RefreshProfileTuningUI();
+            });
+            _tuningProfileElement.Add(modelField);
+
+            var matOverrideField = new ObjectField("Material Opcional")
+            {
+                objectType = typeof(Material),
+                allowSceneObjects = false,
+                value = prof.overrideMaterial,
+                tooltip = "Opcional: substitui o material original do modelo 3D. Deixe vazio para preservar os materiais originais do FBX/Prefab."
+            };
+            matOverrideField.RegisterValueChangedCallback(evt =>
+            {
+                var p = EnsureTuningProfilePersistent("Set Pizza Material Override");
+                if (p == null) return;
+                p.overrideMaterial = evt.newValue as Material;
+                CommitProfileEdit(p);
+            });
+            _tuningProfileElement.Add(matOverrideField);
+
+            var transformFoldout = new Foldout
+            {
+                text = "🔧 Ajuste Base do Modelo (Escala, Rotação, Offset)",
+                value = _modelTransformFoldoutOpen
+            };
+            transformFoldout.RegisterValueChangedCallback(evt =>
+            {
+                if (evt.target == transformFoldout) _modelTransformFoldoutOpen = evt.newValue;
+            });
+
+            Vector3 currentBaseScale = prof.EffectiveUnitBaseScale;
+            var uniformScaleSlider = new Slider("Escala Uniforme", 0.02f, 3.0f)
+            {
+                value = Mathf.Clamp(currentBaseScale.x, 0.02f, 3.0f),
+                showInputField = true
+            };
+            var scaleVecField = new Vector3Field("Escala Base XYZ") { value = currentBaseScale };
+            uniformScaleSlider.RegisterValueChangedCallback(evt =>
+            {
+                var p = EnsureTuningProfilePersistent("Change Unit Uniform Scale");
+                if (p == null) return;
+                p.unitBaseScale = Vector3.one * evt.newValue;
+                scaleVecField.SetValueWithoutNotify(p.unitBaseScale);
+                CommitProfileEdit(p);
+            });
+            scaleVecField.RegisterValueChangedCallback(evt =>
+            {
+                var p = EnsureTuningProfilePersistent("Change Unit Base Scale");
+                if (p == null) return;
+                p.unitBaseScale = evt.newValue;
+                uniformScaleSlider.SetValueWithoutNotify(Mathf.Clamp(evt.newValue.x, 0.02f, 3.0f));
+                CommitProfileEdit(p);
+            });
+            transformFoldout.Add(uniformScaleSlider);
+            transformFoldout.Add(scaleVecField);
+
+            var rotVecField = new Vector3Field("Rotação Base (Euler)") { value = prof.unitRotationEulerOffset };
+            rotVecField.RegisterValueChangedCallback(evt =>
+            {
+                var p = EnsureTuningProfilePersistent("Change Unit Base Rotation");
+                if (p == null) return;
+                p.unitRotationEulerOffset = evt.newValue;
+                CommitProfileEdit(p);
+            });
+            transformFoldout.Add(rotVecField);
+
+            var quickRotRow = new VisualElement { style = { flexDirection = FlexDirection.Row, marginBottom = 4 } };
+            quickRotRow.Add(new Button(() =>
+            {
+                var p = EnsureTuningProfilePersistent("Reset Model Rotation");
+                if (p == null) return;
+                p.unitRotationEulerOffset = Vector3.zero;
+                rotVecField.SetValueWithoutNotify(Vector3.zero);
+                CommitProfileEdit(p);
+            }) { text = "Rot 0°", style = { flexGrow = 1 } });
+            quickRotRow.Add(new Button(() =>
+            {
+                var p = EnsureTuningProfilePersistent("Rotate Model -90 X");
+                if (p == null) return;
+                p.unitRotationEulerOffset = new Vector3(-90f, 0f, 0f);
+                rotVecField.SetValueWithoutNotify(p.unitRotationEulerOffset);
+                CommitProfileEdit(p);
+            }) { text = "-90° X (Blender)", style = { flexGrow = 1 } });
+            quickRotRow.Add(new Button(() =>
+            {
+                var p = EnsureTuningProfilePersistent("Rotate Model +90 X");
+                if (p == null) return;
+                p.unitRotationEulerOffset = new Vector3(90f, 0f, 0f);
+                rotVecField.SetValueWithoutNotify(p.unitRotationEulerOffset);
+                CommitProfileEdit(p);
+            }) { text = "+90° X", style = { flexGrow = 1 } });
+            transformFoldout.Add(quickRotRow);
+
+            var posOffsetField = new Vector3Field("Offset Posição XYZ") { value = prof.unitPositionOffset };
+            posOffsetField.RegisterValueChangedCallback(evt =>
+            {
+                var p = EnsureTuningProfilePersistent("Change Unit Position Offset");
+                if (p == null) return;
+                p.unitPositionOffset = evt.newValue;
+                CommitProfileEdit(p);
+            });
+            transformFoldout.Add(posOffsetField);
+
+            var tintBakeToggle = new Toggle("Tingir ao Assar") { value = prof.tintOnBake };
+            tintBakeToggle.RegisterValueChangedCallback(evt =>
+            {
+                var p = EnsureTuningProfilePersistent("Toggle Tint On Bake");
+                if (p == null) return;
+                p.tintOnBake = evt.newValue;
+                CommitProfileEdit(p);
+            });
+            transformFoldout.Add(tintBakeToggle);
+            _tuningProfileElement.Add(transformFoldout);
+
+            // =========================================================
+            // 2. MODO DE POSICIONAMENTO E CORES DE COZIMENTO
+            // =========================================================
             var modeField = new EnumField("Modo de Posicionamento", prof.placementMode);
+            modeField.style.marginTop = 6;
             modeField.RegisterValueChangedCallback(evt =>
             {
-                Undo.RecordObject(prof, "Change Placement Mode");
-                prof.placementMode = (PizzaPlacementMode)evt.newValue;
-                EditorUtility.SetDirty(prof);
-                RebuildPizzaPreview();
-                _viewport3DContainer?.MarkDirtyRepaint();
+                var p = EnsureTuningProfilePersistent("Change Placement Mode");
+                if (p == null) return;
+                p.placementMode = (PizzaPlacementMode)evt.newValue;
+                CommitProfileEdit(p);
+                RefreshProfileTuningUI();
             });
             _tuningProfileElement.Add(modeField);
 
-            var rawColorField = new ColorField("Cor Crua (Raw)") { value = prof.tintColor };
+            var rawColorRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center } };
+            var rawColorField = new ColorField("Cor Crua (Tint)") { value = prof.tintColor };
+            rawColorField.style.flexGrow = 1;
             rawColorField.RegisterValueChangedCallback(evt =>
             {
-                prof.tintColor = evt.newValue;
-                EditorUtility.SetDirty(prof);
-                RebuildPizzaPreview();
-                _viewport3DContainer?.MarkDirtyRepaint();
+                var p = EnsureTuningProfilePersistent("Change Raw Tint Color");
+                if (p == null) return;
+                p.tintColor = evt.newValue;
+                CommitProfileEdit(p);
             });
-            _tuningProfileElement.Add(rawColorField);
+            rawColorRow.Add(rawColorField);
+
+            if (effectiveModel != null)
+            {
+                var whiteBtn = new Button(() =>
+                {
+                    var p = EnsureTuningProfilePersistent("Reset Raw Tint White");
+                    if (p == null) return;
+                    p.tintColor = Color.white;
+                    rawColorField.SetValueWithoutNotify(Color.white);
+                    CommitProfileEdit(p);
+                })
+                {
+                    text = "Original",
+                    tooltip = "Define o tint cru como Branco (#FFFFFF) para exibir exatamente a cor original do modelo 3D"
+                };
+                whiteBtn.style.width = 58;
+                rawColorRow.Add(whiteBtn);
+            }
+            _tuningProfileElement.Add(rawColorRow);
 
             var bakedColorField = new ColorField("Cor Assada (Baked)") { value = prof.bakedTintColor };
             bakedColorField.RegisterValueChangedCallback(evt =>
             {
-                prof.bakedTintColor = evt.newValue;
-                EditorUtility.SetDirty(prof);
-                RebuildPizzaPreview();
-                _viewport3DContainer?.MarkDirtyRepaint();
+                var p = EnsureTuningProfilePersistent("Change Baked Tint Color");
+                if (p == null) return;
+                p.bakedTintColor = evt.newValue;
+                CommitProfileEdit(p);
             });
             _tuningProfileElement.Add(bakedColorField);
 
             var burnedColorField = new ColorField("Cor Queimada (Burned)") { value = prof.burnedTintColor };
             burnedColorField.RegisterValueChangedCallback(evt =>
             {
-                prof.burnedTintColor = evt.newValue;
-                EditorUtility.SetDirty(prof);
-                RebuildPizzaPreview();
-                _viewport3DContainer?.MarkDirtyRepaint();
+                var p = EnsureTuningProfilePersistent("Change Burned Tint Color");
+                if (p == null) return;
+                p.burnedTintColor = evt.newValue;
+                CommitProfileEdit(p);
             });
             _tuningProfileElement.Add(burnedColorField);
 
-            if (prof.placementMode == PizzaPlacementMode.Sliced)
-            {
-                var piecesSlider = new SliderInt("Peças por Porção", 1, 12) { value = prof.piecesPerPortion };
-                piecesSlider.RegisterValueChangedCallback(evt =>
-                {
-                    prof.piecesPerPortion = evt.newValue;
-                    EditorUtility.SetDirty(prof);
-                    RebuildPizzaPreview();
-                    _viewport3DContainer?.MarkDirtyRepaint();
-                });
-                _tuningProfileElement.Add(piecesSlider);
-
-                var occSlider = new Slider("Raio de Ocupação", 0.01f, 0.15f) { value = prof.occupancyRadius };
-                occSlider.RegisterValueChangedCallback(evt =>
-                {
-                    prof.occupancyRadius = evt.newValue;
-                    EditorUtility.SetDirty(prof);
-                    RebuildPizzaPreview();
-                    _viewport3DContainer?.MarkDirtyRepaint();
-                });
-                _tuningProfileElement.Add(occSlider);
-
-                var ySlider = new Slider("Altura Y", 0.005f, 0.05f) { value = prof.yOffset };
-                ySlider.RegisterValueChangedCallback(evt =>
-                {
-                    prof.yOffset = evt.newValue;
-                    EditorUtility.SetDirty(prof);
-                    RebuildPizzaPreview();
-                    _viewport3DContainer?.MarkDirtyRepaint();
-                });
-                _tuningProfileElement.Add(ySlider);
-            }
-            else if (prof.placementMode == PizzaPlacementMode.Total)
-            {
-                var hSlider = new Slider("Espessura Camada", 0.002f, 0.03f) { value = prof.layerHeight };
-                hSlider.RegisterValueChangedCallback(evt =>
-                {
-                    prof.layerHeight = evt.newValue;
-                    EditorUtility.SetDirty(prof);
-                    RebuildPizzaPreview();
-                    _viewport3DContainer?.MarkDirtyRepaint();
-                });
-                _tuningProfileElement.Add(hSlider);
-
-                var scaleSlider = new Slider("Escala Cobertura", 0.20f, 0.45f) { value = prof.coatingScale };
-                scaleSlider.RegisterValueChangedCallback(evt =>
-                {
-                    prof.coatingScale = evt.newValue;
-                    EditorUtility.SetDirty(prof);
-                    RebuildPizzaPreview();
-                    _viewport3DContainer?.MarkDirtyRepaint();
-                });
-                _tuningProfileElement.Add(scaleSlider);
-            }
+            // =========================================================
+            // 3. PARÂMETROS ESPECÍFICOS DO MODO SELECIONADO
+            // =========================================================
+            BuildModeSpecificControls(prof);
 
             var saveBtn = new Button(() =>
             {
-                EditorUtility.SetDirty(prof);
-                AssetDatabase.SaveAssets();
-                ShowNotification(new GUIContent($"Perfil '{prof.displayName}' salvo!"));
+                var p = EnsureTuningProfilePersistent("Save Pizza Visual Profile");
+                if (p != null)
+                {
+                    PizzaVisualCatalog.SyncPizzaPrefabWithIngredientDef(p.ingredientId, p.unitPrefab);
+                    EditorUtility.SetDirty(p);
+                    AssetDatabase.SaveAssets();
+                    RefreshIngredientCards();
+                    RefreshProfileTuningUI();
+                    ShowNotification(new GUIContent($"Perfil '{p.displayName}' salvo em disco!"));
+                }
             })
             { text = "💾 Salvar Perfil no Disco" };
             saveBtn.style.marginTop = 8;
-            saveBtn.style.height = 26;
+            saveBtn.style.height = 28;
             _tuningProfileElement.Add(saveBtn);
+        }
+
+        private void BuildModeSpecificControls(PizzaIngredientVisualProfile prof)
+        {
+            switch (prof.placementMode)
+            {
+                case PizzaPlacementMode.Sliced:
+                {
+                    AddTuningIntSlider("Peças por Porção", prof.piecesPerPortion, 1, 20, v => prof.piecesPerPortion = v);
+                    AddTuningFloatSlider("Raio Mínimo", prof.minRadius, 0.00f, 0.16f, v => prof.minRadius = v);
+                    AddTuningFloatSlider("Raio Máximo", prof.maxRadius, 0.02f, 0.18f, v => prof.maxRadius = v);
+                    AddTuningFloatSlider("Raio de Ocupação", prof.occupancyRadius, 0.005f, 0.12f, v => prof.occupancyRadius = v);
+                    AddTuningFloatSlider("Distância Mínima", prof.minDistanceBetweenPieces, 0.005f, 0.15f, v => prof.minDistanceBetweenPieces = v);
+
+                    var scaleRangeField = new Vector2Field("Variação Escala (Min/Max)") { value = prof.scaleRange };
+                    scaleRangeField.RegisterValueChangedCallback(evt =>
+                    {
+                        var p = EnsureTuningProfilePersistent("Change Sliced Scale Range");
+                        if (p == null) return;
+                        p.scaleRange = evt.newValue;
+                        CommitProfileEdit(p);
+                    });
+                    _tuningProfileElement.Add(scaleRangeField);
+
+                    AddTuningFloatSlider("Altura Y", prof.yOffset, -0.02f, 0.06f, v => prof.yOffset = v);
+                    break;
+                }
+
+                case PizzaPlacementMode.Total:
+                {
+                    float displayScale = (prof.unitPrefab == null && prof.coatingScale < 0.5f && prof.coatingScale > 0.1f)
+                        ? 1.0f
+                        : prof.coatingScale;
+                    AddTuningFloatSlider("Espessura Camada (Passo Y)", prof.layerHeight, 0.001f, 0.04f, v => prof.layerHeight = v);
+                    AddTuningFloatSlider("Escala Cobertura", displayScale, 0.05f, 2.50f, v => prof.coatingScale = v);
+                    AddTuningFloatSlider("Altura / Escala Y", prof.thickness > 0.01f ? prof.thickness : 1.0f, 0.05f, 3.00f, v => prof.thickness = v);
+                    break;
+                }
+
+                case PizzaPlacementMode.Central:
+                {
+                    var centerOffsetField = new Vector3Field("Offset Centro XYZ") { value = prof.centerOffset };
+                    centerOffsetField.RegisterValueChangedCallback(evt =>
+                    {
+                        var p = EnsureTuningProfilePersistent("Change Center Offset");
+                        if (p == null) return;
+                        p.centerOffset = evt.newValue;
+                        CommitProfileEdit(p);
+                    });
+                    _tuningProfileElement.Add(centerOffsetField);
+
+                    var centerScaleField = new Vector3Field("Escala Central XYZ") { value = prof.centerScale };
+                    centerScaleField.RegisterValueChangedCallback(evt =>
+                    {
+                        var p = EnsureTuningProfilePersistent("Change Center Scale");
+                        if (p == null) return;
+                        p.centerScale = evt.newValue;
+                        CommitProfileEdit(p);
+                    });
+                    _tuningProfileElement.Add(centerScaleField);
+
+                    AddTuningFloatSlider("Altura Y Central", prof.centralYOffset, -0.02f, 0.06f, v => prof.centralYOffset = v);
+                    AddTuningFloatSlider("Raio Reservado", prof.reservedCenterRadius, 0.01f, 0.12f, v => prof.reservedCenterRadius = v);
+                    break;
+                }
+
+                case PizzaPlacementMode.Specific:
+                {
+                    var overlapToggle = new Toggle("Permitir Sobreposição Manual") { value = prof.allowManualOverlap };
+                    overlapToggle.RegisterValueChangedCallback(evt =>
+                    {
+                        var p = EnsureTuningProfilePersistent("Toggle Specific Overlap");
+                        if (p == null) return;
+                        p.allowManualOverlap = evt.newValue;
+                        CommitProfileEdit(p);
+                    });
+                    _tuningProfileElement.Add(overlapToggle);
+
+                    var actionsRow = new VisualElement { style = { flexDirection = FlexDirection.Row, marginTop = 4, marginBottom = 4 } };
+                    var addPoseBtn = new Button(() =>
+                    {
+                        var p = EnsureTuningProfilePersistent("Add Specific Pose");
+                        if (p == null) return;
+                        if (p.specificPoses == null) p.specificPoses = new List<SpecificPlacementPose>();
+                        p.specificPoses.Add(new SpecificPlacementPose
+                        {
+                            localPosition = new Vector3(0f, 0.02f, 0f),
+                            localRotationEuler = Vector3.zero,
+                            localScale = Vector3.one
+                        });
+                        CommitProfileEdit(p);
+                        RefreshProfileTuningUI();
+                    })
+                    { text = "➕ Adicionar Posição", style = { flexGrow = 1 } };
+                    actionsRow.Add(addPoseBtn);
+
+                    var captureBtn = new Button(() =>
+                    {
+                        CaptureSlicedToSpecificPoses(prof);
+                    })
+                    {
+                        text = "📋 Gerar Base Espalhada",
+                        tooltip = "Gera posições iniciais distribuídas na pizza para você ajustar manualmente uma por uma",
+                        style = { flexGrow = 1 }
+                    };
+                    actionsRow.Add(captureBtn);
+                    _tuningProfileElement.Add(actionsRow);
+
+                    if (prof.specificPoses == null || prof.specificPoses.Count == 0)
+                    {
+                        var emptyHint = new Label("Nenhuma posição manual cadastrada. Clique em '➕ Adicionar Posição' ou '📋 Gerar Base Espalhada'.");
+                        emptyHint.style.whiteSpace = WhiteSpace.Normal;
+                        emptyHint.style.fontSize = 11;
+                        emptyHint.style.color = Color.gray;
+                        _tuningProfileElement.Add(emptyHint);
+                    }
+                    else
+                    {
+                        for (int i = 0; i < prof.specificPoses.Count; i++)
+                        {
+                            int poseIdx = i;
+                            var poseBox = new VisualElement();
+                            poseBox.style.backgroundColor = new Color(0.16f, 0.16f, 0.18f);
+                            poseBox.style.paddingLeft = 6;
+                            poseBox.style.paddingRight = 6;
+                            poseBox.style.paddingTop = 4;
+                            poseBox.style.paddingBottom = 4;
+                            poseBox.style.marginBottom = 4;
+                            poseBox.style.borderTopLeftRadius = 4;
+                            poseBox.style.borderTopRightRadius = 4;
+                            poseBox.style.borderBottomLeftRadius = 4;
+                            poseBox.style.borderBottomRightRadius = 4;
+
+                            var poseHeader = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center } };
+                            poseHeader.Add(new Label($"Peça #{poseIdx + 1}") { style = { unityFontStyleAndWeight = FontStyle.Bold, flexGrow = 1, fontSize = 11 } });
+                            var rmBtn = new Button(() =>
+                            {
+                                var p = EnsureTuningProfilePersistent("Remove Specific Pose");
+                                if (p == null || poseIdx >= p.specificPoses.Count) return;
+                                p.specificPoses.RemoveAt(poseIdx);
+                                CommitProfileEdit(p);
+                                RefreshProfileTuningUI();
+                            })
+                            { text = "✕", style = { width = 22, color = new Color(1f, 0.45f, 0.45f) } };
+                            poseHeader.Add(rmBtn);
+                            poseBox.Add(poseHeader);
+
+                            var pPos = new Vector3Field("Posição XYZ") { value = prof.specificPoses[poseIdx].localPosition };
+                            pPos.RegisterValueChangedCallback(evt =>
+                            {
+                                var p = EnsureTuningProfilePersistent("Edit Specific Pose Position");
+                                if (p == null || poseIdx >= p.specificPoses.Count) return;
+                                var cur = p.specificPoses[poseIdx];
+                                cur.localPosition = evt.newValue;
+                                p.specificPoses[poseIdx] = cur;
+                                CommitProfileEdit(p);
+                            });
+                            poseBox.Add(pPos);
+
+                            var pRot = new Vector3Field("Rotação Euler") { value = prof.specificPoses[poseIdx].localRotationEuler };
+                            pRot.RegisterValueChangedCallback(evt =>
+                            {
+                                var p = EnsureTuningProfilePersistent("Edit Specific Pose Rotation");
+                                if (p == null || poseIdx >= p.specificPoses.Count) return;
+                                var cur = p.specificPoses[poseIdx];
+                                cur.localRotationEuler = evt.newValue;
+                                p.specificPoses[poseIdx] = cur;
+                                CommitProfileEdit(p);
+                            });
+                            poseBox.Add(pRot);
+
+                            var pScale = new Vector3Field("Escala XYZ") { value = prof.specificPoses[poseIdx].localScale };
+                            pScale.RegisterValueChangedCallback(evt =>
+                            {
+                                var p = EnsureTuningProfilePersistent("Edit Specific Pose Scale");
+                                if (p == null || poseIdx >= p.specificPoses.Count) return;
+                                var cur = p.specificPoses[poseIdx];
+                                cur.localScale = evt.newValue;
+                                p.specificPoses[poseIdx] = cur;
+                                CommitProfileEdit(p);
+                            });
+                            poseBox.Add(pScale);
+
+                            _tuningProfileElement.Add(poseBox);
+                        }
+                    }
+                    break;
+                }
+
+                case PizzaPlacementMode.Ring:
+                {
+                    AddTuningIntSlider("Peças no Anel", prof.piecesInRing, 1, 24, v => prof.piecesInRing = v);
+                    AddTuningFloatSlider("Raio do Anel", prof.ringRadius, 0.02f, 0.18f, v => prof.ringRadius = v);
+                    AddTuningFloatSlider("Ângulo Inicial (°)", prof.startAngleDegrees, 0f, 360f, v => prof.startAngleDegrees = v);
+                    AddTuningFloatSlider("Variação Angular (°)", prof.angleJitterDegrees, 0f, 30f, v => prof.angleJitterDegrees = v);
+                    AddTuningFloatSlider("Raio de Ocupação", prof.ringOccupancyRadius, 0.005f, 0.10f, v => prof.ringOccupancyRadius = v);
+                    AddTuningFloatSlider("Altura Y", prof.ringYOffset, -0.02f, 0.06f, v => prof.ringYOffset = v);
+                    break;
+                }
+
+                case PizzaPlacementMode.Scatter:
+                {
+                    AddTuningIntSlider("Densidade / Porção", prof.scatterDensity, 1, 50, v => prof.scatterDensity = v);
+                    AddTuningIntSlider("Orçamento Máx Peças", prof.maxPiecesBudget, 1, 80, v => prof.maxPiecesBudget = v);
+                    AddTuningFloatSlider("Escala da Peça", prof.scatterScale, 0.005f, 1.50f, v => prof.scatterScale = v);
+                    AddTuningFloatSlider("Espaçamento Mínimo", prof.minSpacing, 0.005f, 0.10f, v => prof.minSpacing = v);
+                    AddTuningFloatSlider("Altura Y", prof.scatterYOffset, -0.02f, 0.06f, v => prof.scatterYOffset = v);
+                    break;
+                }
+
+                case PizzaPlacementMode.None:
+                {
+                    var reasonField = new TextField("Motivo da Omissão") { value = prof.omissionReason ?? string.Empty };
+                    reasonField.RegisterValueChangedCallback(evt =>
+                    {
+                        var p = EnsureTuningProfilePersistent("Edit Omission Reason");
+                        if (p == null) return;
+                        p.omissionReason = evt.newValue;
+                        CommitProfileEdit(p);
+                    });
+                    _tuningProfileElement.Add(reasonField);
+                    break;
+                }
+            }
+        }
+
+        private void CaptureSlicedToSpecificPoses(PizzaIngredientVisualProfile prof)
+        {
+            var p = EnsureTuningProfilePersistent("Generate Specific Base Poses");
+            if (p == null) return;
+
+            var tempCatalog = ScriptableObject.CreateInstance<PizzaVisualCatalog>();
+            var tempProf = Instantiate(p);
+            tempProf.placementMode = PizzaPlacementMode.Sliced;
+            tempProf.unitPositionOffset = Vector3.zero;
+            tempProf.unitRotationEulerOffset = Vector3.zero;
+            tempProf.unitBaseScale = Vector3.one;
+            tempCatalog.profiles.Add(tempProf);
+
+            var surfaceMetrics = _previewPizzaRoot != null
+                ? PizzaSurfaceAnalyzer.Analyze(_previewPizzaRoot)
+                : PizzaSurfaceMetrics.Default;
+            var tempComp = new PizzaVisualComposition(
+                (ulong)VisualSeed,
+                2,
+                CookingStage.Uncooked,
+                0f,
+                0f,
+                new[] { new NetIngredientDto { DefinitionId = p.ingredientId, Stage = (byte)p.stage, Count = 1 } },
+                surfaceMetrics);
+
+            var generated = PizzaLayoutGenerator.Generate(tempComp, tempCatalog);
+            if (p.specificPoses == null) p.specificPoses = new List<SpecificPlacementPose>();
+            else p.specificPoses.Clear();
+
+            for (int i = 0; i < generated.Placements.Count; i++)
+            {
+                var pl = generated.Placements[i];
+                p.specificPoses.Add(new SpecificPlacementPose
+                {
+                    localPosition = pl.LocalPosition,
+                    localRotationEuler = pl.LocalRotation.eulerAngles,
+                    localScale = pl.LocalScale
+                });
+            }
+
+            DestroyImmediate(tempProf);
+            DestroyImmediate(tempCatalog);
+            CommitProfileEdit(p);
+            RefreshProfileTuningUI();
+        }
+
+        private void AddTuningFloatSlider(string label, float currentValue, float min, float max, Action<float> apply)
+        {
+            var slider = new Slider(label, min, max)
+            {
+                value = Mathf.Clamp(currentValue, min, max),
+                showInputField = true
+            };
+            slider.RegisterValueChangedCallback(evt =>
+            {
+                var p = EnsureTuningProfilePersistent($"Edit {label}");
+                if (p == null) return;
+                apply(evt.newValue);
+                CommitProfileEdit(p);
+            });
+            _tuningProfileElement.Add(slider);
+        }
+
+        private void AddTuningIntSlider(string label, int currentValue, int min, int max, Action<int> apply)
+        {
+            var slider = new SliderInt(label, min, max)
+            {
+                value = Mathf.Clamp(currentValue, min, max),
+                showInputField = true
+            };
+            slider.RegisterValueChangedCallback(evt =>
+            {
+                var p = EnsureTuningProfilePersistent($"Edit {label}");
+                if (p == null) return;
+                apply(evt.newValue);
+                CommitProfileEdit(p);
+            });
+            _tuningProfileElement.Add(slider);
         }
 
         private void UpdateMetricsLabel()
@@ -792,12 +1378,35 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
             objField.RegisterValueChangedCallback(evt =>
             {
                 OriginalIngredient = evt.newValue as IngredientDef;
+                if (OriginalIngredient != null && OriginalIngredient.preparedIngredient != null)
+                {
+                    ProcessedIngredient = OriginalIngredient.preparedIngredient;
+                }
                 RebuildActiveTabModels();
                 _viewport3DContainer?.MarkDirtyRepaint();
             });
             card.Add(objField);
 
-            var info = new Label("Visualização anatômica da matéria-prima antes do processamento (ex: Salame Inteiro, Peça de Queijo, Tomate Fresco).");
+            if (OriginalIngredient != null)
+            {
+                var rawPrefabField = new ObjectField("Modelo Bruto (Bancada/Mão)")
+                {
+                    objectType = typeof(GameObject),
+                    allowSceneObjects = false,
+                    value = OriginalIngredient.placeholderPrefab
+                };
+                rawPrefabField.RegisterValueChangedCallback(evt =>
+                {
+                    Undo.RecordObject(OriginalIngredient, "Set Raw Placeholder Prefab");
+                    OriginalIngredient.placeholderPrefab = evt.newValue as GameObject;
+                    EditorUtility.SetDirty(OriginalIngredient);
+                    RebuildActiveTabModels();
+                    _viewport3DContainer?.MarkDirtyRepaint();
+                });
+                card.Add(rawPrefabField);
+            }
+
+            var info = new Label("Visualização anatômica da matéria-prima antes do processamento (ex: Presunto Inteiro, Salame Inteiro, Peça de Queijo).");
             info.style.whiteSpace = WhiteSpace.Normal;
             info.style.color = Color.gray;
             info.style.marginTop = 6;
@@ -818,12 +1427,80 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
             objField.RegisterValueChangedCallback(evt =>
             {
                 ProcessedIngredient = evt.newValue as IngredientDef;
+                RefreshSidebarUI();
                 RebuildActiveTabModels();
                 _viewport3DContainer?.MarkDirtyRepaint();
             });
             card.Add(objField);
 
-            var info = new Label("Visualização da unidade processada (Fatia de Calabresa, Fatias de Cogumelo, Fiapos de Queijo Ralado).");
+            if (ProcessedIngredient != null)
+            {
+                var benchPrefabField = new ObjectField("Modelo Pote / Bancada")
+                {
+                    objectType = typeof(GameObject),
+                    allowSceneObjects = false,
+                    value = ProcessedIngredient.placeholderPrefab,
+                    tooltip = "Modelo exibido na bancada ou segurado na mão (ex: presunto_pote, prato de fatias)."
+                };
+                benchPrefabField.RegisterValueChangedCallback(evt =>
+                {
+                    Undo.RecordObject(ProcessedIngredient, "Set Processed Bench Prefab");
+                    ProcessedIngredient.placeholderPrefab = evt.newValue as GameObject;
+                    EditorUtility.SetDirty(ProcessedIngredient);
+                    RebuildActiveTabModels();
+                    _viewport3DContainer?.MarkDirtyRepaint();
+                });
+                card.Add(benchPrefabField);
+
+                var stage = ProcessedIngredient.requiresPrep ? ProcessingStage.Raw : ProcessingStage.Prepared;
+                var currentProf = PizzaVisualCatalog.Instance?.GetProfile(ProcessedIngredient.id, stage);
+                GameObject currentPizzaModel = ProcessedIngredient.pizzaVisualPrefab != null
+                    ? ProcessedIngredient.pizzaVisualPrefab
+                    : (currentProf != null ? currentProf.unitPrefab : null);
+
+                var pizzaPrefabField = new ObjectField("Modelo Posicionado na Pizza")
+                {
+                    objectType = typeof(GameObject),
+                    allowSceneObjects = false,
+                    value = currentPizzaModel,
+                    tooltip = "Modelo 3D colocado sobre a pizza (ex: presunto_pizza, fatia individual ou cobertura)."
+                };
+                pizzaPrefabField.RegisterValueChangedCallback(evt =>
+                {
+                    var newPrefab = evt.newValue as GameObject;
+                    Undo.RecordObject(ProcessedIngredient, "Set Processed Pizza Visual Prefab");
+                    ProcessedIngredient.pizzaVisualPrefab = newPrefab;
+                    EditorUtility.SetDirty(ProcessedIngredient);
+
+                    var persisted = PizzaVisualCatalog.EnsurePersistentProfileAsset(currentProf, ProcessedIngredient.id, stage, ProcessedIngredient);
+                    if (persisted != null)
+                    {
+                        persisted.unitPrefab = newPrefab;
+                        EditorUtility.SetDirty(persisted);
+                    }
+                    AssetDatabase.SaveAssets();
+                    PizzaVisualCatalog.Instance?.InvalidateCache();
+                    RebuildPizzaPreview();
+                    RebuildActiveTabModels();
+                    _viewport3DContainer?.MarkDirtyRepaint();
+                });
+                card.Add(pizzaPrefabField);
+
+                var previewModeToggle = new Toggle("Pré-visualizar Modelo da Pizza")
+                {
+                    value = _showPizzaModelInProcessedTab,
+                    tooltip = "Ativado: mostra o modelo usado sobre a pizza. Desativado: mostra o pote/prato usado na bancada."
+                };
+                previewModeToggle.RegisterValueChangedCallback(evt =>
+                {
+                    _showPizzaModelInProcessedTab = evt.newValue;
+                    RebuildActiveTabModels();
+                    _viewport3DContainer?.MarkDirtyRepaint();
+                });
+                card.Add(previewModeToggle);
+            }
+
+            var info = new Label("Configure separadamente o recipiente de bancada/mão (ex: pote) e o modelo posicionado sobre a pizza.");
             info.style.whiteSpace = WhiteSpace.Normal;
             info.style.color = Color.gray;
             info.style.marginTop = 6;
@@ -925,13 +1602,19 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
                 }
             }
 
-            if (OriginalIngredient == null)
+            if (OriginalIngredient == null || ProcessedIngredient == null)
             {
                 var guids = AssetDatabase.FindAssets("t:IngredientDef");
-                if (guids.Length > 0)
+                for (int i = 0; i < guids.Length; i++)
                 {
-                    string p = AssetDatabase.GUIDToAssetPath(guids[0]);
-                    OriginalIngredient = AssetDatabase.LoadAssetAtPath<IngredientDef>(p);
+                    var def = AssetDatabase.LoadAssetAtPath<IngredientDef>(AssetDatabase.GUIDToAssetPath(guids[i]));
+                    if (def == null) continue;
+                    if (OriginalIngredient == null && def.requiresPrep) OriginalIngredient = def;
+                    if (ProcessedIngredient == null && !def.requiresPrep && def.id >= 3) ProcessedIngredient = def;
+                }
+                if (OriginalIngredient != null && OriginalIngredient.preparedIngredient != null && ProcessedIngredient == null)
+                {
+                    ProcessedIngredient = OriginalIngredient.preparedIngredient;
                 }
             }
         }
@@ -1072,9 +1755,23 @@ namespace ScaryParty.Pizzeria.Editor.PizzaVisual
                 _previewItemB = new GameObject("ProcessedItemModel");
                 _previewItemB.hideFlags = HideFlags.HideAndDontSave;
 
-                if (ProcessedIngredient != null && ProcessedIngredient.placeholderPrefab != null)
+                GameObject chosenProcessedPrefab = null;
+                if (ProcessedIngredient != null)
                 {
-                    var inst = Instantiate(ProcessedIngredient.placeholderPrefab, _previewItemB.transform);
+                    var stage = ProcessedIngredient.requiresPrep ? ProcessingStage.Raw : ProcessingStage.Prepared;
+                    var prof = PizzaVisualCatalog.Instance?.GetProfile(ProcessedIngredient.id, stage);
+                    GameObject pizzaPrefab = ProcessedIngredient.pizzaVisualPrefab != null
+                        ? ProcessedIngredient.pizzaVisualPrefab
+                        : (prof != null ? prof.unitPrefab : null);
+
+                    chosenProcessedPrefab = _showPizzaModelInProcessedTab
+                        ? (pizzaPrefab != null ? pizzaPrefab : ProcessedIngredient.placeholderPrefab)
+                        : (ProcessedIngredient.placeholderPrefab != null ? ProcessedIngredient.placeholderPrefab : pizzaPrefab);
+                }
+
+                if (chosenProcessedPrefab != null)
+                {
+                    var inst = Instantiate(chosenProcessedPrefab, _previewItemB.transform);
                     inst.transform.localPosition = Vector3.zero;
                 }
                 else

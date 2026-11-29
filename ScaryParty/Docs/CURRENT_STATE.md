@@ -1,6 +1,6 @@
 # Estado Atual do Projeto — ScaryParty
 
-**Última Revisão:** 27/11/2026
+**Última Revisão:** 28/11/2026
 **Branch Atual:** `main` (`c9fccd25` + Trailer Studio offline)
 **Último Bloco Concluído:** **Correção, validação visual e gravação batch 1080p60 do Trailer Studio (`Assets/Piaaria/TrailerStudio/`): pacote `com.unity.recorder@5.1.8` instalado, `TrailerStudioRecorder` (`MediaEncoder` H.264 High 24 Mbps, 1920x1080 @ 60 FPS), correção de material URP em `Visual_PizzaBox`, assento em `RiderSeatAnchor` (`-0.36 m`), trava de piso interno (`FloorSurfaceWorldY`) e geração dos 21 clipes MP4 (`T01`–`T15` + 6 câmeras B) em `ScaryParty/Recordings/Trailer/`.**
 **Pipeline de Renderização:** Universal Render Pipeline (URP) com Cel Shading / Toon Shader
@@ -44,10 +44,11 @@
   - **Validação de Alcance Multislot:** `PizzeriaCommandHandler.IsStationWithinReach` expandido para verificar a posição exata do slot alvo, todos os slot anchors e os colliders da bancada (via ponto mais próximo), eliminando rejeições indevidas de distância (`> 6.5m`) em mesas e balcões modulares longos.
   - **Desobstrução de Raycast e Mira de Bancada:** `PlayerInteraction.HandleRaycast` ajustado para não truncar `maxReach` quando o colisor atingido pertencer a um interagível ou posto de trabalho (`StationWorkpostTarget`), permitindo que tábuas e ingredientes sem colisor sejam detectados; `ResolveInteractableFromHits` flexibilizado para resolver o slot mais próximo (até 2m) em estações vinculadas a 3D em vez de bloquear com `blockedByBoundStationBody`.
   - **Redirecionamento Inteligente de Slots e Prompts:** `StationView.TryPickOrPlace`, `StationView.InteractPrompt` e `PrepStation.InteractPrompt` agora redirecionam ações de coleta `[E]` ou montagem `[F]` para slots ocupados da mesma bancada caso o cursor esteja ligeiramente deslocado sobre um slot vazio.
-  - **Liberação Confiável do Bloqueio de Câmera [F]:** `PlayerInteraction.UpdateTrackedWork` detecta a remoção do slot de `StationSlots` no término do processo no servidor, liberando imediatamente o look lock e o estado de trabalho sem prender o jogador.
+  - **Liberação Confiável do Bloqueio de Câmera [F] & Blindagem de Interação [E] em Build:** `PlayerInteraction` protege leituras legadas sob `ENABLE_LEGACY_INPUT_MANAGER`, restaura cursor lock ao clicar na janela (`GameplayInputGate.TryRelockGameplayCursor`), `ManagementBoardStation` reabre a preparação em `PreparingNextNight`, singletons de comandos ignoram `__City__` estático e `Assets/Piaaria/DefaultNetworkPrefabs.asset` está sincronizado com os 26 prefabs de rede.
 - **Geração da Cidade:** Construção procedural determinística através de `DefaultCityConfig.asset` e seed compartilhada em rede.
 - **Minimapa:** Rastreamento dinâmico da câmera do jogador com culling mask apropriada.
-- **Ferramentas de Menu:** Organização de itens de menu conforme padrão `unity-tools-menu-organization` (incluindo `Game Feel Studio` em `Wizards/Visuals`).
+- **Ferramentas de Menu & Pizza Studio 2.0:** Organização sob `Tools/Scary Party/` (`unity-tools-menu-organization`); `PizzaVisualPreviewWindow` (`Pizza Studio 2.0`), `IngredientUnifiedEditor`, `IngredientDef.pizzaVisualPrefab` e `PizzaVisualCatalog` integrados e sincronizados com persistência em `Resources/PizzaVisualCatalog.asset`, campos 3D (`unitPrefab`, escala/rotação/offset) e controles completos para todos os modos de `PizzaPlacementMode`.
+
 - **Sistema de Game Feel e Animações Cartoon (`Presentation/Feedback`, `Editor/GameFeel`, `UI/Piaria`):**
   - Arquitetura desacoplada da lógica de rede (`GameFeelTypes`, `GameFeelSettings`, `GameFeelProfile`, `GameFeelVisualPivot`, `GameFeelPresenter`, `GameFeelNetworkBridge`) com presets `Suave`/`Cartoon`/`Sloppy`/`Reduzido`, sincronização com `UIToolkitTweenService.ReduceMotion` e janela `Game Feel Studio`.
   - Pivôs cosméticos isolados em `ItemVisualWrapper` (`PosePivot -> CosmeticPivot -> VisualInstance`), animações por processo em `KitchenProcessEffects` e `PizzaVisualComposer`, proteção contra concorrência em `OvenTransferVisualizer` e pulso seguro de forno em `OvenStation`.

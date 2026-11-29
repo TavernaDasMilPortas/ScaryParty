@@ -18,31 +18,10 @@ namespace ScaryParty.Navigation.Urban
             path = new NavMeshPath();
             int pedestrianMask = NavigationRegion.GetPedestrianAreaMask();
 
-            if (!NavMesh.SamplePosition(start, out NavMeshHit startHit, 3.0f, pedestrianMask))
-            {
-                if (!NavMesh.SamplePosition(start, out startHit, 3.0f, NavMesh.AllAreas))
-                    return false;
-            }
-
-            if (!NavMesh.SamplePosition(destination, out NavMeshHit destHit, 3.0f, pedestrianMask))
-            {
-                if (!NavMesh.SamplePosition(destination, out destHit, 3.0f, NavMesh.AllAreas))
-                    return false;
-            }
-
-            if (NavMesh.CalculatePath(startHit.position, destHit.position, pedestrianMask, path))
-            {
-                if (path.status == NavMeshPathStatus.PathComplete)
-                    return true;
-            }
-
-            // Fallback to all areas if strict pedestrian areas cannot connect
-            if (NavMesh.CalculatePath(startHit.position, destHit.position, NavMesh.AllAreas, path))
-            {
-                return path.status == NavMeshPathStatus.PathComplete;
-            }
-
-            return false;
+            return NavigationWorldManager.TrySampleNear(start, out var startHit, 1f, pedestrianMask) &&
+                NavigationWorldManager.TrySampleNear(destination, out var destHit, 1f, pedestrianMask) &&
+                NavMesh.CalculatePath(startHit.position, destHit.position, pedestrianMask, path) &&
+                path.status == NavMeshPathStatus.PathComplete;
         }
 
         public static PedestrianCrossing FindNearestCrosswalk(Vector3 position, IReadOnlyList<PedestrianCrossing> crossings, float maxRadius = 30f)

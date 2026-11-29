@@ -32,7 +32,9 @@ namespace ScaryParty.Navigation.Core
 
             report.TotalBuildings = buildings.Count;
             bool hasPizzeria = pizzeriaEntrance != Vector3.zero;
-            report.PizzeriaReachable = hasPizzeria && NavMesh.SamplePosition(pizzeriaEntrance, out _, 2.5f, NavMesh.AllAreas);
+            int mask = NavigationRegion.GetPedestrianAreaMask();
+            NavMeshHit pizzeriaHit = default;
+            report.PizzeriaReachable = hasPizzeria && NavigationWorldManager.TrySampleNear(pizzeriaEntrance, out pizzeriaHit, 1.25f, mask);
 
             NavMeshPath path = new NavMeshPath();
 
@@ -41,8 +43,8 @@ namespace ScaryParty.Navigation.Core
                 var b = buildings[i];
                 if (b == null) continue;
 
-                Vector3 entrance = b.entrancePosition;
-                if (!NavMesh.SamplePosition(entrance, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+                Vector3 entrance = b.sidewalkApproachAnchor != null ? b.sidewalkApproachAnchor.position : b.entrancePosition;
+                if (!NavigationWorldManager.TrySampleNear(entrance, out NavMeshHit hit, 1.25f, mask))
                 {
                     report.DisconnectedEntrances++;
                     continue;
@@ -52,7 +54,7 @@ namespace ScaryParty.Navigation.Core
 
                 if (hasPizzeria)
                 {
-                    if (NavMesh.CalculatePath(hit.position, pizzeriaEntrance, NavMesh.AllAreas, path) &&
+                    if (report.PizzeriaReachable && NavMesh.CalculatePath(hit.position, pizzeriaHit.position, mask, path) &&
                         path.status == NavMeshPathStatus.PathComplete)
                     {
                         report.ReachableEntrancesToPizzeria++;

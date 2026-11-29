@@ -64,4 +64,28 @@ MonoBehaviour:
   - bonePath: Armature/central/hip.r/leg1.r/leg2.r
     tailLocal: {x: -0.0000000270778, y: 0.20198008, z: -0.00000007124618}
     source: 2
-  sockets: []
+  sockets:
+  - socketName: RightHandGrip
+    bonePath: Armature/central/chest/shoulder.r/arm1.r/arm2.r
+    localPosition: {x: 0.00000020116568, y: 0.2617589, z: 0.000000033921935}
+  - socketName: RightHandGrip
+    bonePath: Armature/central/chest/shoulder.l/arm1.l/arm2.l
+    localPosition: {x: -0.00000020116568, y: 0.2617589, z: 0.000000033921935}
+  defaultRightHand:
+    enabled: 0
+    bonePath: 
+    endpoint: 0
+    tailLocal: {x: 0, y: 0, z: 0}
+    customLocal: {x: 0, y: 0, z: 0}
+    endpointProfile: {fileID: 0}
+    useSharedTail: 0
+    socketName: 
+  defaultLeftHand:
+    enabled: 0
+    bonePath: 
+    endpoint: 0
+    tailLocal: {x: 0, y: 0, z: 0}
+    customLocal: {x: 0, y: 0, z: 0}
+    endpointProfile: {fileID: 0}
+    useSharedTail: 0
+    socketName: 

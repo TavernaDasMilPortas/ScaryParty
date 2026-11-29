@@ -33,6 +33,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             tree.Add("Estúdios/Pizzaria modular",new ModularPage());
             tree.Add("Configuração/Noites, loja e clientes",new BalancePage());
             tree.Add("Diagnóstico",new DiagnosticsPage());
+            tree.Add("Diagnóstico/Navegação",new NavigationPage());
             return tree;
         }
         public class Home
@@ -73,6 +74,11 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             [Title("Balanceamento"), InfoBox("Use os editores específicos para entradas internas de catálogos, votação e loja.")]
             [Button("Eventos, loja e balanceamento",ButtonSizes.Large)] private void Shop()=>PizzeriaEventsShopBalancingWizard.OpenWindow();
             [Button("Clientes e traços")] private void Clients()=>CustomerTraitWizard.ShowWindow();
+        }
+        public class NavigationPage
+        {
+            [Title("Navegação procedural"), InfoBox("Bake único com fontes urbanas e internas separadas. Gere a cidade antes de auditar.")]
+            [Button("Abrir validador de navegação",ButtonSizes.Large)] private void Open()=>ScaryParty.City.Editor.CityNavigationValidatorWindow.OpenWindow();
         }
         public class DiagnosticsPage
         {
@@ -214,7 +220,30 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                 using(new EditorGUI.DisabledScope(prop.name=="id"))
                     DrawProperty(prop);
             }
-            if (so.ApplyModifiedProperties()) PizzeriaContentStudioSession.NotifySessionChanged();
+            if (so.ApplyModifiedProperties())
+            {
+                if (Selected is IngredientDef editedIng)
+                {
+                    var stage = editedIng.requiresPrep
+                        ? ScaryParty.Pizzeria.Domain.Types.ProcessingStage.Raw
+                        : ScaryParty.Pizzeria.Domain.Types.ProcessingStage.Prepared;
+                    var existingProf = PizzaVisualCatalog.Instance.FindConfiguredProfile(editedIng.id, stage);
+                    if (existingProf != null && existingProf.unitPrefab != editedIng.pizzaVisualPrefab)
+                    {
+                        existingProf.unitPrefab = editedIng.pizzaVisualPrefab;
+                        EditorUtility.SetDirty(existingProf);
+                    }
+                    PizzaVisualCatalog.Instance.InvalidateCache();
+                    PizzaVisualPreviewWindow.NotifyProfileChanged();
+                }
+                else if (Selected is PizzaIngredientVisualProfile editedPizzaProf)
+                {
+                    PizzaVisualCatalog.SyncPizzaPrefabWithIngredientDef(editedPizzaProf.ingredientId, editedPizzaProf.unitPrefab);
+                    PizzaVisualCatalog.Instance.InvalidateCache();
+                    PizzaVisualPreviewWindow.NotifyProfileChanged();
+                }
+                PizzeriaContentStudioSession.NotifySessionChanged();
+            }
         }
         private static void DrawProperty(SerializedProperty prop)
         {
