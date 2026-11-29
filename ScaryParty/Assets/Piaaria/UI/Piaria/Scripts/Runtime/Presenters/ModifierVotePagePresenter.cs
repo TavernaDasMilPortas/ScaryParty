@@ -18,6 +18,9 @@ namespace ScaryParty.UI.Piaria.Presenters
         private readonly Label _subtitle;
         private readonly VisualElement _cardsRow;
         private readonly List<VisualElement> _cardElements = new List<VisualElement>(3);
+        private readonly List<string> _ids = new List<string>(3);
+        private string _lastVote = string.Empty;
+        private bool _bound;
 
         public ModifierVotePagePresenter(VisualElement pageRoot)
         {
@@ -49,8 +52,52 @@ namespace ScaryParty.UI.Piaria.Presenters
             string localVoteId = FindLocalPlayerVote(net, category);
             bool isLocked = net.RunState.Value.IntermissionStage >= (byte)IntermissionStage.Locked;
 
+            var ids = new List<string>(3);
+            for (int i = 0; i < net.RunVoteOptions.Count; i++)
+                if (net.RunVoteOptions[i].Category == (byte)category) ids.Add(net.RunVoteOptions[i].OptionId.ToString());
+            bool same = _bound && ids.Count == _ids.Count;
+            for (int i = 0; same && i < ids.Count; i++) same = ids[i] == _ids[i];
+            if (same)
+            {
+                for (int i = 0, index = 0; i < net.RunVoteOptions.Count; i++)
+                {
+                    var opt = net.RunVoteOptions[i];
+                    if (opt.Category != (byte)category) continue;
+                    var card = _cardElements[index++];
+                    string id = opt.OptionId.ToString();
+                    bool selected = localVoteId == id;
+                    card.EnableInClassList("modifier-card-selected", selected);
+                    var button = card.Q<Button>("vote-button");
+                    button.text = selected ? "VOTADO ✓" : "VOTAR";
+                    button.EnableInClassList("modifier-card-btn-selected", selected);
+                    button.SetEnabled(!isLocked);
+                    var tickets = card.Q<Label>("vote-tickets");
+                    string count = $"{opt.VoteCount} bilhete(s)";
+                    if (tickets.text != count)
+                    {
+                        tickets.text = count;
+                        UIToolkitTweenService.PulseBadge(tickets);
+                        NightIntermissionFeelBridge.Play(NightUIFeedbackId.VoteTicketUpdate, FeedbackPriority.Low);
+                    }
+                    card.Q<Label>("vote-title").text = opt.Title.ToString();
+                    card.Q<Label>("vote-desc").text = opt.Description.ToString();
+                    card.Q<Label>("vote-tag").text = opt.DurationTag.ToString();
+                    if (selected && _lastVote != localVoteId)
+                    {
+                        UIToolkitTweenService.SelectCardPulse(card, 1.035f);
+                        NightIntermissionFeelBridge.Play(category == RunModifierKind.Hindrance ? NightUIFeedbackId.HindranceCardSelect : NightUIFeedbackId.OpportunityCardSelect, FeedbackPriority.Normal);
+                    }
+                }
+                _lastVote = localVoteId;
+                return;
+            }
+            UIToolkitTweenService.KillTweensRecursive(_cardsRow);
             _cardsRow.Clear();
             _cardElements.Clear();
+            _ids.Clear();
+            _ids.AddRange(ids);
+            _lastVote = localVoteId;
+            _bound = true;
 
             for (int i = 0; i < net.RunVoteOptions.Count; i++)
             {
@@ -68,41 +115,39 @@ namespace ScaryParty.UI.Piaria.Presenters
                 top.AddToClassList("modifier-card-top");
                 var iconLbl = new Label(icons != null ? icons.ResolveSymbol(optionId, category) : "★");
                 iconLbl.AddToClassList("modifier-card-icon");
-                var tagLbl = new Label(opt.DurationTag.ToString());
+                var tagLbl = new Label(opt.DurationTag.ToString()) { name = "vote-tag" };
                 tagLbl.AddToClassList("modifier-card-tag");
                 top.Add(iconLbl);
                 top.Add(tagLbl);
 
                 var body = new VisualElement();
-                var titleLbl = new Label(opt.Title.ToString());
+                var titleLbl = new Label(opt.Title.ToString()) { name = "vote-title" };
                 titleLbl.AddToClassList("modifier-card-title");
-                var descLbl = new Label(opt.Description.ToString());
+                var descLbl = new Label(opt.Description.ToString()) { name = "vote-desc" };
                 descLbl.AddToClassList("modifier-card-desc");
                 body.Add(titleLbl);
                 body.Add(descLbl);
 
                 var footer = new VisualElement();
                 footer.AddToClassList("modifier-card-footer");
-                var ticketsLbl = new Label($"{opt.VoteCount} bilhete(s)");
+                var ticketsLbl = new Label($"{opt.VoteCount} bilhete(s)") { name = "vote-tickets" };
                 ticketsLbl.AddToClassList("modifier-card-tickets");
 
                 var voteBtn = new Button(() =>
                 {
-                    if (isLocked)
+                    if (net.RunState.Value.IntermissionStage >= (byte)IntermissionStage.Locked)
                     {
                         UIToolkitTweenService.ShakeReject(card, theme != null ? theme.errorShakePixels : 6f);
                         NightIntermissionFeelBridge.Play(NightUIFeedbackId.ErrorShake, FeedbackPriority.High);
                         return;
                     }
 
-                    UIToolkitTweenService.SelectCardPulse(card, theme != null ? theme.impactScale : 1.04f);
-                    NightIntermissionFeelBridge.Play(
-                        category == RunModifierKind.Hindrance ? NightUIFeedbackId.HindranceCardSelect : NightUIFeedbackId.OpportunityCardSelect,
-                        FeedbackPriority.Normal);
+                    NightIntermissionFeelBridge.Play(NightUIFeedbackId.CardPress, FeedbackPriority.Low);
 
                     PizzeriaCommandHandler.Instance?.CastRunCategoryVoteServerRpc((byte)category, new FixedString64Bytes(optionId));
                 })
                 {
+                    name = "vote-button",
                     text = isSelected ? "VOTADO ✓" : "VOTAR"
                 };
                 voteBtn.AddToClassList("modifier-card-btn");
@@ -115,6 +160,10 @@ namespace ScaryParty.UI.Piaria.Presenters
                 card.Add(top);
                 card.Add(body);
                 card.Add(footer);
+                var frame = new VisualElement { pickingMode = PickingMode.Ignore };
+                frame.AddToClassList("intermission-frame");
+                card.Add(frame);
+                UIToolkitTweenService.BindInteractiveFeedback(voteBtn, 1.008f, 0.97f);
 
                 card.RegisterCallback<PointerEnterEvent>(_ =>
                 {

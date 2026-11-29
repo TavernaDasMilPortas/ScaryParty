@@ -1,314 +1,69 @@
-/* ========================================================
-   P.I.A.R.I.A — Sala de Espera (Prancheta 4 + Editor Lado a Lado)
-   ======================================================== */
-
-.ready-room-bg {
-    background-color: var(--color-bg-peach);
-    padding: 16px 24px 18px 24px;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-}
-
-.ready-top-section {
-    width: 100%;
-    max-width: 1460px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    flex-shrink: 0;
-}
-
-.waiting-title-art {
-    width: 300px;
-    height: 52px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.room-code-banner {
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    background-color: var(--color-paper-light);
-    border-color: var(--color-border-brown);
-    border-width: 3px;
-    border-radius: 10px;
-    padding: 6px 14px;
-}
-
-.room-code-text {
-    font-size: 18px;
-    -unity-font-style: bold;
-    color: var(--color-text-dark);
-    margin-right: 12px;
-}
-
-.btn-copy-code {
-    font-size: 15px;
-    padding: 6px 14px;
-}
-
-/* Scroll e Layout de Dois Blocos */
-.ready-main-scroll {
-    width: 100%;
-    max-width: 1460px;
-    flex-grow: 1;
-}
-
-.ready-main-scroll > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
-    flex-grow: 1;
-    justify-content: center;
-    align-items: center;
-}
-
-.ready-two-columns {
-    width: 100%;
-    max-height: 700px;
-    flex-grow: 1;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    justify-content: center;
-}
-
-.ready-profile-wrapper {
-    position: relative;
-    width: 340px;
-    min-width: 290px;
-    max-width: 365px;
-    flex-shrink: 0;
-    margin-right: 14px;
-}
-
-.ready-profile-wrapper > .profile-editor-column {
-    flex-grow: 1;
-    height: 100%;
-}
-
-.ready-right-panel {
-    flex-grow: 1;
-    flex-basis: 0;
-    min-width: 560px;
-    flex-direction: column;
-    justify-content: space-between;
-    background-color: var(--color-paper-light);
-    border-color: var(--color-border-brown);
-    border-width: 4px;
-    border-radius: 12px;
-    padding: 14px 16px;
-}
-
-/* 4 Cartões */
-.four-cards-row {
-    flex-grow: 1;
-    width: 100%;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: stretch;
-    margin-bottom: 10px;
-}
-
-.player-slot-card {
-    flex-grow: 1;
-    flex-shrink: 1;
-    flex-basis: 0;
-    min-width: 145px;
-    max-width: 255px;
-    min-height: 300px;
-    margin: 4px 6px;
-    border-color: var(--color-border-brown);
-    border-width: 3px;
-    border-radius: 12px;
-    padding: 12px;
-    justify-content: space-between;
-    align-items: center;
-    background-color: var(--color-surface-card);
-    -unity-background-scale-mode: stretch-to-fill;
-}
-
-.card-content-occupied {
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.player-name-ribbon {
-    width: 100%;
-    min-height: 44px;
-    padding: 4px 8px;
-    justify-content: center;
-    align-items: center;
-    -unity-background-scale-mode: stretch-to-fill;
-}
-
-.player-name-text {
-    font-size: 16px;
-    -unity-font-style: bold;
-    color: var(--color-text-dark);
-    -unity-text-align: middle-center;
-    white-space: normal;
-}
-
-.card-avatar-box {
-    width: 135px;
-    height: 145px;
-    background-color: var(--color-paper-dark);
-    border-color: var(--color-border-brown);
-    border-width: 2.5px;
-    border-radius: 10px;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    overflow: hidden;
-}
-
-.card-preview-rt {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 8px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.avatar-color-swatch {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 24px;
-    height: 24px;
-    border-radius: 12px;
-    border-width: 2px;
-    border-color: var(--color-border-brown);
-}
-
-.avatar-fallback-icon {
-    font-size: 20px;
-    -unity-font-style: bold;
-    color: var(--color-text-dark);
-    -unity-text-align: middle-center;
-}
-
-.player-role-text {
-    font-size: 15px;
-    -unity-font-style: bold;
-    color: var(--color-text-muted);
-    -unity-text-align: middle-center;
-}
-
-.player-status-tag {
-    font-size: 15px;
-    -unity-font-style: bold;
-    padding: 7px 12px;
-    border-radius: 8px;
-    width: 94%;
-    -unity-text-align: middle-center;
-}
-
-.status-ready {
-    color: #1B5E20;
-    background-color: #C8E6C9;
-    border-color: #2E7D32;
-    border-width: 2px;
-}
-
-.status-waiting {
-    color: #E65100;
-    background-color: #FFE0B2;
-    border-color: #EF6C00;
-    border-width: 2px;
-}
-
-/* Vaga Vazia */
-.card-content-empty {
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.65;
-    border-width: 2px;
-    border-color: var(--color-border-brown-light);
-    border-radius: 10px;
-    padding: 10px;
-}
-
-.empty-plus-icon {
-    font-size: 38px;
-    color: var(--color-text-muted);
-    margin-bottom: 4px;
-}
-
-.empty-slot-text {
-    font-size: 17px;
-    -unity-font-style: bold;
-    color: var(--color-text-dark);
-}
-
-.empty-subtext {
-    font-size: 14px;
-    color: var(--color-text-muted);
-    -unity-text-align: middle-center;
-}
-
-/* Barra de Ações Inferior */
-.ready-actions-bar {
-    width: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    min-height: 54px;
-    margin-top: 6px;
-}
-
-.btn-action-ready,
-.btn-action-start,
-.btn-action-leave {
-    flex-grow: 1;
-    min-width: 180px;
-    height: 48px;
-    margin: 4px 6px;
-}
-
-/* Responsividade: Compacta (1280x720 / 1366x768) => empilha blocos e cards em 2x2 */
-.layout-compact.ready-room-bg {
-    padding: 10px 14px 12px 14px;
-}
-
-.layout-compact .ready-two-columns {
-    flex-wrap: wrap;
-    max-height: none;
-    align-items: flex-start;
-}
-
-.layout-compact .four-cards-row {
-    flex-wrap: wrap;
-}
-
-.layout-compact .ready-profile-wrapper {
-    width: 100%;
-    max-width: 520px;
-    margin-right: 0;
-    margin-bottom: 12px;
-}
-
-.layout-compact .ready-right-panel {
-    width: 100%;
-    min-width: 0;
-}
-
-.layout-compact .player-slot-card {
-    flex-basis: 44%;
-    max-width: 48%;
-    min-height: 260px;
-}
-
-.layout-wide .ready-two-columns {
-    max-width: 1460px;
-    align-self: center;
-}
+#ReadyRoomRoot { background-color:#f9d9cb; }
+#ReadyRoomRoot #LobbyBoard { position:absolute; width:1920px; height:1080px; transform-origin:0% 0%; }
+#ReadyRoomRoot .board-item { position:absolute; margin:0; padding:0; border-width:0; border-radius:0; background-color:transparent; -unity-background-scale-mode:stretch-to-fill; }
+#ReadyRoomRoot .ready-meta { font-size:18px; color:#80513b; margin:0; }
+#ReadyRoomRoot .ready-room-name { font-size:30px; color:#392017; margin:0; }
+#ReadyRoomRoot .ready-code { font-size:29px; color:#392017; margin:0; }
+#ReadyRoomRoot #CodeBox { background-color:#ffecd4; border-width:3px; border-color:#512b1b; padding:9px 14px; }
+#ReadyRoomRoot .ready-counter { font-size:20px; color:#6f472f; }
+#ReadyRoomRoot #ReadyCount { -unity-text-align:middle-right; }
+#ReadyRoomRoot #Slots { flex-direction:column; justify-content:space-between; }
+#ReadyRoomRoot .ready-slot { height:98px; flex-shrink:0; flex-direction:row; align-items:center; padding-left:24px; padding-right:25px; -unity-background-scale-mode:stretch-to-fill; }
+#ReadyRoomRoot .ready-paint { width:53px; height:45px; margin-right:15px; flex-shrink:0; -unity-background-scale-mode:scale-to-fit; }
+#ReadyRoomRoot .ready-person { flex-grow:1; flex-basis:0; min-width:0; margin-right:15px; }
+#ReadyRoomRoot .ready-name { font-size:22px; color:#392017; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#ReadyRoomRoot .ready-role { font-size:15px; color:#86553a; margin:5px 0 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#ReadyRoomRoot .ready-status { width:154px; height:58px; margin:0; flex-shrink:0; font-size:0; -unity-background-scale-mode:stretch-to-fill; }
+#ReadyRoomRoot #ReadyFillClip { position:absolute; left:0; top:0; height:40px; width:0%; overflow:hidden; }
+#ReadyRoomRoot #ReadyFillArt { position:absolute; left:0; top:0; width:504px; height:40px; background-image:url("ReadyArt/capacityFull.png"); -unity-background-scale-mode:stretch-to-fill; }
+#ReadyRoomRoot #ReadyProgressText { position:absolute; left:0; right:0; top:0; bottom:0; margin:0; color:#fff7e9; font-size:22px; -unity-text-outline-width:1.5px; -unity-text-outline-color:#392017; -unity-text-align:middle-center; }
+#ReadyRoomRoot #BtnReady.is-ready { background-image:url("ReadyArt/cancelRed.png"); }
+#ReadyRoomRoot #BtnStartGame:disabled { opacity:0.48; }
+#ReadyRoomRoot #HostLaunchConfigPanel { flex-direction:column; }
+#ReadyRoomRoot .ready-field-label { font-size:21px; color:#392017; margin:0 0 4px 0; }
+#ReadyRoomRoot .ready-field { height:43px; margin:0 0 7px 0; }
+#ReadyRoomRoot .ready-field .unity-base-field__input { background-color:#ffecd4; border-color:#512b1b; border-width:2px; border-radius:0; font-size:20px; color:#392017; padding-left:9px; }
+#ReadyRoomRoot .ready-helper { font-size:16px; color:#75492e; margin:0 0 5px 0; white-space:normal; }
+#ReadyRoomRoot .ready-separator { height:2px; background-color:#996448; margin:6px 0; }
+#ReadyRoomRoot .ready-tutorial { flex-direction:row; align-items:center; justify-content:space-between; height:43px; }
+#ReadyRoomRoot #TutorialButton { width:89px; height:39px; border-width:0; margin:0; padding:0; background-color:transparent; background-image:url("ReadyArt/toggleNo.png"); -unity-background-scale-mode:stretch-to-fill; }
+#ReadyRoomRoot #TutorialButton.tutorial-on { background-image:url("ReadyArt/toggleYes.png"); }
+#ReadyRoomRoot #StartHint { -unity-text-align:middle-center; }
+#ReadyRoomRoot #ExitOverlay { display:none; position:absolute; left:0; right:0; top:0; bottom:0; background-color:rgba(51,32,22,0.6); justify-content:center; align-items:center; }
+#ReadyRoomRoot #ExitOverlay.is-open { display:flex; }
+#ReadyRoomRoot #ExitBox { width:760px; height:350px; background-image:url("ReadyArt/dialogBox.png"); -unity-background-scale-mode:stretch-to-fill; }
+#ReadyRoomRoot #ExitTitle { position:absolute; left:68px; top:35px; width:624px; height:70px; background-image:url("ReadyArt/exitTitle.png"); -unity-background-scale-mode:scale-to-fit; }
+#ReadyRoomRoot #ExitMessage { position:absolute; left:50px; right:50px; top:130px; height:75px; font-size:23px; color:#392017; -unity-text-align:middle-center; white-space:normal; }
+#ReadyRoomRoot #ExitNo,#ReadyRoomRoot #ExitYes { position:absolute; top:230px; width:290px; height:80px; border-width:0; background-color:transparent; -unity-background-scale-mode:scale-to-fit; margin:0; padding:0; }
+#ReadyRoomRoot #ExitNo { left:76px; background-image:url("ReadyArt/modalNo.png"); }
+#ReadyRoomRoot #ExitYes { right:76px; background-image:url("ReadyArt/modalYes.png"); }
+#LobbyBoard #BtnLeaveRoom { left:31px; top:27px; width:77px; height:78px; background-image:url("LobbyArt/Back.png"); }
+#LobbyBoard #TitleWaitingRoom { left:651px; top:51px; width:618px; height:96px; background-image:url("ReadyArt/title.png"); }
+#LobbyBoard #RoomMeta { left:128px; top:56px; width:480px; height:95px;  }
+#LobbyBoard #CodeBox { left:1320px; top:65px; width:500px; height:80px;  }
+#LobbyBoard #BtnCopyCode { left:330px; top:18px; width:154px; height:42px; background-image:url("ReadyArt/copyButton.png"); }
+#LobbyBoard #ReadyCard { left:665px; top:215px; width:590px; height:791px; background-image:url("LobbyArt/RoomsPanel.png"); }
+#LobbyBoard #GameCard { left:1263px; top:215px; width:591px; height:791px; background-image:url("LobbyArt/ConnectPanel.png"); }
+#LobbyBoard #TeamHeader { left:702px; top:251px; width:516px; height:84px; background-image:url("ReadyArt/headerTeam.png"); }
+#LobbyBoard #GameHeader { left:1297px; top:251px; width:522px; height:84px; background-image:url("ReadyArt/headerGame.png"); }
+#LobbyBoard #HeadCount { left:704px; top:344px; width:260px; height:34px;  }
+#LobbyBoard #ReadyCount { left:960px; top:344px; width:256px; height:34px;  }
+#LobbyBoard #Slots { left:702px; top:390px; width:516px; height:432px;  }
+#LobbyBoard #ReadyProgress { left:708px; top:831px; width:504px; height:40px; background-image:url("ReadyArt/capacityEmpty.png"); }
+#LobbyBoard #BtnReady { left:716px; top:882px; width:488px; height:90px; background-image:url("ReadyArt/ready.png"); }
+#LobbyBoard #HostLaunchConfigPanel { left:1303px; top:356px; width:510px; height:480px;  }
+#LobbyBoard #StartHint { left:1304px; top:841px; width:510px; height:35px;  }
+#LobbyBoard #BtnStartGame { left:1315px; top:882px; width:488px; height:90px; background-image:url("ReadyArt/start.png"); }
+#ReadyRoomRoot .row-0 { background-image:url("ReadyArt/row0.png"); }
+#ReadyRoomRoot .row-1 { background-image:url("ReadyArt/row1.png"); }
+#ReadyRoomRoot .row-2 { background-image:url("ReadyArt/row2.png"); }
+#ReadyRoomRoot .row-3 { background-image:url("ReadyArt/row3.png"); }
+#ReadyRoomRoot .paint-0 { background-image:url("ReadyArt/paint0.png"); }
+#ReadyRoomRoot .paint-1 { background-image:url("ReadyArt/paint1.png"); }
+#ReadyRoomRoot .paint-2 { background-image:url("ReadyArt/paint2.png"); }
+#ReadyRoomRoot .paint-3 { background-image:url("ReadyArt/paint3.png"); }
+#ReadyRoomRoot .paint-4 { background-image:url("ReadyArt/paint4.png"); }
+#ReadyRoomRoot .paint-free { background-image:url("ReadyArt/paintFree.png"); }
+#ReadyRoomRoot .ready-status.status-ready { background-image:url("ReadyArt/statusReady.png"); background-color:transparent; border-width:0; }
+#ReadyRoomRoot .ready-status.status-waiting { background-image:url("ReadyArt/statusWaiting.png"); background-color:transparent; border-width:0; }
+#ReadyRoomRoot .ready-status.status-free { background-image:url("ReadyArt/statusFree.png"); background-color:transparent; border-width:0; }

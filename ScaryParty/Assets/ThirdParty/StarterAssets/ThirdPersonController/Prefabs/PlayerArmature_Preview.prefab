@@ -52,6 +52,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerArmature_Preview
       objectReference: {fileID: 0}
+<<<<<<< HEAD
+=======
     - target: {fileID: 8182124140172555713, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -64,6 +66,7 @@ PrefabInstance:
       propertyPath: InScenePlacedSourceGlobalObjectIdHash
       value: 471146044
       objectReference: {fileID: 0}
+>>>>>>> d7ba79a6ab239bc7ba2e0c1e466621b00f2bf3e7
     m_RemovedComponents:
     - {fileID: 7761476708585225109, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
     - {fileID: 8261990279543270710, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}

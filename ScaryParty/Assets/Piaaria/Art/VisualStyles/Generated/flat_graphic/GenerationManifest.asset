@@ -15,11 +15,11 @@ MonoBehaviour:
   manifestVersion: 2
   styleId: flat_graphic
   styleName: Flat Graphic
-  profileContentHash: 1469e6e3
+  profileContentHash: 3aa5790e
   ruleSetHash: bc9f8cce
   unityVersion: 6000.3.6f1
   baseGitSha: 
-  lastGeneratedUtc: 2026-11-29T20:53:46.4269715Z
+  lastGeneratedUtc: 2026-11-29T19:49:44.2009366Z
   lastAppliedUtc: 2026-11-12T22:06:51.7882033Z
   lastValidationPassed: 1
   entries:
@@ -879,7 +879,7 @@ MonoBehaviour:
     sourceLocalFileId: 2100000
     sourceMaterialName: Mat_Character_Apron
     sourceShaderName: Distant Lands/Illustrate/Opaque
-    sourceDependencyHash: 9f428bed29468b127d513a64ce50818c:Distant Lands/Illustrate/Opaque|0,950,0,950,0,950,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: a944f401dd2a1c291b51675098bef64a:Distant Lands/Illustrate/Opaque|0,950,0,950,0,950,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Characters/Mat_VS_flat_graphic_NpcBody_Mat_Character_Apron_6b3d6544.mat
     targetMaterialGuid: beeb4ba15ff31a8408a827eb05d7b2c6
@@ -902,7 +902,7 @@ MonoBehaviour:
     sourceLocalFileId: 2100000
     sourceMaterialName: Mat_Character_Apron
     sourceShaderName: Distant Lands/Illustrate/Opaque
-    sourceDependencyHash: 9f428bed29468b127d513a64ce50818c:Distant Lands/Illustrate/Opaque|0,950,0,950,0,950,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: a944f401dd2a1c291b51675098bef64a:Distant Lands/Illustrate/Opaque|0,950,0,950,0,950,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Characters/Mat_VS_flat_graphic_PlayerBody_Mat_Character_Apron_acca48a9.mat
     targetMaterialGuid: de44c0aff44c43e4fa495e20d55cbfa7
@@ -928,7 +928,7 @@ MonoBehaviour:
     sourceLocalFileId: 2100000
     sourceMaterialName: Mat_Character_BodyPrimary
     sourceShaderName: Distant Lands/Illustrate/Opaque
-    sourceDependencyHash: 035ca01e0e6af0ef80e00b5a59e89f7a:Distant Lands/Illustrate/Opaque|0,850,0,550,0,250,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: 69a1c1e0c9c6c4287014bbc48645bb76:Distant Lands/Illustrate/Opaque|0,850,0,550,0,250,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Characters/Mat_VS_flat_graphic_PlayerBody_Mat_Character_BodyPrimary_63d76902.mat
     targetMaterialGuid: 2ee22869ea5f9144088d977c6e58a357
@@ -954,7 +954,7 @@ MonoBehaviour:
     sourceLocalFileId: 2100000
     sourceMaterialName: Mat_Character_BodyPrimary
     sourceShaderName: Distant Lands/Illustrate/Opaque
-    sourceDependencyHash: 035ca01e0e6af0ef80e00b5a59e89f7a:Distant Lands/Illustrate/Opaque|0,850,0,550,0,250,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: 69a1c1e0c9c6c4287014bbc48645bb76:Distant Lands/Illustrate/Opaque|0,850,0,550,0,250,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Characters/Mat_VS_flat_graphic_NpcBody_Mat_Character_BodyPrimary_86781497.mat
     targetMaterialGuid: 036d5b38d9a22e44a82432d841aff85e
@@ -977,7 +977,7 @@ MonoBehaviour:
     sourceLocalFileId: 2100000
     sourceMaterialName: Mat_Character_EyesWhite
     sourceShaderName: Distant Lands/Illustrate/Opaque
-    sourceDependencyHash: b78531e69bc557df7fd9c7b447b5da50:Distant Lands/Illustrate/Opaque|0,960,0,960,0,960,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: b517ae0a5e72669e1860c540a42433ef:Distant Lands/Illustrate/Opaque|0,960,0,960,0,960,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Characters/Mat_VS_flat_graphic_PlayerBody_Mat_Character_EyesWhite_18ccec63.mat
     targetMaterialGuid: 760b195dd568548458f6c3234b81dad6
@@ -1003,7 +1003,7 @@ MonoBehaviour:
     sourceLocalFileId: 2100000
     sourceMaterialName: Mat_Character_EyesWhite
     sourceShaderName: Distant Lands/Illustrate/Opaque
-    sourceDependencyHash: b78531e69bc557df7fd9c7b447b5da50:Distant Lands/Illustrate/Opaque|0,960,0,960,0,960,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: b517ae0a5e72669e1860c540a42433ef:Distant Lands/Illustrate/Opaque|0,960,0,960,0,960,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Characters/Mat_VS_flat_graphic_NpcBody_Mat_Character_EyesWhite_78e0ea16.mat
     targetMaterialGuid: cd5bb2a8066a82e4b857818968b1f4eb
@@ -1026,7 +1026,7 @@ MonoBehaviour:
     sourceLocalFileId: 2100000
     sourceMaterialName: Mat_Character_Pupils
     sourceShaderName: Distant Lands/Illustrate/Opaque
-    sourceDependencyHash: 586a43059eb1bb8faeea8bab509c0ac4:Distant Lands/Illustrate/Opaque|0,050,0,050,0,060,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: 394bb5fc13abb21b5b4d417667122704:Distant Lands/Illustrate/Opaque|0,050,0,050,0,060,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Characters/Mat_VS_flat_graphic_PlayerBody_Mat_Character_Pupils_a071f8d2.mat
     targetMaterialGuid: 208ecd82f1910424290c7247c2eb4826
@@ -1052,7 +1052,7 @@ MonoBehaviour:
     sourceLocalFileId: 2100000
     sourceMaterialName: Mat_Character_Pupils
     sourceShaderName: Distant Lands/Illustrate/Opaque
-    sourceDependencyHash: 586a43059eb1bb8faeea8bab509c0ac4:Distant Lands/Illustrate/Opaque|0,050,0,050,0,060,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: 394bb5fc13abb21b5b4d417667122704:Distant Lands/Illustrate/Opaque|0,050,0,050,0,060,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Characters/Mat_VS_flat_graphic_NpcBody_Mat_Character_Pupils_f1510fe7.mat
     targetMaterialGuid: 86d590a8a69b98640bcf218b2bd53049
@@ -63982,60 +63982,6 @@ MonoBehaviour:
     referencingAssets:
     - 'Gameplay:PizzeriaManual::janela[0]'
     - 'Gameplay:PizzeriaManual::ManagementBoard_Playtest/Visual_ManagementBoard/janela[0]'
-  - conversionKey: flat_graphic_2adb863e5ea122545adafadc6f0b84c0_-876546973899608171_54a6c1ac
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/tomate_inteiro_2adb863e5ea122545adafadc6f0b84c0_44929b14cd3abdd2af07a92c7328c6c4.prefab
-    sourceAssetGuid: 422c608101a910d468ea16ea15c1f370
-    sourceMaterialGuid: 2adb863e5ea122545adafadc6f0b84c0
-    sourceLocalFileId: -876546973899608171
-    sourceMaterialName: Material
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 44929b14cd3abdd2af07a92c7328c6c4:Universal Render Pipeline/Lit|0,624,0,039,0,000,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_54a6c1ac.mat
-    targetMaterialGuid: d9b7c401fe87e5a42a75c07a19553e1c
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Tomate / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Tomate / Item e bancada::tomate_inteiro[1]'
-    - 'Ingredient:Tomate / Pizza::tomate_inteiro[1]'
-    - "Ingredient:Ingredient_13 / M\xE3o e bancada::tomate_inteiro[1]"
-    - 'Ingredient:Tomate / Pizza (Prepared)::tomate_inteiro[1]'
-    - 'ItemCatalog:Ingredient_13::tomate_inteiro[1]'
-  - conversionKey: flat_graphic_2adb863e5ea122545adafadc6f0b84c0_-6478536213147159724_39932d29
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/tomate_inteiro_2adb863e5ea122545adafadc6f0b84c0_44929b14cd3abdd2af07a92c7328c6c4.prefab
-    sourceAssetGuid: 422c608101a910d468ea16ea15c1f370
-    sourceMaterialGuid: 2adb863e5ea122545adafadc6f0b84c0
-    sourceLocalFileId: -6478536213147159724
-    sourceMaterialName: Material.001
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 44929b14cd3abdd2af07a92c7328c6c4:Universal Render Pipeline/Lit|0,232,0,640,0,122,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_001_39932d29.mat
-    targetMaterialGuid: 1bea3283c7f83a441b02935e11a9546f
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Tomate / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Tomate / Item e bancada::tomate_inteiro[0]'
-    - 'Ingredient:Tomate / Pizza::tomate_inteiro[0]'
-    - "Ingredient:Ingredient_13 / M\xE3o e bancada::tomate_inteiro[0]"
-    - 'Ingredient:Tomate / Pizza (Prepared)::tomate_inteiro[0]'
-    - 'ItemCatalog:Ingredient_13::tomate_inteiro[0]'
   - conversionKey: flat_graphic_99af2c9cee038bb439699b18c4aac48a_-3846018093981099296_6bcae7de
     sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/presunto_pote_99af2c9cee038bb439699b18c4aac48a_c71fb3dfad5e768bc6524d9862f0fa61.prefab
     sourceAssetGuid: 8ece68c27b927e34d90aed286a3cbc4d
@@ -64043,10 +63989,10 @@ MonoBehaviour:
     sourceLocalFileId: -3846018093981099296
     sourceMaterialName: Material.002
     sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: b49163bc4b042cf3e84af2cb9ddde512:Universal Render Pipeline/Lit|0,906,0,843,0,557,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: c71fb3dfad5e768bc6524d9862f0fa61:Universal Render Pipeline/Lit|0,906,0,843,0,557,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_002_6bcae7de.mat
-    targetMaterialGuid: c3cf560f137ade74fbe78a0e5ea2e6ca
+    targetMaterialGuid: eb588d9672721874cadb210a8bb5ce0c
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Food
     semanticRole: 110
@@ -64069,10 +64015,10 @@ MonoBehaviour:
     sourceLocalFileId: 880774007180850119
     sourceMaterialName: Material.012
     sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: c74fcbc79e3aab7056a5cef936bc9afd:Universal Render Pipeline/Lit|0,788,0,584,0,729,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: e414438b379bfbdce6e1e74f3f4f779f:Universal Render Pipeline/Lit|0,788,0,584,0,729,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_012_962e4b2c.mat
-    targetMaterialGuid: bf30454a360b65d49845765f1ebea8d7
+    targetMaterialGuid: bb77c99b638fecc48851eedea686bb0d
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Food
     semanticRole: 110
@@ -64094,10 +64040,10 @@ MonoBehaviour:
     sourceLocalFileId: 1886820026795636259
     sourceMaterialName: Material.013
     sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: b49163bc4b042cf3e84af2cb9ddde512:Universal Render Pipeline/Lit|0,633,0,413,0,569,1,000||||1,00,1,00|0,00,0,00|2000
+    sourceDependencyHash: c71fb3dfad5e768bc6524d9862f0fa61:Universal Render Pipeline/Lit|0,633,0,413,0,569,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
     targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_013_51e66839.mat
-    targetMaterialGuid: 0c199622bb91a4d4fa7312080dd18b39
+    targetMaterialGuid: a8e9fa561aeb4ae4d8f0f7fb9e94ddbf
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Food
     semanticRole: 110
@@ -64184,406 +64130,6 @@ MonoBehaviour:
     isPromotedCustomMaterial: 0
     referencingAssets:
     - 'Ingredient:Alho / Item e bancada::Stem[0]'
-  - conversionKey: flat_graphic_ab4e800e6ca8f2a42aa7c2defa5bf1fe_-3846018093981099296_a8952e80
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/bufala_pote_ab4e800e6ca8f2a42aa7c2defa5bf1fe_30b62cbc8bf6c1c2a2af38f71f780a44.prefab
-    sourceAssetGuid: e924692533dcf164386ec2af0057ddd7
-    sourceMaterialGuid: ab4e800e6ca8f2a42aa7c2defa5bf1fe
-    sourceLocalFileId: -3846018093981099296
-    sourceMaterialName: Material.002
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 30b62cbc8bf6c1c2a2af38f71f780a44:Universal Render Pipeline/Lit|0,906,0,843,0,557,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_002_a8952e80.mat
-    targetMaterialGuid: 33c3eb38b47e2734b8131c006bcab489
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Mussarela de bufala cortada / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Mussarela de bufala cortada / Item e bancada::bufala_pote/pepperoni_cumbuca.001[0]'
-    - 'Ingredient:Mussarela de bufala cortada / Pizza::bufala_pote/pepperoni_cumbuca.001[0]'
-    - "Ingredient:Ingredient_15 / M\xE3o e bancada::bufala_pote/pepperoni_cumbuca.001[0]"
-    - 'Ingredient:Mussarela de bufala cortada / Pizza (Prepared)::bufala_pote/pepperoni_cumbuca.001[0]'
-  - conversionKey: flat_graphic_ab4e800e6ca8f2a42aa7c2defa5bf1fe_6699446615349125189_3bb3ae20
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/bufala_pote_ab4e800e6ca8f2a42aa7c2defa5bf1fe_30b62cbc8bf6c1c2a2af38f71f780a44.prefab
-    sourceAssetGuid: e924692533dcf164386ec2af0057ddd7
-    sourceMaterialGuid: ab4e800e6ca8f2a42aa7c2defa5bf1fe
-    sourceLocalFileId: 6699446615349125189
-    sourceMaterialName: Material.011
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 30b62cbc8bf6c1c2a2af38f71f780a44:Universal Render Pipeline/Lit|0,701,0,600,0,557,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_011_3bb3ae20.mat
-    targetMaterialGuid: 91edb80ccb7db604b8bdf2da0c4cca2d
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Mussarela de bufala cortada / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Mussarela de bufala cortada / Item e bancada::bufala_pote/chapeu_cumbuca_cogumelo.002[0]'
-    - 'Ingredient:Mussarela de bufala cortada / Pizza::bufala_pote/chapeu_cumbuca_cogumelo.002[0]'
-    - "Ingredient:Ingredient_15 / M\xE3o e bancada::bufala_pote/chapeu_cumbuca_cogumelo.002[0]"
-    - 'Ingredient:Mussarela de bufala cortada / Pizza (Prepared)::bufala_pote/chapeu_cumbuca_cogumelo.002[0]'
-  - conversionKey: flat_graphic_b1e4c5acfb2f59b4690c8a6d74556144_-6478536213147159724_9593de78
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/abobrinha_inteiro_b1e4c5acfb2f59b4690c8a6d74556144_47dbee10d2f116012e77404a5cf5d81f.prefab
-    sourceAssetGuid: b7a57baaa20fc1c4e8fc7f77ee3f9f73
-    sourceMaterialGuid: b1e4c5acfb2f59b4690c8a6d74556144
-    sourceLocalFileId: -6478536213147159724
-    sourceMaterialName: Material.001
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 47dbee10d2f116012e77404a5cf5d81f:Universal Render Pipeline/Lit|0,232,0,640,0,122,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_001_9593de78.mat
-    targetMaterialGuid: f340da6f20fe3254c8f440be1f904d78
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Abobrinha / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Abobrinha / Item e bancada::abobrinha_inteiro[0]'
-    - 'Ingredient:Abobrinha / Pizza::abobrinha_inteiro[0]'
-    - "Ingredient:Ingredient_16 / M\xE3o e bancada::abobrinha_inteiro[0]"
-    - 'Ingredient:Abobrinha / Pizza (Prepared)::abobrinha_inteiro[0]'
-  - conversionKey: flat_graphic_c08cd02cb36f6204c89aa99075386d56_-3846018093981099296_7cdf9eef
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/abobrinha_pote_c08cd02cb36f6204c89aa99075386d56_cc9e29aca8a99fda75bccb5a9d9c3f12.prefab
-    sourceAssetGuid: 25766b3bc7ca08044a6f3cfa5cfcf7db
-    sourceMaterialGuid: c08cd02cb36f6204c89aa99075386d56
-    sourceLocalFileId: -3846018093981099296
-    sourceMaterialName: Material.002
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: cc9e29aca8a99fda75bccb5a9d9c3f12:Universal Render Pipeline/Lit|0,906,0,843,0,557,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_002_7cdf9eef.mat
-    targetMaterialGuid: 6f9391d4b13b61c42b486be29ad35d4e
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Abobrinha cortada / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Abobrinha cortada / Item e bancada::abobrinha_pote/pepperoni_cumbuca.001[0]'
-    - 'Ingredient:Abobrinha cortada / Pizza::abobrinha_pote/pepperoni_cumbuca.001[0]'
-    - "Ingredient:Ingredient_17 / M\xE3o e bancada::abobrinha_pote/pepperoni_cumbuca.001[0]"
-    - 'Ingredient:Abobrinha cortada / Pizza (Prepared)::abobrinha_pote/pepperoni_cumbuca.001[0]'
-  - conversionKey: flat_graphic_c08cd02cb36f6204c89aa99075386d56_-6922793697723135513_8d716a9c
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/abobrinha_pote_c08cd02cb36f6204c89aa99075386d56_cc9e29aca8a99fda75bccb5a9d9c3f12.prefab
-    sourceAssetGuid: 25766b3bc7ca08044a6f3cfa5cfcf7db
-    sourceMaterialGuid: c08cd02cb36f6204c89aa99075386d56
-    sourceLocalFileId: -6922793697723135513
-    sourceMaterialName: Material.004
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: cc9e29aca8a99fda75bccb5a9d9c3f12:Universal Render Pipeline/Lit|0,159,0,439,0,084,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_004_8d716a9c.mat
-    targetMaterialGuid: c0371ed3c6227ec4f9e534cb91cd63b8
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Abobrinha cortada / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Abobrinha cortada / Item e bancada::abobrinha_pote/chapeu_cumbuca_abobrinha[0]'
-    - 'Ingredient:Abobrinha cortada / Pizza::abobrinha_pote/chapeu_cumbuca_abobrinha[0]'
-    - "Ingredient:Ingredient_17 / M\xE3o e bancada::abobrinha_pote/chapeu_cumbuca_abobrinha[0]"
-    - 'Ingredient:Abobrinha cortada / Pizza (Prepared)::abobrinha_pote/chapeu_cumbuca_abobrinha[0]'
-  - conversionKey: flat_graphic_81d53daef71c5f540996f21f7ab1e428_-3846018093981099296_74181f90
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/pepperoni_pote_81d53daef71c5f540996f21f7ab1e428_12b739dbbe3a26c6c823e2a115a97474.prefab
-    sourceAssetGuid: 2a3415163de1ba646aa6aa2c4e805240
-    sourceMaterialGuid: 81d53daef71c5f540996f21f7ab1e428
-    sourceLocalFileId: -3846018093981099296
-    sourceMaterialName: Material.002
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 12b739dbbe3a26c6c823e2a115a97474:Universal Render Pipeline/Lit|0,906,0,843,0,557,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_002_74181f90.mat
-    targetMaterialGuid: 712ef83542506ae4dbdec03cd565ed7a
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Molho / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Molho / Item e bancada::pepperoni_pote/pepperoni_cumbuca[0]'
-    - 'Ingredient:Molho / Pizza::pepperoni_pote/pepperoni_cumbuca[0]'
-    - "Ingredient:Ingredient_3 / M\xE3o e bancada::pepperoni_pote/pepperoni_cumbuca[0]"
-    - 'Ingredient:Molho / Pizza (Prepared)::pepperoni_pote/pepperoni_cumbuca[0]'
-  - conversionKey: flat_graphic_81d53daef71c5f540996f21f7ab1e428_-876546973899608171_431fe1cf
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/pepperoni_pote_81d53daef71c5f540996f21f7ab1e428_12b739dbbe3a26c6c823e2a115a97474.prefab
-    sourceAssetGuid: 2a3415163de1ba646aa6aa2c4e805240
-    sourceMaterialGuid: 81d53daef71c5f540996f21f7ab1e428
-    sourceLocalFileId: -876546973899608171
-    sourceMaterialName: Material
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 12b739dbbe3a26c6c823e2a115a97474:Universal Render Pipeline/Lit|0,624,0,039,0,000,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_431fe1cf.mat
-    targetMaterialGuid: 59b66559b16e0d44baf59ac5a252ecaa
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Molho / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Molho / Item e bancada::pepperoni_pote/pepperoni_pizza.001[0]'
-    - 'Ingredient:Molho / Pizza::pepperoni_pote/pepperoni_pizza.001[0]'
-    - "Ingredient:Ingredient_3 / M\xE3o e bancada::pepperoni_pote/pepperoni_pizza.001[0]"
-    - 'Ingredient:Molho / Pizza (Prepared)::pepperoni_pote/pepperoni_pizza.001[0]'
-  - conversionKey: flat_graphic_81d53daef71c5f540996f21f7ab1e428_4874126678125670354_5c5609f0
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/pepperoni_pote_81d53daef71c5f540996f21f7ab1e428_12b739dbbe3a26c6c823e2a115a97474.prefab
-    sourceAssetGuid: 2a3415163de1ba646aa6aa2c4e805240
-    sourceMaterialGuid: 81d53daef71c5f540996f21f7ab1e428
-    sourceLocalFileId: 4874126678125670354
-    sourceMaterialName: Material.003
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 12b739dbbe3a26c6c823e2a115a97474:Universal Render Pipeline/Lit|0,446,0,028,0,000,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_003_5c5609f0.mat
-    targetMaterialGuid: c0c2dbb1d55c7ab47b78dba878cda61b
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Molho / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Molho / Item e bancada::pepperoni_pote/pepperoni_cumbuca[1]'
-    - 'Ingredient:Molho / Pizza::pepperoni_pote/pepperoni_cumbuca[1]'
-    - "Ingredient:Ingredient_3 / M\xE3o e bancada::pepperoni_pote/pepperoni_cumbuca[1]"
-    - 'Ingredient:Molho / Pizza (Prepared)::pepperoni_pote/pepperoni_cumbuca[1]'
-  - conversionKey: flat_graphic_39d669b24f38d2646a0ee9723e9caeac_-8274133419916619345_78b35251
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/queijo_inteiro_39d669b24f38d2646a0ee9723e9caeac_c46348c560d17ccfd6e07cda2cec96fe.prefab
-    sourceAssetGuid: b0339ddf62751414da746445942d1d95
-    sourceMaterialGuid: 39d669b24f38d2646a0ee9723e9caeac
-    sourceLocalFileId: -8274133419916619345
-    sourceMaterialName: Material.007
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: c46348c560d17ccfd6e07cda2cec96fe:Universal Render Pipeline/Lit|0,958,0,689,0,303,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_007_78b35251.mat
-    targetMaterialGuid: 0fa9c4e48497ae94eb941be75f7445c4
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Queijo Inteiro / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Queijo Inteiro / Item e bancada::queijo_inteiro[1]'
-    - "Ingredient:Ingredient_4 / M\xE3o e bancada::queijo_inteiro[1]"
-  - conversionKey: flat_graphic_39d669b24f38d2646a0ee9723e9caeac_9185737683893222716_c95109b7
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/queijo_inteiro_39d669b24f38d2646a0ee9723e9caeac_c46348c560d17ccfd6e07cda2cec96fe.prefab
-    sourceAssetGuid: b0339ddf62751414da746445942d1d95
-    sourceMaterialGuid: 39d669b24f38d2646a0ee9723e9caeac
-    sourceLocalFileId: 9185737683893222716
-    sourceMaterialName: Material.009
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: c46348c560d17ccfd6e07cda2cec96fe:Universal Render Pipeline/Lit|0,742,0,542,0,165,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_009_c95109b7.mat
-    targetMaterialGuid: 270fa56e7fdec1440afbb5852f94f193
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Queijo Inteiro / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Queijo Inteiro / Item e bancada::queijo_inteiro[0]'
-    - "Ingredient:Ingredient_4 / M\xE3o e bancada::queijo_inteiro[0]"
-  - conversionKey: flat_graphic_1755fb3adb01fec419e8734cc1df0bda_-876546973899608171_fbaa6166
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/pepperoni_inteiro_1755fb3adb01fec419e8734cc1df0bda_02b21fc6100443479a7bf77fa6f3875e.prefab
-    sourceAssetGuid: 656416f88595b4d439930ad1e7e07701
-    sourceMaterialGuid: 1755fb3adb01fec419e8734cc1df0bda
-    sourceLocalFileId: -876546973899608171
-    sourceMaterialName: Material
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 02b21fc6100443479a7bf77fa6f3875e:Universal Render Pipeline/Lit|0,624,0,039,0,000,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_fbaa6166.mat
-    targetMaterialGuid: 71914c15c154dca46b086258e3c6cbf2
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Calabresa Inteira / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Calabresa Inteira / Item e bancada::pepperoni_inteiro[0]'
-    - "Ingredient:Ingredient_6 / M\xE3o e bancada::pepperoni_inteiro[0]"
-  - conversionKey: flat_graphic_9f64bd0ad9a1c10419bb6c2483aecb71_-3846018093981099296_2e4addd9
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/queijo_pote_9f64bd0ad9a1c10419bb6c2483aecb71_43248f679fbe899b2de6094d80f4e4b0.prefab
-    sourceAssetGuid: 72f9f17880b2d6d4ba8b260b1847196b
-    sourceMaterialGuid: 9f64bd0ad9a1c10419bb6c2483aecb71
-    sourceLocalFileId: -3846018093981099296
-    sourceMaterialName: Material.002
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 43248f679fbe899b2de6094d80f4e4b0:Universal Render Pipeline/Lit|0,906,0,843,0,557,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_002_2e4addd9.mat
-    targetMaterialGuid: 676d12efa969a7c4997b6eb74f5c3a95
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Queijo Ralado / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Queijo Ralado / Item e bancada::queijo_pote/pepperoni_cumbuca.001[0]'
-    - "Ingredient:Ingredient_5 / M\xE3o e bancada::queijo_pote/pepperoni_cumbuca.001[0]"
-  - conversionKey: flat_graphic_9f64bd0ad9a1c10419bb6c2483aecb71_9185737683893222716_98e9478c
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/queijo_pote_9f64bd0ad9a1c10419bb6c2483aecb71_43248f679fbe899b2de6094d80f4e4b0.prefab
-    sourceAssetGuid: 72f9f17880b2d6d4ba8b260b1847196b
-    sourceMaterialGuid: 9f64bd0ad9a1c10419bb6c2483aecb71
-    sourceLocalFileId: 9185737683893222716
-    sourceMaterialName: Material.009
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 43248f679fbe899b2de6094d80f4e4b0:Universal Render Pipeline/Lit|0,742,0,542,0,165,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_009_98e9478c.mat
-    targetMaterialGuid: 9278562cd07a7024ea99932faf4dcd2d
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Queijo Ralado / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Queijo Ralado / Item e bancada::queijo_pote/chapeu_cumbuca_cogumelo.001[0]'
-    - "Ingredient:Ingredient_5 / M\xE3o e bancada::queijo_pote/chapeu_cumbuca_cogumelo.001[0]"
-  - conversionKey: flat_graphic_283aca4edc013054f89c88aad6acf51d_-2813467912831258332_e1c01c09
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/cogumelo_inteiro_283aca4edc013054f89c88aad6acf51d_c2f49ee73028a6445d49de30f18476f0.prefab
-    sourceAssetGuid: 8ca9ebc3866c9254db9a7cbc26a0afe5
-    sourceMaterialGuid: 283aca4edc013054f89c88aad6acf51d
-    sourceLocalFileId: -2813467912831258332
-    sourceMaterialName: Material.006
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: c2f49ee73028a6445d49de30f18476f0:Universal Render Pipeline/Lit|1,000,0,577,0,416,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_006_e1c01c09.mat
-    targetMaterialGuid: 25cbeaaa8ec8d5340b9bfc8080b055d0
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Cogumelo Inteiro / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Cogumelo Inteiro / Item e bancada::cogumelo_inteiro[0]'
-    - "Ingredient:Ingredient_8 / M\xE3o e bancada::cogumelo_inteiro[0]"
-  - conversionKey: flat_graphic_f802d3a07518a2741aaf5fdc167a08eb_-3846018093981099296_d2f3817f
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/cogumelos_pote_f802d3a07518a2741aaf5fdc167a08eb_7f9484557427e64a062668b0aeac9133.prefab
-    sourceAssetGuid: e715b88613310634294acc3e556d38b1
-    sourceMaterialGuid: f802d3a07518a2741aaf5fdc167a08eb
-    sourceLocalFileId: -3846018093981099296
-    sourceMaterialName: Material.002
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 7f9484557427e64a062668b0aeac9133:Universal Render Pipeline/Lit|0,906,0,843,0,557,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_002_d2f3817f.mat
-    targetMaterialGuid: 7fc2464a7337dc149b4b112668596ddb
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Cogumelo Fatiado / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Cogumelo Fatiado / Item e bancada::cogumelos_pote/pepperoni_cumbuca.001[0]'
-    - "Ingredient:Ingredient_9 / M\xE3o e bancada::cogumelos_pote/pepperoni_cumbuca.001[0]"
-  - conversionKey: flat_graphic_f802d3a07518a2741aaf5fdc167a08eb_-6629797300637803691_02934a3a
-    sourceAssetPath: Assets/Piaaria/ScriptableObjects/Pizzeria/Guided/Modelos/cogumelos_pote_f802d3a07518a2741aaf5fdc167a08eb_7f9484557427e64a062668b0aeac9133.prefab
-    sourceAssetGuid: e715b88613310634294acc3e556d38b1
-    sourceMaterialGuid: f802d3a07518a2741aaf5fdc167a08eb
-    sourceLocalFileId: -6629797300637803691
-    sourceMaterialName: Material.005
-    sourceShaderName: Universal Render Pipeline/Lit
-    sourceDependencyHash: 7f9484557427e64a062668b0aeac9133:Universal Render Pipeline/Lit|0,584,0,337,0,243,1,000||||1,00,1,00|0,00,0,00|2000
-    sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Food/Mat_VS_flat_graphic_FoodGeneric_Material_005_02934a3a.mat
-    targetMaterialGuid: 1dd92c14b63921847b306482d5c0e3c1
-    targetShaderName: ScaryParty/Illustrate Stylized/Opaque
-    categoryId: Food
-    semanticRole: 110
-    shaderFamily: 0
-    action: 0
-    status: 0
-    confidence: 0.96
-    classificationReason: Ingredient:Cogumelo Fatiado / Item e bancada
-    warnings: 
-    isPromotedCustomMaterial: 0
-    referencingAssets:
-    - 'Ingredient:Cogumelo Fatiado / Item e bancada::cogumelos_pote/chapeu_cumbuca_cogumelo[0]'
-    - "Ingredient:Ingredient_9 / M\xE3o e bancada::cogumelos_pote/chapeu_cumbuca_cogumelo[0]"
   rollbackSnapshot:
     capturedAtUtc: 2026-11-12T22:06:30.6284905Z
     originalGameplayScenePath: Assets/ThirdParty/StarterAssets/ThirdPersonController/Scenes/GameScene.unity
