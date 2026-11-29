@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: PropDef_plaza_tree_03
   m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.UrbanProps.UrbanPropDefinition
   propId: plaza_tree_03
-  displayName: Árvore 03
+  displayName: "\xC1rvore 03"
   category: 2
   enabled: 1
-  prefab: {fileID: 0}
+  prefab: {fileID: 1673273689512801321, guid: 59e2954d7b1792f44b7463559fdc0f9b, type: 3}
   sourceModelFallback: {fileID: 919132149155446097, guid: df6a79358e123d70827d752d0677b650, type: 3}
-  visualScale: {x: 0.75, y: 0.75, z: 0.75}
+  visualScale: {x: 0.62, y: 0.62, z: 0.62}
   visualPositionOffset: {x: 0, y: 0, z: 0}
   visualRotationOffset: {x: 0, y: 0, z: 0}
   autoCenterChildName: Cube.001
-  footprintSize: {x: 4.1, y: 5.4}
-  supportFootprintSize: {x: 1.05, y: 1.05}
-  clearanceMargin: 0.5
-  minFreeHeadHeight: 5.68
-  canopyOverhangSize: {x: 4.1, y: 5.4}
-  canopyClearanceHeight: 2.5
+  footprintSize: {x: 3.4, y: 4.45}
+  supportFootprintSize: {x: 0.85, y: 0.85}
+  clearanceMargin: 0.45
+  minFreeHeadHeight: 4.7
+  canopyOverhangSize: {x: 3.4, y: 4.45}
+  canopyClearanceHeight: 2.1
   placementSide: 1
   collisionMode: 1
   allowedZones: 00000000010000000200000003000000
@@ -42,15 +42,15 @@ MonoBehaviour:
   colliders:
   - name: TrunkCollider
     kind: 2
-    localCenter: {x: 0, y: 1.5, z: 0}
+    localCenter: {x: 0, y: 1.25, z: 0}
     localSize: {x: 0, y: 0, z: 0}
-    radius: 0.45
-    height: 3.0
+    radius: 0.36
+    height: 2.5
     isTrigger: 0
   anchors:
   - anchorName: TrunkBase
     localPosition: {x: 0, y: 0, z: 0}
     localEulerAngles: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsCenter: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsSize: {x: 0, y: 0, z: 0}
-  importStatusNotes: Pending Unity Editor prefab bake (runtime fallback ready)
+  measuredLocalBoundsCenter: {x: 0.10605705, y: 2.3492494, z: -0.14090014}
+  measuredLocalBoundsSize: {x: 3.3742855, y: 4.6984987, z: 4.4674892}
+  importStatusNotes: OK | Bounds=3,37x4,70x4,47 minY=0,000

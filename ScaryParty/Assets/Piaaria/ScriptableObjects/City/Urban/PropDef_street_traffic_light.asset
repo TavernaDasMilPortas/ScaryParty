@@ -13,26 +13,26 @@ MonoBehaviour:
   m_Name: PropDef_street_traffic_light
   m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.UrbanProps.UrbanPropDefinition
   propId: street_traffic_light
-  displayName: Semáforo Urbano
+  displayName: "Sem\xE1foro Urbano"
   category: 8
   enabled: 1
-  prefab: {fileID: 0}
+  prefab: {fileID: 6362275354047315751, guid: b440fb1287066ea4da9b8952cb385bad, type: 3}
   sourceModelFallback: {fileID: 919132149155446097, guid: be0c4f6812ae97e160df7de32ca68f64, type: 3}
-  visualScale: {x: 0.78, y: 0.78, z: 0.78}
+  visualScale: {x: 0.58, y: 0.58, z: 0.58}
   visualPositionOffset: {x: 0, y: 0, z: 0}
   visualRotationOffset: {x: 0, y: -90, z: 0}
   autoCenterChildName: poste.002
-  footprintSize: {x: 0.65, y: 0.65}
-  supportFootprintSize: {x: 0.32, y: 0.32}
-  clearanceMargin: 0.2
-  minFreeHeadHeight: 5.1
-  canopyOverhangSize: {x: 0.65, y: 0.65}
-  canopyClearanceHeight: 3.6
+  footprintSize: {x: 0.5, y: 0.5}
+  supportFootprintSize: {x: 0.26, y: 0.26}
+  clearanceMargin: 0.18
+  minFreeHeadHeight: 3.79
+  canopyOverhangSize: {x: 0.5, y: 0.5}
+  canopyClearanceHeight: 2.68
   placementSide: 3
   collisionMode: 0
   allowedZones: 00000000010000000200000003000000
-  selectionWeight: 1.0
-  minSpacing: 4.0
+  selectionWeight: 1
+  minSpacing: 4
   castShadows: 1
   materialRole: 48
   visualCategoryId: Streets
@@ -42,21 +42,21 @@ MonoBehaviour:
   colliders:
   - name: Pole
     kind: 2
-    localCenter: {x: 0, y: 1.8, z: 0}
+    localCenter: {x: 0, y: 1.35, z: 0}
     localSize: {x: 0, y: 0, z: 0}
-    radius: 0.11
-    height: 3.6
+    radius: 0.09
+    height: 2.7
     isTrigger: 0
   anchors:
   - anchorName: RedLens
-    localPosition: {x: 0, y: 4.78, z: 0.22}
+    localPosition: {x: 0, y: 3.55, z: 0.16}
     localEulerAngles: {x: 0, y: 0, z: 0}
   - anchorName: YellowLens
-    localPosition: {x: 0, y: 4.34, z: 0.22}
+    localPosition: {x: 0, y: 3.23, z: 0.16}
     localEulerAngles: {x: 0, y: 0, z: 0}
   - anchorName: GreenLens
-    localPosition: {x: 0, y: 3.89, z: 0.22}
+    localPosition: {x: 0, y: 2.89, z: 0.16}
     localEulerAngles: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsCenter: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsSize: {x: 0, y: 0, z: 0}
-  importStatusNotes: Pending Unity Editor prefab bake (runtime fallback ready)
+  measuredLocalBoundsCenter: {x: 0, y: 1.8961701, z: 0.05368966}
+  measuredLocalBoundsSize: {x: 0.44321573, y: 3.7923403, z: 0.43662757}
+  importStatusNotes: OK | Bounds=0,44x3,79x0,44 minY=0,000

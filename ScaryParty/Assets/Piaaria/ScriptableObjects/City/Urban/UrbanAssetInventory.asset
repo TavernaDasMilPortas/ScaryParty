@@ -1,0 +1,199 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d000293aa3f041881f3c04f0c96c14e, type: 3}
+  m_Name: UrbanAssetInventory
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::ScaryParty.City.Editor.Urban.UrbanAssetInventory
+  generatedAtIso: 2026-11-29T00:18:13.8791992Z
+  catalogSignatureHex: 0xF7D859FD
+  entries:
+  - propId: court_goal
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/Courts/gol.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/Courts/Urban_Court_Goal.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0, y: 1.0167224, z: -0.000000059604645}
+    measuredBoundsSize: {x: 2.9779227, y: 2.033445, z: 1.5437471}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 2
+    colliderCount: 6
+    anchorCount: 2
+    status: OK
+    notes: OK | Bounds=2,98x2,03x1,54 minY=0,000
+  - propId: court_fence_solid
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/Courts/grade.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/Courts/Urban_Court_Fence_Solid.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0, y: 1.5013074, z: 0}
+    measuredBoundsSize: {x: 2, y: 3.0026147, z: 0.02500024}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 1
+    colliderCount: 1
+    anchorCount: 2
+    status: OK
+    notes: OK | Bounds=2,00x3,00x0,03 minY=0,000
+  - propId: court_fence_hole_01
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/Courts/grade_furada_1.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/Courts/Urban_Court_Fence_Hole01.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0, y: 1.5013074, z: 0}
+    measuredBoundsSize: {x: 2, y: 3.0026147, z: 0.02500024}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 1
+    colliderCount: 1
+    anchorCount: 2
+    status: OK
+    notes: OK | Bounds=2,00x3,00x0,03 minY=0,000
+  - propId: court_fence_hole_02
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/Courts/grade_furada_2.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/Courts/Urban_Court_Fence_Hole02.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0, y: 1.5013074, z: 0}
+    measuredBoundsSize: {x: 2, y: 3.0026147, z: 0.02500024}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 1
+    colliderCount: 1
+    anchorCount: 2
+    status: OK
+    notes: OK | Bounds=2,00x3,00x0,03 minY=0,000
+  - propId: plaza_tree_01
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/Plazas/arvore1.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/Plazas/Urban_Tree_01.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: -0.05371654, y: 2.127563, z: -0.16507018}
+    measuredBoundsSize: {x: 3.132457, y: 4.255126, z: 3.6292653}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 6
+    colliderCount: 1
+    anchorCount: 1
+    status: OK
+    notes: OK | Bounds=3,13x4,26x3,63 minY=0,000
+  - propId: plaza_tree_02
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/Plazas/arvore2.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/Plazas/Urban_Tree_02.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0.017246723, y: 2.4278927, z: 0.099876046}
+    measuredBoundsSize: {x: 3.872899, y: 4.8557854, z: 3.5003505}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 2
+    colliderCount: 1
+    anchorCount: 1
+    status: OK
+    notes: OK | Bounds=3,87x4,86x3,50 minY=0,000
+  - propId: plaza_tree_03
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/Plazas/arvore3.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/Plazas/Urban_Tree_03.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0.10605705, y: 2.3492494, z: -0.14090014}
+    measuredBoundsSize: {x: 3.3742855, y: 4.6984987, z: 4.4674892}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 6
+    colliderCount: 1
+    anchorCount: 1
+    status: OK
+    notes: OK | Bounds=3,37x4,70x4,47 minY=0,000
+  - propId: plaza_bench
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/Plazas/BANCO.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/Plazas/Urban_Plaza_Bench.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0, y: 0.503984, z: -0.000000029802322}
+    measuredBoundsSize: {x: 1.519737, y: 1.007968, z: 0.7226494}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 5
+    colliderCount: 2
+    anchorCount: 3
+    status: OK
+    notes: OK | Bounds=1,52x1,01x0,72 minY=0,000
+  - propId: street_bus_stop
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/StreetProps/ponto_de_onibus.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/StreetProps/Urban_BusStop.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0.3186369, y: 1.192953, z: 0.27040762}
+    measuredBoundsSize: {x: 2.8168564, y: 2.385906, z: 2.3919032}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 6
+    colliderCount: 3
+    anchorCount: 2
+    status: OK
+    notes: OK | Bounds=2,82x2,39x2,39 minY=0,000
+  - propId: street_bike_rack
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/StreetProps/biicletario.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/StreetProps/Urban_BicycleRack.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0, y: 0.39838874, z: 0}
+    measuredBoundsSize: {x: 1.5381258, y: 0.7967775, z: 0.85680205}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 2
+    colliderCount: 1
+    anchorCount: 1
+    status: OK
+    notes: OK | Bounds=1,54x0,80x0,86 minY=0,000
+  - propId: street_name_sign
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/StreetProps/placaderua.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/StreetProps/Urban_StreetSign.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0.36219078, y: 1.1734543, z: -0.38229796}
+    measuredBoundsSize: {x: 0.8483818, y: 2.3469086, z: 0.87198323}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 2
+    colliderCount: 1
+    anchorCount: 1
+    status: OK
+    notes: OK | Bounds=0,85x2,35x0,87 minY=0,000
+  - propId: street_traffic_sign
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/StreetProps/placadetransito.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/StreetProps/Urban_TrafficSign.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: -0.0021304488, y: 1.1734544, z: -0.0007273182}
+    measuredBoundsSize: {x: 0.75538146, y: 2.3469088, z: 0.10884197}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 2
+    colliderCount: 1
+    anchorCount: 1
+    status: OK
+    notes: OK | Bounds=0,76x2,35x0,11 minY=0,000
+  - propId: street_traffic_light
+    sourceFbxPath: Assets/Piaaria/Art/City/Urban/SourceModels/StreetProps/semaforo.fbx
+    prefabPath: Assets/Piaaria/Art/City/Urban/Prefabs/StreetProps/Urban_TrafficLight.prefab
+    sourcePresent: 1
+    prefabPresent: 1
+    enabled: 1
+    measuredBoundsCenter: {x: 0, y: 1.8961701, z: 0.05368966}
+    measuredBoundsSize: {x: 0.44321573, y: 3.7923403, z: 0.43662757}
+    pivotBaseLocalY: {x: 0, y: 0, z: 0}
+    materialSlotsCount: 5
+    colliderCount: 1
+    anchorCount: 3
+    status: OK
+    notes: OK | Bounds=0,44x3,79x0,44 minY=0,000

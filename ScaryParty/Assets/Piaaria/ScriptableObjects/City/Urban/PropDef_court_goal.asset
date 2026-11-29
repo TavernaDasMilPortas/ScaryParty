@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Gol de Quadra
   category: 0
   enabled: 1
-  prefab: {fileID: 0}
+  prefab: {fileID: 4709523189018959163, guid: 2b476dc29901b9049a25c2d8d81c0a8a, type: 3}
   sourceModelFallback: {fileID: 919132149155446097, guid: 2bdea7ed0171f82d74f37eda28328fc2, type: 3}
   visualScale: {x: 1, y: 1, z: 1}
   visualPositionOffset: {x: 0, y: 0, z: 0}
@@ -31,8 +31,8 @@ MonoBehaviour:
   placementSide: 2
   collisionMode: 0
   allowedZones: 00000000010000000200000003000000
-  selectionWeight: 1.0
-  minSpacing: 6.0
+  selectionWeight: 1
+  minSpacing: 6
   castShadows: 1
   materialRole: 134
   visualCategoryId: Props
@@ -63,22 +63,22 @@ MonoBehaviour:
     isTrigger: 0
   - name: Net_Back
     kind: 1
-    localCenter: {x: 0, y: 1.0, z: -0.68}
-    localSize: {x: 2.86, y: 2.0, z: 0.16}
+    localCenter: {x: 0, y: 1, z: -0.68}
+    localSize: {x: 2.86, y: 2, z: 0.16}
     radius: 0
     height: 0
     isTrigger: 0
   - name: Net_Left
     kind: 1
-    localCenter: {x: -1.41, y: 1.0, z: -0.02}
-    localSize: {x: 0.12, y: 2.0, z: 1.4}
+    localCenter: {x: -1.41, y: 1, z: -0.02}
+    localSize: {x: 0.12, y: 2, z: 1.4}
     radius: 0
     height: 0
     isTrigger: 0
   - name: Net_Right
     kind: 1
-    localCenter: {x: 1.41, y: 1.0, z: -0.02}
-    localSize: {x: 0.12, y: 2.0, z: 1.4}
+    localCenter: {x: 1.41, y: 1, z: -0.02}
+    localSize: {x: 0.12, y: 2, z: 1.4}
     radius: 0
     height: 0
     isTrigger: 0
@@ -89,6 +89,6 @@ MonoBehaviour:
   - anchorName: BackExtent
     localPosition: {x: 0, y: 0, z: -0.77}
     localEulerAngles: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsCenter: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsSize: {x: 0, y: 0, z: 0}
-  importStatusNotes: Pending Unity Editor prefab bake (runtime fallback ready)
+  measuredLocalBoundsCenter: {x: 0, y: 1.0167224, z: -0.000000059604645}
+  measuredLocalBoundsSize: {x: 2.9779227, y: 2.033445, z: 1.5437471}
+  importStatusNotes: OK | Bounds=2,98x2,03x1,54 minY=0,000

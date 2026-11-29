@@ -47,8 +47,45 @@ namespace ScaryParty.Pizzeria.Editor.Tests
                 wall.transform.SetParent(root.transform);
                 Assert.IsFalse(NavigationWorldManager.IsInteriorFloor(wall.transform, root.transform));
                 Assert.IsFalse(NavigationWorldManager.IgnoreInterior(wall.transform, root.transform));
+
+                var opening = new GameObject("CustomDoor");
+                opening.transform.SetParent(root.transform);
+                opening.AddComponent<PizzeriaNodeIdentity>().category = PizzeriaHierarchyCategory.Architecture_Openings;
+                Assert.IsTrue(NavigationWorldManager.IgnoreInterior(opening.transform, root.transform));
+
+                var boxVisual = new GameObject("DeliveryBox");
+                boxVisual.transform.SetParent(root.transform);
+                boxVisual.AddComponent<PizzeriaNodeIdentity>().visualRole = PizzeriaVisualRole.BoxVisual;
+                Assert.IsTrue(NavigationWorldManager.IgnoreInterior(boxVisual.transform, root.transform));
+
+                var workPoint = new GameObject("CustomPoint");
+                workPoint.transform.SetParent(root.transform);
+                workPoint.AddComponent<ScaryParty.Pizzeria.Stations.NpcWorkPoint>();
+                Assert.IsTrue(NavigationWorldManager.IgnoreInterior(workPoint.transform, root.transform));
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void BuildInsetBlockCoreMesh_CreatesValidMeshAndSkipsTinyBlocks()
+        {
+            var validBlock = new BlockInfo
+            {
+                worldCenter = new Vector3(20f, 0f, 20f),
+                size = new Vector3(20f, 0f, 20f)
+            };
+            Mesh mesh = NavigationWorldManager.BuildInsetBlockCoreMesh(validBlock, 2f);
+            Assert.IsNotNull(mesh);
+            Assert.Greater(mesh.vertexCount, 0);
+            Assert.Greater(mesh.bounds.size.x, 10f);
+            Object.DestroyImmediate(mesh);
+
+            var tinyBlock = new BlockInfo
+            {
+                worldCenter = Vector3.zero,
+                size = new Vector3(3f, 0f, 3f)
+            };
+            Assert.IsNull(NavigationWorldManager.BuildInsetBlockCoreMesh(tinyBlock, 2f));
         }
     }
 }

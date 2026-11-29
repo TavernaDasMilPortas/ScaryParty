@@ -16,23 +16,23 @@ MonoBehaviour:
   displayName: Placa de Rua
   category: 6
   enabled: 1
-  prefab: {fileID: 0}
+  prefab: {fileID: 1667071794728750435, guid: d1773f654e46cbe45ad3457d23c12d86, type: 3}
   sourceModelFallback: {fileID: 919132149155446097, guid: 5e6b2da729c22e973f6c65195e134819, type: 3}
-  visualScale: {x: 0.85, y: 0.85, z: 0.85}
+  visualScale: {x: 0.62, y: 0.62, z: 0.62}
   visualPositionOffset: {x: 0, y: 0, z: 0}
   visualRotationOffset: {x: 0, y: -90, z: 0}
   autoCenterChildName: Cylinder.004
-  footprintSize: {x: 0.55, y: 0.55}
-  supportFootprintSize: {x: 0.28, y: 0.28}
-  clearanceMargin: 0.25
-  minFreeHeadHeight: 3.22
-  canopyOverhangSize: {x: 1.16, y: 1.12}
-  canopyClearanceHeight: 2.18
+  footprintSize: {x: 0.42, y: 0.42}
+  supportFootprintSize: {x: 0.22, y: 0.22}
+  clearanceMargin: 0.2
+  minFreeHeadHeight: 2.35
+  canopyOverhangSize: {x: 0.85, y: 0.87}
+  canopyClearanceHeight: 1.65
   placementSide: 3
   collisionMode: 0
   allowedZones: 00000000010000000200000003000000
-  selectionWeight: 1.0
-  minSpacing: 4.0
+  selectionWeight: 1
+  minSpacing: 4
   castShadows: 0
   materialRole: 46
   visualCategoryId: Streets
@@ -42,15 +42,15 @@ MonoBehaviour:
   colliders:
   - name: Pole
     kind: 2
-    localCenter: {x: 0, y: 1.5, z: 0}
+    localCenter: {x: 0, y: 1.15, z: 0}
     localSize: {x: 0, y: 0, z: 0}
-    radius: 0.1
-    height: 3.0
+    radius: 0.08
+    height: 2.3
     isTrigger: 0
   anchors:
   - anchorName: PlateAnchor
-    localPosition: {x: 0, y: 2.7, z: 0.12}
+    localPosition: {x: 0.4, y: 1.97, z: -0.38}
     localEulerAngles: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsCenter: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsSize: {x: 0, y: 0, z: 0}
-  importStatusNotes: Pending Unity Editor prefab bake (runtime fallback ready)
+  measuredLocalBoundsCenter: {x: 0.36219078, y: 1.1734543, z: -0.38229796}
+  measuredLocalBoundsSize: {x: 0.8483818, y: 2.3469086, z: 0.87198323}
+  importStatusNotes: OK | Bounds=0,85x2,35x0,87 minY=0,000

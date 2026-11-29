@@ -588,115 +588,115 @@ namespace ScaryParty.City.Editor.Urban
                 ),
                 new SpecDescriptor(
                     UrbanPropCatalog.IdPlazaTree01, "Árvore 01 (Recuperada)", "Urban_Tree_01", "Plazas", "Plazas/arvore1.fbx",
-                    UrbanPropCategory.Tree, new Vector3(0.75f, 0.75f, 0.75f), Vector3.zero, "Cube",
-                    new Vector2(3.8f, 4.4f), new Vector2(1.0f, 1.0f), 0.50f, 5.15f, new Vector2(3.8f, 4.4f), 2.10f,
+                    UrbanPropCategory.Tree, new Vector3(0.62f, 0.62f, 0.62f), Vector3.zero, "Cube",
+                    new Vector2(3.15f, 3.65f), new Vector2(0.85f, 0.85f), 0.45f, 4.26f, new Vector2(3.15f, 3.65f), 1.85f,
                     UrbanPlacementSide.PlazaInterior, UrbanCollisionMode.TrunkOnlyWalkUnder, 0.34f, 3.5f, true,
                     VisualSemanticRole.GenericOpaque, VisualCategoryIds.Props,
                     "Mat_Urban_TreeTrunk", "Mat_Urban_TreeFoliage", null,
-                    new[] { new UrbanColliderSpec { name = "TrunkCollider", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.40f, 0f), radius = 0.42f, height = 2.80f } },
+                    new[] { new UrbanColliderSpec { name = "TrunkCollider", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.20f, 0f), radius = 0.35f, height = 2.40f } },
                     new[] { new UrbanAnchorSpec { anchorName = "TrunkBase", localPosition = Vector3.zero, localEulerAngles = Vector3.zero } }
                 ),
                 new SpecDescriptor(
                     UrbanPropCatalog.IdPlazaTree02, "Árvore 02", "Urban_Tree_02", "Plazas", "Plazas/arvore2.fbx",
-                    UrbanPropCategory.Tree, new Vector3(0.72f, 0.72f, 0.72f), Vector3.zero, "Cube.002",
-                    new Vector2(4.8f, 4.35f), new Vector2(1.05f, 1.05f), 0.50f, 6.00f, new Vector2(4.8f, 4.35f), 2.50f,
+                    UrbanPropCategory.Tree, new Vector3(0.58f, 0.58f, 0.58f), Vector3.zero, "Cube.002",
+                    new Vector2(3.85f, 3.50f), new Vector2(0.85f, 0.85f), 0.45f, 4.86f, new Vector2(3.85f, 3.50f), 2.10f,
                     UrbanPlacementSide.PlazaInterior, UrbanCollisionMode.TrunkOnlyWalkUnder, 0.33f, 3.5f, true,
                     VisualSemanticRole.GenericOpaque, VisualCategoryIds.Props,
                     "Mat_Urban_TreeTrunk", "Mat_Urban_TreeFoliage", null,
-                    new[] { new UrbanColliderSpec { name = "TrunkCollider", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.50f, 0f), radius = 0.45f, height = 3.00f } },
+                    new[] { new UrbanColliderSpec { name = "TrunkCollider", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.25f, 0f), radius = 0.36f, height = 2.50f } },
                     new[] { new UrbanAnchorSpec { anchorName = "TrunkBase", localPosition = Vector3.zero, localEulerAngles = Vector3.zero } }
                 ),
                 new SpecDescriptor(
                     UrbanPropCatalog.IdPlazaTree03, "Árvore 03", "Urban_Tree_03", "Plazas", "Plazas/arvore3.fbx",
-                    UrbanPropCategory.Tree, new Vector3(0.75f, 0.75f, 0.75f), Vector3.zero, "Cube.001",
-                    new Vector2(4.1f, 5.4f), new Vector2(1.05f, 1.05f), 0.50f, 5.68f, new Vector2(4.1f, 5.4f), 2.50f,
+                    UrbanPropCategory.Tree, new Vector3(0.62f, 0.62f, 0.62f), Vector3.zero, "Cube.001",
+                    new Vector2(3.40f, 4.45f), new Vector2(0.85f, 0.85f), 0.45f, 4.70f, new Vector2(3.40f, 4.45f), 2.10f,
                     UrbanPlacementSide.PlazaInterior, UrbanCollisionMode.TrunkOnlyWalkUnder, 0.33f, 3.5f, true,
                     VisualSemanticRole.GenericOpaque, VisualCategoryIds.Props,
                     "Mat_Urban_TreeTrunk", "Mat_Urban_TreeFoliage", null,
-                    new[] { new UrbanColliderSpec { name = "TrunkCollider", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.50f, 0f), radius = 0.45f, height = 3.00f } },
+                    new[] { new UrbanColliderSpec { name = "TrunkCollider", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.25f, 0f), radius = 0.36f, height = 2.50f } },
                     new[] { new UrbanAnchorSpec { anchorName = "TrunkBase", localPosition = Vector3.zero, localEulerAngles = Vector3.zero } }
                 ),
                 new SpecDescriptor(
                     UrbanPropCatalog.IdPlazaBench, "Banco de Praça", "Urban_Plaza_Bench", "Plazas", "Plazas/BANCO.fbx",
-                    UrbanPropCategory.Bench, new Vector3(0.30f, 0.30f, 0.30f), new Vector3(0f, 90f, 0f), "Cube.005",
-                    new Vector2(1.90f, 0.90f), new Vector2(1.90f, 0.90f), 0.85f, 2.00f, Vector2.zero, 0f,
+                    UrbanPropCategory.Bench, new Vector3(0.24f, 0.24f, 0.24f), new Vector3(0f, 90f, 0f), "Cube.005",
+                    new Vector2(1.52f, 0.72f), new Vector2(1.52f, 0.72f), 0.75f, 1.60f, Vector2.zero, 0f,
                     UrbanPlacementSide.PlazaInterior, UrbanCollisionMode.SolidBlocking, 1f, 2.4f, true,
                     VisualSemanticRole.Wood, VisualCategoryIds.Props,
                     "Mat_Urban_BenchWood", "Mat_Urban_MetalDark", null,
                     new[]
                     {
-                        new UrbanColliderSpec { name = "SeatBox",     kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 0.28f, 0.06f), localSize = new Vector3(1.86f, 0.56f, 0.74f) },
-                        new UrbanColliderSpec { name = "BackrestBox", kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 0.72f,-0.34f), localSize = new Vector3(1.86f, 1.16f, 0.16f) }
+                        new UrbanColliderSpec { name = "SeatBox",     kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 0.22f, 0.05f), localSize = new Vector3(1.48f, 0.44f, 0.60f) },
+                        new UrbanColliderSpec { name = "BackrestBox", kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 0.58f,-0.27f), localSize = new Vector3(1.48f, 0.92f, 0.14f) }
                     },
                     new[]
                     {
-                        new UrbanAnchorSpec { anchorName = "Seat_Left",  localPosition = new Vector3(-0.45f, 0.52f, 0.08f), localEulerAngles = Vector3.zero },
-                        new UrbanAnchorSpec { anchorName = "Seat_Right", localPosition = new Vector3( 0.45f, 0.52f, 0.08f), localEulerAngles = Vector3.zero },
-                        new UrbanAnchorSpec { anchorName = "Approach",   localPosition = new Vector3( 0.00f, 0.00f, 0.85f), localEulerAngles = Vector3.zero }
+                        new UrbanAnchorSpec { anchorName = "Seat_Left",  localPosition = new Vector3(-0.36f, 0.42f, 0.06f), localEulerAngles = Vector3.zero },
+                        new UrbanAnchorSpec { anchorName = "Seat_Right", localPosition = new Vector3( 0.36f, 0.42f, 0.06f), localEulerAngles = Vector3.zero },
+                        new UrbanAnchorSpec { anchorName = "Approach",   localPosition = new Vector3( 0.00f, 0.00f, 0.72f), localEulerAngles = Vector3.zero }
                     }
                 ),
                 new SpecDescriptor(
                     UrbanPropCatalog.IdStreetBusStop, "Ponto de Ônibus", "Urban_BusStop", "StreetProps", "StreetProps/ponto_de_onibus.fbx",
-                    UrbanPropCategory.BusStop, new Vector3(0.65f, 0.65f, 0.65f), new Vector3(0f, -90f, 0f), "banco",
-                    new Vector2(3.85f, 3.24f), new Vector2(3.85f, 1.15f), 0.45f, 3.23f, new Vector2(3.85f, 3.24f), 2.25f,
+                    UrbanPropCategory.BusStop, new Vector3(0.48f, 0.48f, 0.48f), new Vector3(0f, -90f, 0f), "banco",
+                    new Vector2(2.84f, 2.39f), new Vector2(2.84f, 0.85f), 0.40f, 2.39f, new Vector2(2.84f, 2.39f), 1.85f,
                     UrbanPlacementSide.SidewalkOrRecess, UrbanCollisionMode.CanopyWalkUnder, 1f, 45f, true,
                     VisualSemanticRole.GenericOpaque, VisualCategoryIds.Props,
                     "Mat_Urban_BusStopCanopy", "Mat_Urban_BusStopAccent", "Mat_Urban_MetalDark",
                     new[]
                     {
-                        new UrbanColliderSpec { name = "RearSpine",  kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 1.25f,-0.45f), localSize = new Vector3(3.05f, 2.50f, 0.28f) },
-                        new UrbanColliderSpec { name = "BenchSeat",  kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 0.30f, 0.05f), localSize = new Vector3(2.90f, 0.58f, 0.50f) },
-                        new UrbanColliderSpec { name = "AdPanel",    kind = UrbanColliderKind.Box, localCenter = new Vector3(1.62f, 1.15f, 0.15f), localSize = new Vector3(0.28f, 2.25f, 1.25f) }
+                        new UrbanColliderSpec { name = "RearSpine",  kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 0.92f,-0.33f), localSize = new Vector3(2.25f, 1.85f, 0.22f) },
+                        new UrbanColliderSpec { name = "BenchSeat",  kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 0.22f, 0.04f), localSize = new Vector3(2.14f, 0.44f, 0.38f) },
+                        new UrbanColliderSpec { name = "AdPanel",    kind = UrbanColliderKind.Box, localCenter = new Vector3(1.20f, 0.85f, 0.11f), localSize = new Vector3(0.22f, 1.66f, 0.92f) }
                     },
                     new[]
                     {
-                        new UrbanAnchorSpec { anchorName = "WaitPoint", localPosition = new Vector3(-0.35f, 0f, 0.55f), localEulerAngles = Vector3.zero },
-                        new UrbanAnchorSpec { anchorName = "Approach",  localPosition = new Vector3( 0.00f, 0f, 1.05f), localEulerAngles = Vector3.zero }
+                        new UrbanAnchorSpec { anchorName = "WaitPoint", localPosition = new Vector3(-0.26f, 0f, 0.42f), localEulerAngles = Vector3.zero },
+                        new UrbanAnchorSpec { anchorName = "Approach",  localPosition = new Vector3( 0.00f, 0f, 0.82f), localEulerAngles = Vector3.zero }
                     }
                 ),
                 new SpecDescriptor(
                     UrbanPropCatalog.IdStreetBikeRack, "Bicicletário", "Urban_BicycleRack", "StreetProps", "StreetProps/biicletario.fbx",
-                    UrbanPropCategory.BikeRack, new Vector3(0.45f, 0.45f, 0.45f), new Vector3(0f, -90f, 0f), "NurbsPath.001",
-                    new Vector2(1.98f, 1.10f), new Vector2(1.98f, 1.10f), 0.55f, 1.15f, Vector2.zero, 0f,
+                    UrbanPropCategory.BikeRack, new Vector3(0.35f, 0.35f, 0.35f), new Vector3(0f, -90f, 0f), "NurbsPath.001",
+                    new Vector2(1.54f, 0.86f), new Vector2(1.54f, 0.86f), 0.45f, 0.90f, Vector2.zero, 0f,
                     UrbanPlacementSide.SidewalkOrRecess, UrbanCollisionMode.SolidBlocking, 1f, 12f, false,
                     VisualSemanticRole.Metal, VisualCategoryIds.Props,
                     "Mat_Urban_MetalDark", "Mat_Urban_FenceGalvanized", null,
-                    new[] { new UrbanColliderSpec { name = "RackBounds", kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 0.51f, 0f), localSize = new Vector3(1.98f, 1.02f, 1.10f) } },
-                    new[] { new UrbanAnchorSpec { anchorName = "Approach", localPosition = new Vector3(0f, 0f, 0.95f), localEulerAngles = Vector3.zero } }
+                    new[] { new UrbanColliderSpec { name = "RackBounds", kind = UrbanColliderKind.Box, localCenter = new Vector3(0f, 0.40f, 0f), localSize = new Vector3(1.54f, 0.80f, 0.86f) } },
+                    new[] { new UrbanAnchorSpec { anchorName = "Approach", localPosition = new Vector3(0f, 0f, 0.75f), localEulerAngles = Vector3.zero } }
                 ),
                 new SpecDescriptor(
                     UrbanPropCatalog.IdStreetNameSign, "Placa de Rua", "Urban_StreetSign", "StreetProps", "StreetProps/placaderua.fbx",
-                    UrbanPropCategory.StreetSign, new Vector3(0.85f, 0.85f, 0.85f), new Vector3(0f, -90f, 0f), "Cylinder.004",
-                    new Vector2(0.55f, 0.55f), new Vector2(0.28f, 0.28f), 0.25f, 3.22f, new Vector2(1.16f, 1.12f), 2.18f,
+                    UrbanPropCategory.StreetSign, new Vector3(0.62f, 0.62f, 0.62f), new Vector3(0f, -90f, 0f), "Cylinder.004",
+                    new Vector2(0.42f, 0.42f), new Vector2(0.22f, 0.22f), 0.20f, 2.35f, new Vector2(0.85f, 0.87f), 1.65f,
                     UrbanPlacementSide.IntersectionCorner, UrbanCollisionMode.SolidBlocking, 1f, 4f, false,
                     VisualSemanticRole.RoadSign, VisualCategoryIds.Streets,
                     "Mat_Urban_SignPlate", "Mat_Urban_MetalDark", null,
-                    new[] { new UrbanColliderSpec { name = "Pole", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.50f, 0f), radius = 0.10f, height = 3.00f } },
-                    new[] { new UrbanAnchorSpec { anchorName = "PlateAnchor", localPosition = new Vector3(0f, 2.70f, 0.12f), localEulerAngles = Vector3.zero } }
+                    new[] { new UrbanColliderSpec { name = "Pole", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.15f, 0f), radius = 0.08f, height = 2.30f } },
+                    new[] { new UrbanAnchorSpec { anchorName = "PlateAnchor", localPosition = new Vector3(0.40f, 1.97f, -0.38f), localEulerAngles = Vector3.zero } }
                 ),
                 new SpecDescriptor(
                     UrbanPropCatalog.IdStreetTrafficSign, "Placa de Trânsito", "Urban_TrafficSign", "StreetProps", "StreetProps/placadetransito.fbx",
-                    UrbanPropCategory.TrafficSign, new Vector3(0.85f, 0.85f, 0.85f), new Vector3(0f, -90f, 0f), "Cylinder.003",
-                    new Vector2(0.50f, 0.50f), new Vector2(0.28f, 0.28f), 0.25f, 3.22f, new Vector2(1.04f, 0.20f), 2.18f,
+                    UrbanPropCategory.TrafficSign, new Vector3(0.62f, 0.62f, 0.62f), new Vector3(0f, -90f, 0f), "Cylinder.003",
+                    new Vector2(0.40f, 0.40f), new Vector2(0.22f, 0.22f), 0.20f, 2.35f, new Vector2(0.76f, 0.16f), 1.65f,
                     UrbanPlacementSide.IntersectionApproach, UrbanCollisionMode.SolidBlocking, 1f, 8f, false,
                     VisualSemanticRole.RoadSign, VisualCategoryIds.Streets,
                     "Mat_Urban_SignPlate", "Mat_Urban_MetalDark", null,
-                    new[] { new UrbanColliderSpec { name = "Pole", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.50f, 0f), radius = 0.10f, height = 3.00f } },
-                    new[] { new UrbanAnchorSpec { anchorName = "PlateAnchor", localPosition = new Vector3(0f, 2.70f, 0.10f), localEulerAngles = Vector3.zero } }
+                    new[] { new UrbanColliderSpec { name = "Pole", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.15f, 0f), radius = 0.08f, height = 2.30f } },
+                    new[] { new UrbanAnchorSpec { anchorName = "PlateAnchor", localPosition = new Vector3(0f, 1.97f, 0.08f), localEulerAngles = Vector3.zero } }
                 ),
                 new SpecDescriptor(
                     UrbanPropCatalog.IdStreetTrafficLight, "Semáforo Urbano", "Urban_TrafficLight", "StreetProps", "StreetProps/semaforo.fbx",
-                    UrbanPropCategory.TrafficLight, new Vector3(0.78f, 0.78f, 0.78f), new Vector3(0f, -90f, 0f), "poste.002",
-                    new Vector2(0.65f, 0.65f), new Vector2(0.32f, 0.32f), 0.20f, 5.10f, new Vector2(0.65f, 0.65f), 3.60f,
+                    UrbanPropCategory.TrafficLight, new Vector3(0.58f, 0.58f, 0.58f), new Vector3(0f, -90f, 0f), "poste.002",
+                    new Vector2(0.50f, 0.50f), new Vector2(0.26f, 0.26f), 0.18f, 3.79f, new Vector2(0.50f, 0.50f), 2.68f,
                     UrbanPlacementSide.IntersectionCorner, UrbanCollisionMode.SolidBlocking, 1f, 4f, true,
                     VisualSemanticRole.TrafficLightBody, VisualCategoryIds.Streets,
                     "Mat_Urban_MetalDark", "Mat_Urban_MetalDark", "Mat_Urban_TrafficLens",
-                    new[] { new UrbanColliderSpec { name = "Pole", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.80f, 0f), radius = 0.11f, height = 3.60f } },
+                    new[] { new UrbanColliderSpec { name = "Pole", kind = UrbanColliderKind.Capsule, localCenter = new Vector3(0f, 1.35f, 0f), radius = 0.09f, height = 2.70f } },
                     new[]
                     {
-                        new UrbanAnchorSpec { anchorName = "RedLens",    localPosition = new Vector3(0f, 4.78f, 0.22f), localEulerAngles = Vector3.zero },
-                        new UrbanAnchorSpec { anchorName = "YellowLens", localPosition = new Vector3(0f, 4.34f, 0.22f), localEulerAngles = Vector3.zero },
-                        new UrbanAnchorSpec { anchorName = "GreenLens",  localPosition = new Vector3(0f, 3.89f, 0.22f), localEulerAngles = Vector3.zero }
+                        new UrbanAnchorSpec { anchorName = "RedLens",    localPosition = new Vector3(0f, 3.55f, 0.16f), localEulerAngles = Vector3.zero },
+                        new UrbanAnchorSpec { anchorName = "YellowLens", localPosition = new Vector3(0f, 3.23f, 0.16f), localEulerAngles = Vector3.zero },
+                        new UrbanAnchorSpec { anchorName = "GreenLens",  localPosition = new Vector3(0f, 2.89f, 0.16f), localEulerAngles = Vector3.zero }
                     }
                 )
             };

@@ -71,20 +71,48 @@ namespace ScaryParty.City.UrbanProps
             if (TMP_Settings.defaultFontAsset == null) return;
 
             Transform plateAnchor = signRoot.transform.Find("Anchors/PlateAnchor");
-            if (plateAnchor == null) return;
+            Vector3 localPos = plateAnchor != null ? plateAnchor.localPosition : new Vector3(0.40f, 1.97f, -0.38f);
+            Vector2 plateSize = new Vector2(0.58f, 0.26f);
+            float zOffset = 0.04f;
 
-            GameObject textGo = new GameObject("StreetNameLabel");
-            textGo.transform.SetParent(plateAnchor, false);
-            textGo.transform.localPosition = new Vector3(0f, 0f, 0.04f);
-            textGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            Renderer[] renderers = signRoot.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null && renderers[i].name.IndexOf("Plane", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    Bounds b = renderers[i].bounds;
+                    localPos = signRoot.transform.InverseTransformPoint(b.center);
+                    Vector3 localSize = signRoot.transform.InverseTransformVector(b.size);
+                    float width = Mathf.Clamp(Mathf.Abs(localSize.x) * 0.62f, 0.36f, 0.68f);
+                    float height = Mathf.Clamp(Mathf.Abs(localSize.y) * 0.42f, 0.18f, 0.34f);
+                    plateSize = new Vector2(width, height);
+                    zOffset = Mathf.Max(0.025f, Mathf.Abs(localSize.z) * 0.12f);
+                    break;
+                }
+            }
+
+            CreateStreetLabelFace(signRoot.transform, "StreetNameLabel_A", localPos + new Vector3(0f, 0f, zOffset), Quaternion.Euler(0f, 180f, 0f), streetName, plateSize);
+            CreateStreetLabelFace(signRoot.transform, "StreetNameLabel_B", localPos + new Vector3(0f, 0f, -zOffset), Quaternion.identity, streetName, plateSize);
+        }
+
+        private static void CreateStreetLabelFace(Transform parent, string name, Vector3 localPos, Quaternion localRot, string streetName, Vector2 plateSize)
+        {
+            GameObject textGo = new GameObject(name);
+            textGo.transform.SetParent(parent, false);
+            textGo.transform.localPosition = localPos;
+            textGo.transform.localRotation = localRot;
 
             TextMeshPro tmp = textGo.AddComponent<TextMeshPro>();
             tmp.text = streetName;
-            tmp.fontSize = 1.6f;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 0.35f;
+            tmp.fontSizeMax = 1.05f;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = Color.white;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            tmp.rectTransform.sizeDelta = new Vector2(0.95f, 0.45f);
+            tmp.overflowMode = TextOverflowModes.Truncate;
+            tmp.margin = new Vector4(0.03f, 0.02f, 0.03f, 0.02f);
+            tmp.rectTransform.sizeDelta = plateSize;
         }
 
         private static Transform EnsureGroup(Transform parent, string name)

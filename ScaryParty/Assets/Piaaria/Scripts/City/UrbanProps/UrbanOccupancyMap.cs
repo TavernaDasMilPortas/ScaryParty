@@ -161,17 +161,17 @@ namespace ScaryParty.City.UrbanProps
                     RegisterBox($"Road_{e.id}", UrbanRegionTag.RoadAsphalt, (pA + pB) * 0.5f,
                         new Vector2(halfStreet + 0.15f, len * 0.5f), right, dir);
 
-                    // Zonas de faixa de pedestre junto às extremidades de nós com >= 3 conexões
+                    // Zonas de faixa de pedestre junto às extremidades de nós com >= 3 conexões (no leito da pista)
                     float cwSetback = halfStreet + 1.4f;
                     if (nodes[e.nodeA].connectedEdges != null && nodes[e.nodeA].connectedEdges.Count >= 3 && len > cwSetback * 2f)
                     {
                         RegisterBox($"Crosswalk_A_{e.id}", UrbanRegionTag.Crosswalk, pA + dir * cwSetback,
-                            new Vector2(halfStreet + sidewalkW + 0.4f, 1.85f), right, dir);
+                            new Vector2(halfStreet + 0.15f, 1.85f), right, dir);
                     }
                     if (nodes[e.nodeB].connectedEdges != null && nodes[e.nodeB].connectedEdges.Count >= 3 && len > cwSetback * 2f)
                     {
                         RegisterBox($"Crosswalk_B_{e.id}", UrbanRegionTag.Crosswalk, pB - dir * cwSetback,
-                            new Vector2(halfStreet + sidewalkW + 0.4f, 1.85f), right, dir);
+                            new Vector2(halfStreet + 0.15f, 1.85f), right, dir);
                     }
                 }
 

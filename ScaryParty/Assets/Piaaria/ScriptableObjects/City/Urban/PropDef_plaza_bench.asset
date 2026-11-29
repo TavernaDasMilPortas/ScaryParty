@@ -13,25 +13,25 @@ MonoBehaviour:
   m_Name: PropDef_plaza_bench
   m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.UrbanProps.UrbanPropDefinition
   propId: plaza_bench
-  displayName: Banco de Praça
+  displayName: "Banco de Pra\xE7a"
   category: 3
   enabled: 1
-  prefab: {fileID: 0}
+  prefab: {fileID: 2365683978286675342, guid: a0b83fa5e2137234b8fd4774a484c000, type: 3}
   sourceModelFallback: {fileID: 919132149155446097, guid: 1c3a82e01e873c2390aea689e77b6dd6, type: 3}
-  visualScale: {x: 0.3, y: 0.3, z: 0.3}
+  visualScale: {x: 0.24, y: 0.24, z: 0.24}
   visualPositionOffset: {x: 0, y: 0, z: 0}
   visualRotationOffset: {x: 0, y: 90, z: 0}
   autoCenterChildName: Cube.005
-  footprintSize: {x: 1.9, y: 0.9}
-  supportFootprintSize: {x: 1.9, y: 0.9}
-  clearanceMargin: 0.85
-  minFreeHeadHeight: 2.0
+  footprintSize: {x: 1.52, y: 0.72}
+  supportFootprintSize: {x: 1.52, y: 0.72}
+  clearanceMargin: 0.75
+  minFreeHeadHeight: 1.6
   canopyOverhangSize: {x: 0, y: 0}
   canopyClearanceHeight: 0
   placementSide: 1
   collisionMode: 0
   allowedZones: 00000000010000000200000003000000
-  selectionWeight: 1.0
+  selectionWeight: 1
   minSpacing: 2.4
   castShadows: 1
   materialRole: 135
@@ -42,28 +42,28 @@ MonoBehaviour:
   colliders:
   - name: SeatBox
     kind: 1
-    localCenter: {x: 0, y: 0.28, z: 0.06}
-    localSize: {x: 1.86, y: 0.56, z: 0.74}
+    localCenter: {x: 0, y: 0.22, z: 0.05}
+    localSize: {x: 1.48, y: 0.44, z: 0.6}
     radius: 0
     height: 0
     isTrigger: 0
   - name: BackrestBox
     kind: 1
-    localCenter: {x: 0, y: 0.72, z: -0.34}
-    localSize: {x: 1.86, y: 1.16, z: 0.16}
+    localCenter: {x: 0, y: 0.58, z: -0.27}
+    localSize: {x: 1.48, y: 0.92, z: 0.14}
     radius: 0
     height: 0
     isTrigger: 0
   anchors:
   - anchorName: Seat_Left
-    localPosition: {x: -0.45, y: 0.52, z: 0.08}
+    localPosition: {x: -0.36, y: 0.42, z: 0.06}
     localEulerAngles: {x: 0, y: 0, z: 0}
   - anchorName: Seat_Right
-    localPosition: {x: 0.45, y: 0.52, z: 0.08}
+    localPosition: {x: 0.36, y: 0.42, z: 0.06}
     localEulerAngles: {x: 0, y: 0, z: 0}
   - anchorName: Approach
-    localPosition: {x: 0, y: 0, z: 0.85}
+    localPosition: {x: 0, y: 0, z: 0.72}
     localEulerAngles: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsCenter: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsSize: {x: 0, y: 0, z: 0}
-  importStatusNotes: Pending Unity Editor prefab bake (runtime fallback ready)
+  measuredLocalBoundsCenter: {x: 0, y: 0.503984, z: -0.000000029802322}
+  measuredLocalBoundsSize: {x: 1.519737, y: 1.007968, z: 0.7226494}
+  importStatusNotes: OK | Bounds=1,52x1,01x0,72 minY=0,000

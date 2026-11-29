@@ -216,15 +216,23 @@ namespace ScaryParty.City.UrbanProps
                             continue;
                         }
 
-                        // Cobertura não pode bater em prédio ou cruzar para o leito da pista
+                        // Cobertura não pode bater em prédio ou cruzar para o leito da pista; como está a ~2.25m de altura, ignora RoadAsphalt/Crosswalk na OBB alta se a projeção não invadir a faixa de rolamento
+                        float canopyAdvance = Mathf.Max(0.15f, canopyHalf.y - supportHalf.y - 0.10f);
+                        float canopyFrontReach = offsetFromCenter - canopyAdvance - canopyHalf.y;
+                        if (canopyFrontReach < halfStreet - 0.35f)
+                        {
+                            plan.Report.AddRejection("BusStop_CanopyOverhangsRoad");
+                            continue;
+                        }
+
                         var canopyOBB = new BlockFiller.OBB2D
                         {
-                            center = new Vector2(candPos.x + faceToStreet.x * 0.65f, candPos.z + faceToStreet.z * 0.65f),
+                            center = new Vector2(candPos.x + faceToStreet.x * canopyAdvance, candPos.z + faceToStreet.z * canopyAdvance),
                             halfExtents = canopyHalf,
                             axisX = axX,
                             axisZ = axZ
                         };
-                        uint canopyIgnore = (1u << (int)UrbanRegionTag.Crosswalk);
+                        uint canopyIgnore = (1u << (int)UrbanRegionTag.Crosswalk) | (1u << (int)UrbanRegionTag.RoadAsphalt);
                         if (occupancy.Overlaps(canopyOBB, canopyIgnore, out UrbanRegionTag cTag))
                         {
                             plan.Report.AddRejection($"BusStop_CanopyBlocked_{cTag}");
@@ -315,7 +323,7 @@ namespace ScaryParty.City.UrbanProps
                     if (plan.Report.bikeRacksPlaced >= maxRacks) break;
 
                     Vector3 sideOutward = right * side;
-                    float distFromCenter = halfStreet + rackHalf.y + 0.18f;
+                    float distFromCenter = halfStreet + rackHalf.y + 0.32f;
                     float[] fracCandidates = { 0.28f, 0.72f, 0.50f };
 
                     for (int f = 0; f < fracCandidates.Length; f++)
@@ -349,7 +357,7 @@ namespace ScaryParty.City.UrbanProps
                         var obb = new BlockFiller.OBB2D
                         {
                             center = new Vector2(candPos.x, candPos.z),
-                            halfExtents = new Vector2(rackHalf.x + def.clearanceMargin * 0.5f, rackHalf.y + 0.10f),
+                            halfExtents = new Vector2(rackHalf.x + def.clearanceMargin * 0.5f, rackHalf.y + 0.08f),
                             axisX = new Vector2(dir.x, dir.z).normalized,
                             axisZ = new Vector2(sideOutward.x, sideOutward.z).normalized
                         };
@@ -397,8 +405,9 @@ namespace ScaryParty.City.UrbanProps
             UrbanPropPlacementPlan plan)
         {
             int maxPerInter = Mathf.Clamp(profile.maxStreetSignsPerIntersection, 1, 4);
-            float cornerDist = halfStreet + Mathf.Min(sidewalkW * 0.45f, profile.streetSignCornerOffset);
+            float cornerDist = halfStreet + Mathf.Clamp(sidewalkW * 0.40f, 0.55f, Mathf.Max(0.65f, profile.streetSignCornerOffset));
             Vector2 poleHalf = def.GetEffectiveSupportFootprint() * 0.5f;
+            uint cornerIgnoreMask = (1u << (int)UrbanRegionTag.Intersection) | (1u << (int)UrbanRegionTag.Crosswalk);
 
             Vector3[] diagonalDirs =
             {
@@ -434,12 +443,12 @@ namespace ScaryParty.City.UrbanProps
                     var obb = new BlockFiller.OBB2D
                     {
                         center = new Vector2(candPos.x, candPos.z),
-                        halfExtents = new Vector2(poleHalf.x + def.clearanceMargin, poleHalf.y + def.clearanceMargin),
+                        halfExtents = new Vector2(poleHalf.x + 0.15f, poleHalf.y + 0.15f),
                         axisX = Vector2.right,
                         axisZ = Vector2.up
                     };
 
-                    if (occupancy.Overlaps(obb, 0u, out UrbanRegionTag blkTag))
+                    if (occupancy.Overlaps(obb, cornerIgnoreMask, out UrbanRegionTag blkTag))
                     {
                         plan.Report.AddRejection($"StreetSign_Blocked_{blkTag}");
                         continue;
@@ -514,14 +523,15 @@ namespace ScaryParty.City.UrbanProps
                     Vector3 travelDir = endIdx == 0 ? dir : -dir;
                     Vector3 rightSide = endIdx == 0 ? right : -right;
 
+                    float lateralOffset = halfStreet + Mathf.Min(Mathf.Max(0.55f, poleHalf.x + 0.35f), sidewalkW * 0.42f);
                     Vector3 candPos = new Vector3(targetNode.worldPosition.x, groundY, targetNode.worldPosition.z)
                                       - travelDir * (halfStreet + approachDist)
-                                      + rightSide * (halfStreet + Mathf.Min(0.45f, sidewalkW * 0.35f));
+                                      + rightSide * lateralOffset;
 
                     var obb = new BlockFiller.OBB2D
                     {
                         center = new Vector2(candPos.x, candPos.z),
-                        halfExtents = new Vector2(poleHalf.x + def.clearanceMargin, poleHalf.y + def.clearanceMargin),
+                        halfExtents = new Vector2(poleHalf.x + 0.15f, poleHalf.y + 0.15f),
                         axisX = Vector2.right,
                         axisZ = Vector2.up
                     };

@@ -16,23 +16,23 @@ MonoBehaviour:
   displayName: Grade Furada Variante 2 (2m)
   category: 1
   enabled: 1
-  prefab: {fileID: 0}
+  prefab: {fileID: 3422498446778333060, guid: 8bd53e519846c224e81a47afac1ad4cb, type: 3}
   sourceModelFallback: {fileID: 919132149155446097, guid: 448efea923cd73c1dfc5c3c49e07b2c1, type: 3}
   visualScale: {x: 1, y: 1, z: 1}
   visualPositionOffset: {x: 0, y: 0, z: 0}
   visualRotationOffset: {x: 0, y: 90, z: 0}
   autoCenterChildName: grade_furada2
-  footprintSize: {x: 2.0, y: 0.12}
-  supportFootprintSize: {x: 2.0, y: 0.12}
+  footprintSize: {x: 2, y: 0.12}
+  supportFootprintSize: {x: 2, y: 0.12}
   clearanceMargin: 0.1
-  minFreeHeadHeight: 3.0
+  minFreeHeadHeight: 3
   canopyOverhangSize: {x: 0, y: 0}
   canopyClearanceHeight: 0
   placementSide: 2
   collisionMode: 0
   allowedZones: 00000000010000000200000003000000
   selectionWeight: 0.11
-  minSpacing: 0.0
+  minSpacing: 0
   castShadows: 1
   materialRole: 134
   visualCategoryId: Props
@@ -43,7 +43,7 @@ MonoBehaviour:
   - name: FenceWall
     kind: 1
     localCenter: {x: 0, y: 1.5, z: 0}
-    localSize: {x: 2.0, y: 3.0, z: 0.1}
+    localSize: {x: 2, y: 3, z: 0.1}
     radius: 0
     height: 0
     isTrigger: 0
@@ -54,6 +54,6 @@ MonoBehaviour:
   - anchorName: SegmentEnd
     localPosition: {x: 1, y: 0, z: 0}
     localEulerAngles: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsCenter: {x: 0, y: 0, z: 0}
-  measuredLocalBoundsSize: {x: 0, y: 0, z: 0}
-  importStatusNotes: Pending Unity Editor prefab bake (runtime fallback ready)
+  measuredLocalBoundsCenter: {x: 0, y: 1.5013074, z: 0}
+  measuredLocalBoundsSize: {x: 2, y: 3.0026147, z: 0.02500024}
+  importStatusNotes: OK | Bounds=2,00x3,00x0,03 minY=0,000

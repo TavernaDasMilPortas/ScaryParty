@@ -1,0 +1,9 @@
+ScaryParty — Expansão procedural da cidade
+
+1. Extraia este ZIP na raiz do repositório (onde estão .git e ScaryParty/).
+2. Mantenha CityExpansion_Input fora da pasta Assets.
+3. Abra o Antigravity no repositório e cole PROMPT_ANTIGRAVITY.txt.
+4. O agente deve ler PLANO_EXECUCAO_CIDADE.md e importar os modelos automaticamente.
+
+Os 13 originais estão preservados. A árvore 1 é um backup Blender .blend1 e precisa ser recuperada/exportada.
+O manifesto permite verificar a integridade dos arquivos.
