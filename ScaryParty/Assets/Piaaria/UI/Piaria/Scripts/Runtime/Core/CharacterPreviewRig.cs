@@ -292,22 +292,6 @@ namespace ScaryParty.UI.Piaria.Core
                     _sourceMaterials[renderer] = renderer.sharedMaterials;
                 }
 
-                var visualCtrl = _spawnedModel.GetComponentInChildren<ScaryParty.Player.CharacterVisualController>(true);
-                if (visualCtrl != null)
-                {
-                    visualCtrl.ResolveReferences();
-                    visualCtrl.SetPreparing(false);
-                    visualCtrl.SetSitting(false, false);
-                    visualCtrl.SetLocomotion(0f, 1f, true);
-                }
-
-                var anim = _spawnedModel.GetComponentInChildren<Animator>(true);
-                if (anim != null)
-                {
-                    anim.Rebind();
-                    anim.Update(0f);
-                }
-
                 // Bounds and animator pose are refreshed once the preview is active.
             }
         }
@@ -507,11 +491,20 @@ namespace ScaryParty.UI.Piaria.Core
             ApplyPreviewStyle();
             if (modelContainer != null) modelContainer.gameObject.SetActive(true);
             var anim = _spawnedModel != null ? _spawnedModel.GetComponentInChildren<Animator>(true) : null;
-            if (anim != null)
-            {
+            if (anim != null && anim.isActiveAndEnabled && anim.runtimeAnimatorController != null)
                 anim.Rebind();
-                anim.Update(0f);
+            var visualCtrl = _spawnedModel != null
+                ? _spawnedModel.GetComponentInChildren<ScaryParty.Player.CharacterVisualController>(true)
+                : null;
+            if (visualCtrl != null)
+            {
+                visualCtrl.ResolveReferences();
+                visualCtrl.SetPreparing(false);
+                visualCtrl.SetSitting(false, false);
+                visualCtrl.SetLocomotion(0f, 1f, true);
             }
+            if (anim != null && anim.isActiveAndEnabled && anim.runtimeAnimatorController != null)
+                anim.Update(0f);
             SetPlayerColor(_previewColor);
             FrameModelToBounds(_lastAspect);
             if (previewLight != null) previewLight.enabled = true;
