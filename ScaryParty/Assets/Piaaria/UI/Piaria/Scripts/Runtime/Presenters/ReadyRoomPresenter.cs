@@ -1064,6 +1064,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (slotIndex < 0 || slotIndex >= _slots.Length) return;
             if (_slots[slotIndex].PreviewRT != null)
             {
+                CharacterPreviewRig.Instance?.UnbindRenderTarget(_slots[slotIndex].PreviewRT);
                 _slots[slotIndex].PreviewRT.style.backgroundImage = StyleKeyword.None;
                 _slots[slotIndex].PreviewRT.style.display = DisplayStyle.None;
             }
@@ -1100,7 +1101,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             {
                 var rig = CharacterPreviewRig.Instance;
                 Color color = _profileEditor != null ? _profileEditor.SelectedColor : playerColor;
-                if (_boundPreviewSlotIndex == slotIndex && _lastPreviewColor == color && rig.previewCamera.enabled && _slots[slotIndex].PreviewRT?.style.backgroundImage.value.renderTexture == rig.RenderTexture)
+                if (_boundPreviewSlotIndex == slotIndex && _lastPreviewColor == color && rig.previewCamera != null && rig.previewCamera.enabled && _slots[slotIndex].PreviewRT?.style.backgroundImage.value.renderTexture == rig.RenderTexture)
                     return;
                 rig.SetActive(true);
                 _profileEditor?.ActivatePreview();
@@ -1108,7 +1109,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 var targetSlot = _slots[slotIndex];
                 if (rt != null && targetSlot.PreviewRT != null)
                 {
-                    targetSlot.PreviewRT.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(rt));
+                    rig.BindRenderTarget(targetSlot.PreviewRT);
                     targetSlot.PreviewRT.style.display = DisplayStyle.Flex;
                     if (targetSlot.AvatarIcon != null)
                     {
@@ -1152,6 +1153,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (RootElement == null)
             {
                 State = ScreenState.Hidden;
+                CharacterPreviewRig.Instance?.SetActive(false);
+                _boundPreviewSlotIndex = -1;
                 onComplete?.Invoke();
                 return;
             }
@@ -1160,6 +1163,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             UIToolkitTweenService.FadeOut(RootElement, 0.18f, () =>
             {
                 State = ScreenState.Hidden;
+                if (_boundPreviewSlotIndex >= 0) ClearPreviewFromSlot(_boundPreviewSlotIndex);
+                CharacterPreviewRig.Instance?.SetActive(false);
                 onComplete?.Invoke();
             });
         }

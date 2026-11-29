@@ -35,9 +35,6 @@ namespace ScaryParty.Player
         private MeshRenderer[] _allMeshRenderers;
         private MaterialPropertyBlock _propertyBlock;
 
-        // Assigned before the inactive preview prefab is activated; never register it with gameplay services.
-        public bool IsPreviewOnly { get; set; }
-
         public Color CurrentPrimaryColor => _currentPrimaryColor;
         public SkinnedMeshRenderer PrimaryRenderer => _primaryRenderer;
         public int PrimaryColorMaterialSlot => _primaryColorMaterialSlot;
@@ -123,7 +120,7 @@ namespace ScaryParty.Player
         public void ApplyPrimaryColor(Color color)
         {
 
-            if (Application.isPlaying && !IsPreviewOnly)
+            if (Application.isPlaying)
             {
                 ScaryParty.VisualStyles.VisualStyleManager.ApplyHierarchyOrFallback(
                     gameObject,
@@ -171,8 +168,7 @@ namespace ScaryParty.Player
         private void ApplyColorBlockToSlot(Renderer renderer, int slotIndex, Color color)
         {
             ScaryParty.VisualStyles.VisualStyleShaderUtility.ApplyColorBlockToSlot(renderer, slotIndex, color, _propertyBlock);
-            if (!IsPreviewOnly)
-                ScaryParty.Lighting.PizzeriaLightingController.Active?.ApplyZoneFillToHierarchy(renderer.gameObject);
+            ScaryParty.Lighting.PizzeriaLightingController.Active?.ApplyZoneFillToHierarchy(renderer.gameObject);
         }
 
         /// <summary>

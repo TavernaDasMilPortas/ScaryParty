@@ -205,7 +205,7 @@ namespace ScaryParty.UI.Piaria.Core
                     var rt = CharacterPreviewRig.Instance.RenderTexture;
                     if (rt != null)
                     {
-                        _previewRenderTexture.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(rt));
+                        CharacterPreviewRig.Instance.BindRenderTarget(_previewRenderTexture);
                     }
                 }
                 CharacterPreviewRig.Instance.BindDragEvents(_previewContainer);
