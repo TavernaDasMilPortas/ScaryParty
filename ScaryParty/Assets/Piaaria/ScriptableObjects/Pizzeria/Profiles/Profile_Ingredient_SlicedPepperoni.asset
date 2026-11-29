@@ -16,7 +16,7 @@ MonoBehaviour:
   category: 4
   definitionId: 7
   isTool: 0
-  visualPrefab: {fileID: 6879411391212354711, guid: 2a3415163de1ba646aa6aa2c4e805240, type: 3}
+  visualPrefab: {fileID: 1000000071, guid: 5d50dbc038eb4994a8e567f09ba47a7a, type: 3}
   gripPointName: GripPoint
   supportPointName: SupportPoint
   fpLeftHandPose:
