@@ -270,6 +270,7 @@ namespace ScaryParty.Cutscenes.Editor
                 AssetDatabase.CreateAsset(existing, resPath);
             }
             EditorUtility.CopySerialized(definition, existing);
+            existing.name = Path.GetFileNameWithoutExtension(resPath);
             EditorUtility.SetDirty(existing);
         }
 

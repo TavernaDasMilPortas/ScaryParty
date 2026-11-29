@@ -80,6 +80,14 @@ namespace ScaryParty.Pizzeria.Editor
                     if (ps == null) continue;
                     tree.Add($"Bancadas e Estações/Ocorrências no Prefab/{ps.stationId:D2} - {ps.name}", new StationUnifiedEditor(ps));
                 }
+
+                var storages = manualPrefab.GetComponentsInChildren<StorageStation>(true).OrderBy(s => s.stationId).ToList();
+                foreach (var st in storages)
+                {
+                    if (st == null) continue;
+                    string dispName = !string.IsNullOrEmpty(st.stationName) ? st.stationName : st.name;
+                    tree.Add($"Armazenamentos/{st.stationId:D2} - {dispName}", new StationUnifiedEditor(st));
+                }
             }
 
             // 3. Ingredientes Centralizados com Sub-Abas

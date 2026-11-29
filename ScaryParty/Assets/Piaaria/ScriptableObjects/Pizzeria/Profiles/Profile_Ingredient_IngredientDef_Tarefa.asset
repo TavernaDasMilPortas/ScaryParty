@@ -16,7 +16,7 @@ MonoBehaviour:
   category: 4
   definitionId: 11
   isTool: 0
-  visualPrefab: {fileID: 919132149155446097, guid: a446585e13679ee4caf9099f47600867, type: 3}
+  visualPrefab: {fileID: 8693039088371329878, guid: 2b00dc71d4ef94b4193e5d87f7a343fb, type: 3}
   gripPointName: GripPoint
   supportPointName: SupportPoint
   fpLeftHandPose:
@@ -36,22 +36,22 @@ MonoBehaviour:
     rotationEuler: {x: 0, y: 0, z: 0}
     scale: {x: 1, y: 1, z: 1}
   remoteLeftAttachment:
-    enabled: 0
-    bonePath: 
-    endpoint: 0
-    tailLocal: {x: 0, y: 0, z: 0}
+    enabled: 1
+    bonePath: Armature/central/chest/shoulder.l/arm1.l/arm2.l
+    endpoint: 1
+    tailLocal: {x: 0.08183848, y: 0.23456053, z: 0.000000076231174}
     customLocal: {x: 0, y: 0, z: 0}
-    endpointProfile: {fileID: 0}
-    useSharedTail: 0
+    endpointProfile: {fileID: 11400000, guid: 1bb83b51a80902246b0b8e1c970c749e, type: 2}
+    useSharedTail: 1
     socketName: 
   remoteRightAttachment:
-    enabled: 0
-    bonePath: 
-    endpoint: 0
-    tailLocal: {x: 0, y: 0, z: 0}
+    enabled: 1
+    bonePath: Armature/central/chest/shoulder.r/arm1.r/arm2.r
+    endpoint: 1
+    tailLocal: {x: -0.08183848, y: 0.23456053, z: 0.000000076231174}
     customLocal: {x: 0, y: 0, z: 0}
-    endpointProfile: {fileID: 0}
-    useSharedTail: 0
+    endpointProfile: {fileID: 11400000, guid: 1bb83b51a80902246b0b8e1c970c749e, type: 2}
+    useSharedTail: 1
     socketName: 
   stationSlotPose:
     position: {x: 0, y: 0, z: 0}

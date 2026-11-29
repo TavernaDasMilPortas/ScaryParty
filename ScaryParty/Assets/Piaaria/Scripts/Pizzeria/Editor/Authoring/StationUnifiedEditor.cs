@@ -107,6 +107,64 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         [ShowIf("@PhysicalOccurrence != null")]
         [ReadOnly]
         public int PhysicalStationId => PhysicalOccurrence != null ? PhysicalOccurrence.stationId : 0;
+
+        private bool IsStorage => PhysicalOccurrence is StorageStation;
+        private StorageStation StorageOccurrence => PhysicalOccurrence as StorageStation;
+
+        [TabGroup("Abas", "📦 Armazenamento")]
+        [ShowIf(nameof(IsStorage))]
+        [Title("Configuração do Armazenamento (StorageStation)")]
+        [OnValueChanged(nameof(SaveStorageChanges))]
+        public string NomeDoArmazenamento
+        {
+            get => StorageOccurrence != null ? StorageOccurrence.stationName : "";
+            set { if (StorageOccurrence != null) { StorageOccurrence.stationName = value; SaveStorageChanges(); } }
+        }
+
+        [TabGroup("Abas", "📦 Armazenamento")]
+        [ShowIf(nameof(IsStorage))]
+        [ValueDropdown(nameof(GetIngredientDropdown), IsUniqueList = true)]
+        [OnValueChanged(nameof(SaveStorageChanges))]
+        [ListDrawerSettings(ShowIndexLabels = false, DraggableItems = false)]
+        public List<int> IngredientesAceitos
+        {
+            get => StorageOccurrence != null && StorageOccurrence.acceptedIngredientIds != null
+                ? StorageOccurrence.acceptedIngredientIds.ToList()
+                : new List<int>();
+            set
+            {
+                if (StorageOccurrence != null)
+                {
+                    StorageOccurrence.acceptedIngredientIds = value != null ? value.ToArray() : Array.Empty<int>();
+                    SaveStorageChanges();
+                }
+            }
+        }
+
+        private IEnumerable<ValueDropdownItem<int>> GetIngredientDropdown()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:IngredientDef");
+            var list = new List<IngredientDef>();
+            foreach (string g in guids)
+            {
+                var def = AssetDatabase.LoadAssetAtPath<IngredientDef>(AssetDatabase.GUIDToAssetPath(g));
+                if (def != null) list.Add(def);
+            }
+            return list
+                .OrderBy(i => i.id)
+                .Select(i => new ValueDropdownItem<int>($"{i.id:D2} - {(string.IsNullOrEmpty(i.ingredientName) ? i.name : i.ingredientName)}", i.id));
+        }
+
+        private void SaveStorageChanges()
+        {
+            if (StorageOccurrence == null) return;
+            EditorUtility.SetDirty(StorageOccurrence);
+            var root = StorageOccurrence.transform.root.gameObject;
+            if (PrefabUtility.IsPartOfPrefabAsset(root))
+            {
+                PrefabUtility.SavePrefabAsset(root);
+            }
+        }
         #endregion
 
         #region Aba 2: Layout de Slots & Presets

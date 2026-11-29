@@ -20,5 +20,5 @@ MonoBehaviour:
   outputStage: 1
   requiredToolCapability: 2
   baseDuration: 3
-  inputIngredientId: 0
-  outputIngredientId: 0
+  inputIngredientId: 11
+  outputIngredientId: 12

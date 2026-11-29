@@ -368,13 +368,23 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             foreach (var station in ConfigStations().Where(s => s.defaultStationKind == PizzeriaStationKind.Fridge || s.defaultStationKind == PizzeriaStationKind.Pantry))
                 if (!result.Any(s => s.definition == station || s.instanceId == station.id))
                     result.Add(new StationInstanceConfig { instanceId = station.id, definition = station, displayName = station.stationName });
+            var manualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PizzeriaPhase1Repair.ManualPrefabPath);
+            if (manualPrefab != null)
+            {
+                foreach (var st in manualPrefab.GetComponentsInChildren<ScaryParty.Pizzeria.Stations.StorageStation>(true).OrderBy(s => s.stationId))
+                {
+                    if (st == null || result.Any(s => s.instanceId == st.stationId)) continue;
+                    string dispName = !string.IsNullOrEmpty(st.stationName) ? st.stationName : st.name;
+                    result.Add(new StationInstanceConfig { instanceId = st.stationId, displayName = dispName });
+                }
+            }
             return result;
         }
 
         private void SuggestStorage()
         {
             var options = StorageOptions();
-            var preferred = options.FirstOrDefault(s => s.definition.defaultStationKind == PizzeriaStationKind.Fridge) ?? options.FirstOrDefault();
+            var preferred = options.FirstOrDefault(s => s.definition != null && s.definition.defaultStationKind == PizzeriaStationKind.Fridge) ?? options.FirstOrDefault();
             storageId = preferred != null ? preferred.instanceId : 0;
         }
 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ScaryParty.Cutscenes.Runtime::ScaryParty.Cutscenes.CutsceneBindingProfile
   cutsceneId: cutscene_01
   schemaVersion: 1.0.0
-  manifestHash: 21c0c9ae360b0340
+  manifestHash: f04483ea05a9583e
   manifestAssetPath: Assets/Piaaria/Cutscene/cutscene_01.manifest.json
   fbxAssetPath: Assets/Piaaria/Cutscene/cutscene_01.fbx
   objectBindings:
@@ -102,24 +102,6 @@ MonoBehaviour:
   - sourceId: mesh_9d03a9294b
     sourceName: prato/forma.014
     sourceType: MESH
-    targetPrefab: {fileID: 0}
-    useExportedFallback: 1
-    pivotOffset: {x: 0, y: 0, z: 0}
-    scaleOverride: {x: 1, y: 1, z: 1}
-    compatibility: 1
-    compatibilityReason: Using exported FBX fallback.
-  - sourceId: mesh_e4442aee3d
-    sourceName: Plane.009
-    sourceType: MESH
-    targetPrefab: {fileID: 0}
-    useExportedFallback: 1
-    pivotOffset: {x: 0, y: 0, z: 0}
-    scaleOverride: {x: 1, y: 1, z: 1}
-    compatibility: 1
-    compatibilityReason: Using exported FBX fallback.
-  - sourceId: armature_2b49dcba04
-    sourceName: Armature.008
-    sourceType: ARMATURE
     targetPrefab: {fileID: 0}
     useExportedFallback: 1
     pivotOffset: {x: 0, y: 0, z: 0}
@@ -6050,27 +6032,6 @@ MonoBehaviour:
     slotIndex: 3
     slotSemanticName: Character:Pupils
     sourceMaterialName: Material.078
-    targetMaterial: {fileID: 2100000, guid: 2ee22869ea5f9144088d977c6e58a357, type: 2}
-    isConfirmed: 1
-  - sourceObjectId: mesh_e4442aee3d
-    rendererPath: Plane.009
-    slotIndex: 0
-    slotSemanticName: Character:BodyPrimary
-    sourceMaterialName: Material.007
-    targetMaterial: {fileID: 2100000, guid: beeb4ba15ff31a8408a827eb05d7b2c6, type: 2}
-    isConfirmed: 1
-  - sourceObjectId: mesh_e4442aee3d
-    rendererPath: Plane.009
-    slotIndex: 2
-    slotSemanticName: Character:EyesWhite
-    sourceMaterialName: Material.008
-    targetMaterial: {fileID: 2100000, guid: 760b195dd568548458f6c3234b81dad6, type: 2}
-    isConfirmed: 1
-  - sourceObjectId: mesh_e4442aee3d
-    rendererPath: Plane.009
-    slotIndex: 3
-    slotSemanticName: Character:Pupils
-    sourceMaterialName: Material.009
     targetMaterial: {fileID: 2100000, guid: 2ee22869ea5f9144088d977c6e58a357, type: 2}
     isConfirmed: 1
   - sourceObjectId: mesh_095568a093
