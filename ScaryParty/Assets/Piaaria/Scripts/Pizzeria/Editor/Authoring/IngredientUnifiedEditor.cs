@@ -340,6 +340,16 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         public IngredientDef DefinicaoLogica => Definition;
         #endregion
 
+        [NonSerialized] private ScaryParty.VisualStyles.Editor.DiscoveryScanResult materialScan;
+        [NonSerialized] private string materialStatus;
+
+        [TabGroup("Abas", "Materiais e Cores")]
+        [OnInspectorGUI]
+        private void DrawMaterials()
+        {
+            IngredientMaterialStudio.Draw(Definition, ref materialScan, ref materialStatus);
+        }
+
         public IngredientUnifiedEditor(IngredientDef def)
         {
             Definition = def;

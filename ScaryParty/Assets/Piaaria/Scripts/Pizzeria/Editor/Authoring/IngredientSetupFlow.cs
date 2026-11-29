@@ -368,6 +368,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                     edit.Commit();
                     preparedHandOwner = output;
                     status = "Salvo. Ingrediente, perfis, processo e estoque conectados. Teste retirar, preparar e montar no Play Mode.";
+                    status += "\n" + IngredientMaterialStudio.Sync(ingredient);
                 }
                 catch (Exception exception)
                 {
