@@ -29,3 +29,14 @@
 - Rollback imediato: desmarcar Áudio no gameplay; rollback de código: reverter o commit da feature. Nunca fazer merge automático.
 
 Testes Unity, sincronismo real e audição precisam ser executados em uma instalação Unity; não foram validados por inspeção do código no GitHub.
+
+## Biblioteca de áudio integrada
+
+Na coluna esquerda, selecione a animação na aba **Animações** e depois abra **Biblioteca de áudio**. A animação, o frame e a timeline permanecem no painel direito. A biblioteca pesquisa automaticamente AudioClips importados no AssetDatabase, incluindo assets próprios, ThirdParty e pacotes visíveis; não copia nem modifica arquivos de áudio. Busca por nome, caminho e etiquetas; os filtros de origem e categoria são opcionais, e categorias são inferidas pelo nome/caminho. **Todos** inclui os clipes sem classificação. Os resultados são paginados em 50 itens para reduzir o custo do editor. Ao importar um som novo, a biblioteca é invalidada pelo evento projectChanged e atualiza ao abrir a aba; há também Atualizar manual.
+
+- **Ouvir** reproduz o áudio bruto no preview e **Parar** interrompe; ↗ localiza o asset no Project.
+- **+** cria um evento com aquele áudio no frame atual. Arrastar o nome para a timeline cria o evento no frame de soltura.
+- Marque vários sons para **Inserir no frame** (um evento com variantes aleatórias), ou **Adicionar ao evento selecionado** (preserva os sons existentes e evita referências duplicadas). A seleção permanece entre filtros e páginas; Limpar seleção a remove. Arrastar um som marcado leva toda a seleção; arrastar um não marcado leva apenas ele.
+- Salve o perfil normalmente. As ações de inclusão utilizam Undo. Nenhuma alteração de runtime ou prefab é necessária para esta biblioteca.
+
+Validação local adicional: abrir Biblioteca, filtrar Passos/Terceiros, ouvir, parar, inserir no frame, arrastar para outro frame, adicionar variantes a um evento, desfazer, salvar/reabrir, importar/remover um áudio e confirmar a atualização do catálogo. Testar a listagem de assets de pacotes e o preview na Unity 6000.3.6f1.

@@ -23,6 +23,25 @@ namespace ScaryParty.Audio.Editor
             public bool runtime;
             public string label;
         }
+        private sealed class AudioEntry
+        {
+            public string path;
+            public AudioClip clip;
+            public string origin;
+            public string category;
+            public string searchText;
+        }
+
+        private readonly List<AudioEntry> audioEntries = new List<AudioEntry>();
+        private readonly List<AudioEntry> filteredAudio = new List<AudioEntry>();
+        private readonly HashSet<AudioClip> selectedSounds = new HashSet<AudioClip>();
+        private bool audioCatalogDirty = true;
+        private int libraryTab, audioOrigin, audioCategory, audioPage;
+        private string audioSearch = "";
+        private Vector2 audioScroll;
+        private const int AudioPageSize = 50;
+        private static readonly string[] AudioOrigins = { "Todos", "P.I.A.R.I.A.", "Terceiros", "Pacotes", "Outros" };
+        private static readonly string[] AudioCategories = { "Todos", "Passos", "Aterrissagem / pulo", "Música", "Cutscene", "Interface", "Foley / equipamentos", "Outros" };
         private readonly List<Entry> entries = new List<Entry>();
         private readonly HashSet<AnimationClip> liveClips = new HashSet<AnimationClip>();
         private AnimationAudioProfile profile;
@@ -52,7 +71,9 @@ namespace ScaryParty.Audio.Editor
             EditorApplication.update += Tick;
             EditorApplication.playModeStateChanged += PlayModeChanged;
             Undo.undoRedoPerformed += UndoChanged;
+            EditorApplication.projectChanged += MarkAudioCatalogDirty;
             RefreshCatalog();
+            audioCatalogDirty = true;
         }
 
         private void OnDisable()
@@ -60,6 +81,7 @@ namespace ScaryParty.Audio.Editor
             EditorApplication.update -= Tick;
             EditorApplication.playModeStateChanged -= PlayModeChanged;
             Undo.undoRedoPerformed -= UndoChanged;
+            EditorApplication.projectChanged -= MarkAudioCatalogDirty;
             playing = false;
             StopAudio();
             CleanupPreview();
@@ -75,6 +97,186 @@ namespace ScaryParty.Audio.Editor
         }
 
         private void UndoChanged() { selectedCue = -1; Repaint(); }
+
+        private void MarkAudioCatalogDirty() { audioCatalogDirty = true; Repaint(); }
+
+        private static string GetAudioOrigin(string path)
+        {
+            if (path.StartsWith("Packages/", StringComparison.OrdinalIgnoreCase)) return "Pacotes";
+            if (path.StartsWith("Assets/Piaaria/", StringComparison.OrdinalIgnoreCase)) return "P.I.A.R.I.A.";
+            if (path.StartsWith("Assets/ThirdParty/", StringComparison.OrdinalIgnoreCase) ||
+                path.StartsWith("Assets/Plugins/", StringComparison.OrdinalIgnoreCase)) return "Terceiros";
+            return "Outros";
+        }
+
+        // Convenience tags inferred from name/path, never a restriction on visibility.
+        private static string GetAudioCategory(string path, string name)
+        {
+            string value = (path + " " + name).ToLowerInvariant();
+            if (value.Contains("cutscene") || value.Contains("cinematic")) return "Cutscene";
+            if (value.Contains("footstep") || value.Contains("passo") || value.Contains("concrete_") ||
+                value.Contains("walk_step") || value.Contains("run_step")) return "Passos";
+            if (value.Contains("landing") || value.Contains("player_land") || value.Contains("jump") ||
+                value.Contains("aterriss") || value.Contains("pulo")) return "Aterrissagem / pulo";
+            if (value.Contains("/music/") || value.Contains("soundtrack") || value.Contains("musica") ||
+                value.Contains("música") || value.Contains("bgm")) return "Música";
+            if (value.Contains("uiclick") || value.Contains("ui_click") || value.Contains("uihover") ||
+                value.Contains("/ui/") || value.Contains("interface")) return "Interface";
+            if (value.Contains("foley") || value.Contains("equip") || value.Contains("cloth") || value.Contains("weapon"))
+                return "Foley / equipamentos";
+            return "Outros";
+        }
+
+        private void RefreshAudioLibrary()
+        {
+            audioCatalogDirty = false;
+            audioEntries.Clear();
+            var seen = new HashSet<AudioClip>();
+            var paths = new HashSet<string>(StringComparer.Ordinal);
+            // FindAssets searches Assets and Packages by default. LoadAllAssetsAtPath
+            // also includes imported AudioClip subassets, not just standalone WAV/OGG.
+            foreach (string guid in AssetDatabase.FindAssets("t:AudioClip"))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (string.IsNullOrEmpty(path) || !paths.Add(path)) continue;
+                foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(path).OfType<AudioClip>())
+                {
+                    if (clip == null || !seen.Add(clip)) continue;
+                    string origin = GetAudioOrigin(path);
+                    string category = GetAudioCategory(path, clip.name);
+                    audioEntries.Add(new AudioEntry { path = path, clip = clip, origin = origin,
+                        category = category, searchText = clip.name + " " + path + " " + origin + " " + category });
+                }
+            }
+            audioEntries.Sort((a,b) => {
+                int cmp = string.Compare(a.clip.name,b.clip.name,StringComparison.OrdinalIgnoreCase);
+                return cmp != 0 ? cmp : string.Compare(a.path,b.path,StringComparison.OrdinalIgnoreCase);
+            });
+            selectedSounds.RemoveWhere(c => c == null || !seen.Contains(c));
+            ApplyAudioFilters();
+        }
+
+        private void ApplyAudioFilters()
+        {
+            filteredAudio.Clear();
+            string[] terms = audioSearch.Split(new[] {' '}, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var entry in audioEntries)
+            {
+                if (entry.clip == null) continue;
+                if (audioOrigin != 0 && entry.origin != AudioOrigins[audioOrigin]) continue;
+                if (audioCategory != 0 && entry.category != AudioCategories[audioCategory]) continue;
+                if (!terms.All(term => entry.searchText.IndexOf(term,StringComparison.OrdinalIgnoreCase) >= 0)) continue;
+                filteredAudio.Add(entry);
+            }
+            audioPage = 0;
+            audioScroll = Vector2.zero;
+        }
+
+        private AudioClip[] GetSelectedAudio()
+        {
+            return audioEntries.Where(e => e.clip != null && selectedSounds.Contains(e.clip)).Select(e => e.clip).ToArray();
+        }
+
+        private void AddAudioVariants(AudioClip[] sounds)
+        {
+            if (!ValidCue() || sounds == null || sounds.Length == 0) return;
+            var cue = profile.cues[selectedCue];
+            Undo.RecordObject(profile,"Adicionar variações de áudio");
+            if (cue.sounds == null) cue.sounds = new List<AudioClip>();
+            foreach (var sound in sounds)
+                if (sound != null && !cue.sounds.Contains(sound)) cue.sounds.Add(sound);
+            EditorUtility.SetDirty(profile);
+        }
+
+        private void DrawAudioLibrary()
+        {
+            if (audioCatalogDirty) RefreshAudioLibrary();
+            EditorGUILayout.LabelField("Biblioteca de áudio", EditorStyles.boldLabel);
+            EditorGUI.BeginChangeCheck();
+            audioSearch = EditorGUILayout.TextField("Buscar", audioSearch);
+            audioOrigin = EditorGUILayout.Popup("Origem",audioOrigin,AudioOrigins);
+            audioCategory = EditorGUILayout.Popup("Categoria",audioCategory,AudioCategories);
+            if (EditorGUI.EndChangeCheck()) ApplyAudioFilters();
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField(filteredAudio.Count + " / " + audioEntries.Count + " áudios",EditorStyles.miniLabel);
+                if (GUILayout.Button("Atualizar",GUILayout.Width(70))) RefreshAudioLibrary();
+                if (GUILayout.Button("Parar",GUILayout.Width(50))) { playing = false; StopAudio(); }
+            }
+            EditorGUILayout.HelpBox("Marque um ou vários sons. Arraste o nome para a timeline, ou use os botões abaixo. Vários sons no mesmo evento são variações aleatórias.",MessageType.None);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Marcar página"))
+                    for (int i=audioPage*AudioPageSize;i<Math.Min(filteredAudio.Count,(audioPage+1)*AudioPageSize);i++)
+                        if (filteredAudio[i].clip != null) selectedSounds.Add(filteredAudio[i].clip);
+                if (GUILayout.Button("Limpar seleção")) selectedSounds.Clear();
+            }
+            int pageCount = Mathf.Max(1,Mathf.CeilToInt(filteredAudio.Count/(float)AudioPageSize));
+            audioPage = Mathf.Clamp(audioPage,0,pageCount-1);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                using (new EditorGUI.DisabledScope(audioPage == 0))
+                    if (GUILayout.Button("<",GUILayout.Width(28))) { audioPage--; audioScroll = Vector2.zero; }
+                GUILayout.FlexibleSpace();
+                GUILayout.Label((audioPage+1) + " / " + pageCount,EditorStyles.miniLabel);
+                GUILayout.FlexibleSpace();
+                using (new EditorGUI.DisabledScope(audioPage >= pageCount-1))
+                    if (GUILayout.Button(">",GUILayout.Width(28))) { audioPage++; audioScroll = Vector2.zero; }
+            }
+            audioScroll = EditorGUILayout.BeginScrollView(audioScroll,GUILayout.ExpandHeight(true));
+            int end = Math.Min(filteredAudio.Count,(audioPage+1)*AudioPageSize);
+            for (int i=audioPage*AudioPageSize;i<end;i++)
+            {
+                var entry = filteredAudio[i];
+                if (entry.clip == null) continue;
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+                {
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        bool marked = selectedSounds.Contains(entry.clip);
+                        bool next = EditorGUILayout.Toggle(marked,GUILayout.Width(17));
+                        if (next != marked)
+                        {
+                            if (next) selectedSounds.Add(entry.clip);
+                            else selectedSounds.Remove(entry.clip);
+                        }
+                        Rect nameRect = GUILayoutUtility.GetRect(new GUIContent(entry.clip.name),EditorStyles.label,GUILayout.ExpandWidth(true));
+                        GUI.Label(nameRect,new GUIContent(entry.clip.name,entry.path),EditorStyles.label);
+                        HandleAudioDrag(nameRect,entry.clip);
+                        if (GUILayout.Button("Ouvir",GUILayout.Width(45))) { playing = false; StopAudio(); PlayAudio(entry.clip); }
+                        if (GUILayout.Button("↗",GUILayout.Width(23))) EditorGUIUtility.PingObject(entry.clip);
+                        using (new EditorGUI.DisabledScope(profile == null || selected?.clip == null))
+                            if (GUILayout.Button("+",GUILayout.Width(24))) { playing = false; StopAudio(); AddCue(new[] {entry.clip}); }
+                    }
+                    EditorGUILayout.LabelField(entry.origin + " · " + entry.category + " · " + entry.clip.length.ToString("0.00") + "s",EditorStyles.miniLabel);
+                }
+            }
+            if (filteredAudio.Count == 0) EditorGUILayout.LabelField("Nenhum áudio encontrado.",EditorStyles.wordWrappedLabel);
+            EditorGUILayout.EndScrollView();
+            EditorGUILayout.LabelField(selectedSounds.Count + " selecionado(s)",EditorStyles.miniBoldLabel);
+            using (new EditorGUI.DisabledScope(profile == null || selected?.clip == null || selectedSounds.Count == 0))
+            {
+                if (GUILayout.Button("Inserir no frame " + Mathf.RoundToInt(phase*LastFrame)))
+                { playing = false; StopAudio(); AddCue(GetSelectedAudio()); }
+            }
+            using (new EditorGUI.DisabledScope(!ValidCue() || selectedSounds.Count == 0))
+                if (GUILayout.Button("Adicionar ao evento selecionado"))
+                { playing = false; StopAudio(); AddAudioVariants(GetSelectedAudio()); }
+            if (selectedSounds.Count > 0)
+                EditorGUILayout.LabelField("A seleção é mantida ao mudar a busca, filtro ou página.",EditorStyles.wordWrappedMiniLabel);
+        }
+
+        private void HandleAudioDrag(Rect rect, AudioClip clip)
+        {
+            Event e = Event.current;
+            if (e.type != EventType.MouseDrag || e.button != 0 || !rect.Contains(e.mousePosition)) return;
+            var sounds = selectedSounds.Contains(clip) ? GetSelectedAudio() : new[] {clip};
+            if (sounds.Length == 0) return;
+            DragAndDrop.PrepareStartDrag();
+            DragAndDrop.objectReferences = sounds.Cast<Object>().ToArray();
+            DragAndDrop.StartDrag(sounds.Length == 1 ? clip.name : sounds.Length + " sons");
+            e.Use();
+        }
 
         private static IEnumerable<AnimationClip> LoadClips(string path)
         {
@@ -266,7 +468,7 @@ namespace ScaryParty.Audio.Editor
             { EditorGUILayout.HelpBox("Feche o Play Mode para editar e visualizar. O áudio de gameplay é testado no jogo.", MessageType.Warning); return; }
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
-                if (GUILayout.Button("Atualizar catálogo", EditorStyles.toolbarButton)) RefreshCatalog();
+                if (GUILayout.Button("Atualizar catálogo", EditorStyles.toolbarButton)) { RefreshCatalog(); MarkAudioCatalogDirty(); }
                 if (GUILayout.Button("Salvar perfil", EditorStyles.toolbarButton) && profile != null)
                 { EditorUtility.SetDirty(profile); AssetDatabase.SaveAssetIfDirty(profile); status = "Perfil salvo."; }
                 GUILayout.FlexibleSpace();
@@ -280,6 +482,10 @@ namespace ScaryParty.Audio.Editor
             {
                 using (new EditorGUILayout.VerticalScope(GUILayout.Width(275)))
                 {
+                    libraryTab = GUILayout.Toolbar(libraryTab,new[] {"Animações","Biblioteca de áudio"});
+                    if (libraryTab == 1) DrawAudioLibrary();
+                    else
+                    {
                     search = EditorGUILayout.TextField("Buscar", search);
                     filter = GUILayout.Toolbar(filter, filters);
                     catalogScroll = EditorGUILayout.BeginScrollView(catalogScroll);
@@ -294,6 +500,7 @@ namespace ScaryParty.Audio.Editor
                         if (GUILayout.Toggle(selected == entry, content, EditorStyles.miniButton, GUILayout.Height(24)) && selected != entry) SelectEntry(entry);
                     }
                     EditorGUILayout.EndScrollView();
+                    }
                 }
                 using (new EditorGUILayout.VerticalScope())
                 {
@@ -417,7 +624,7 @@ namespace ScaryParty.Audio.Editor
                 {
                     DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
                     if (e.type == EventType.DragPerform)
-                    { DragAndDrop.AcceptDrag(); SetFrame(Mathf.RoundToInt(Mathf.Clamp01((e.mousePosition.x-track.x)/track.width)*LastFrame)); AddCue(sounds); }
+                    { playing = false; StopAudio(); DragAndDrop.AcceptDrag(); SetFrame(Mathf.RoundToInt(Mathf.Clamp01((e.mousePosition.x-track.x)/track.width)*LastFrame)); AddCue(sounds); }
                     e.Use();
                 }
             }
@@ -486,7 +693,7 @@ namespace ScaryParty.Audio.Editor
                     EditorGUILayout.PropertyField(prop.FindPropertyRelative(field),true);
                 if (GUILayout.Button("Ouvir som isolado")) PlayAudio(cue.ChooseSound());
             }
-            else EditorGUILayout.HelpBox("Clique em um marcador para editar. Arraste WAV/OGG da janela Project para a timeline.",MessageType.None);
+            else EditorGUILayout.HelpBox("Clique em um marcador para editar. Arraste áudios da Biblioteca ou da janela Project para a timeline.",MessageType.None);
             if (so.ApplyModifiedProperties()) EditorUtility.SetDirty(profile);
             EditorGUILayout.LabelField("Audição do editor: clipe bruto. Volume, pitch, distância e mix são validados em Play Mode.",EditorStyles.wordWrappedMiniLabel);
         }
