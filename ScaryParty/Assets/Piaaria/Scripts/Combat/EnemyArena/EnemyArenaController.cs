@@ -42,7 +42,7 @@ namespace ScaryParty.Combat.Monsters
         public IEnumerable<Transform> CivilianTargets => _civilians;
         public Transform Player => network != null && network.LocalClient != null && network.LocalClient.PlayerObject != null ? network.LocalClient.PlayerObject.transform : null;
         private IEnumerable<string> VariantNames() => catalog != null ? catalog.entries.Select(e => e.id) : new string[0];
-        private static IEnumerable<string> ClipNames() => new[] { "Idle", "Walk", "Run", "Attack", "Hit", "Death", "LungePrep", "Lunge", "Recover", "BlinkOut", "BlinkIn", "RoofPrep", "Land" };
+        private static IEnumerable<string> ClipNames() => new[] { "Idle", "Walk", "Run", "Attack", "Hit", "Death", "LungePrep", "Lunge", "Recover", "BlinkOut", "BlinkIn", "RoofPrep", "Land", "SitIdle", "SitDown", "StandUp" };
         private void Awake() { Instance = this; }
         private IEnumerator Start()
         {

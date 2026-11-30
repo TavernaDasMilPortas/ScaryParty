@@ -21,7 +21,7 @@ namespace ScaryParty.Combat.Monsters.Editor
         public const string Root = "Assets/Piaaria/EnemyArena";
         public const string ScenePath = Root + "/EnemyArena.unity";
         private static readonly string[] Variants = { "WerewolfMale", "WerewolfFemale", "VampireMale", "VampireFemale", "Ghost", "ZombieMale", "ZombieFemale" };
-        private static readonly string[] Clips = { "Idle", "Walk", "Run", "Attack", "Hit", "Death", "LungePrep", "Lunge", "Recover", "BlinkOut", "BlinkIn", "RoofPrep", "Land" };
+        private static readonly string[] Clips = { "Idle", "Walk", "Run", "Attack", "Hit", "Death", "LungePrep", "Lunge", "Recover", "BlinkOut", "BlinkIn", "RoofPrep", "Land", "SitIdle", "SitDown", "StandUp" };
 
         [MenuItem("Tools/Scary Party/Inimigos/Preparar e abrir Arena de Combate")]
         public static void BuildAndOpen()
@@ -96,12 +96,21 @@ namespace ScaryParty.Combat.Monsters.Editor
             c.AddParameter("Grounded", AnimatorControllerParameterType.Bool); c.AddParameter("IsMoving", AnimatorControllerParameterType.Bool); c.AddParameter("IsSitting", AnimatorControllerParameterType.Bool);
             foreach (string name in Clips)
             {
-                var state = machine.AddState(name); state.motion = clips.Single(a => a.name == name); state.writeDefaultValues = true;
+                var clip = clips.FirstOrDefault(a => a.name == name) ?? LoadSharedCharacterClip(name);
+                if (clip == null) continue;
+                var state = machine.AddState(name); state.motion = clip; state.writeDefaultValues = true;
                 if (name == "Idle") machine.defaultState = state;
                 // Zumbis não receberam corrida: mantém a marcha original acelerada, explicitamente registrada no relatório.
                 if (id.StartsWith("Zombie") && name == "Run") state.speed = 1.35f;
             }
             EditorUtility.SetDirty(c); return c;
+        }
+        private static AnimationClip LoadSharedCharacterClip(string name)
+        {
+            string fbxPath = $"Assets/Piaaria/Art/Characters/Generated/Character_{name}.fbx";
+            return AssetDatabase.LoadAllAssetsAtPath(fbxPath)
+                .OfType<AnimationClip>()
+                .FirstOrDefault(a => !a.name.StartsWith("__preview__"));
         }
         private static GameObject BuildVisual(string id, GameObject source, RuntimeAnimatorController controller)
         {
