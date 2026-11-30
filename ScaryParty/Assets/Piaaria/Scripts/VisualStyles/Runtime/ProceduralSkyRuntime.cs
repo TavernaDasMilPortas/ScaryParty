@@ -12,6 +12,18 @@ namespace ScaryParty.Lighting
         private static void ResetStatics() { ReadNight=null; }
 
         private Material material, original;
+        private readonly Camera camera;
+        private readonly bool cameraOnly;
+        private Skybox cameraSkybox;
+        private bool addedCameraSkybox, cameraCaptured, originalSkyboxEnabled;
+        private CameraClearFlags originalClearFlags;
+        public ProceduralSkyRuntime() {}
+        public ProceduralSkyRuntime(Camera targetCamera)
+        {
+            if (targetCamera == null) throw new ArgumentNullException(nameof(targetCamera));
+            camera = targetCamera;
+            cameraOnly = true;
+        }
         private ProceduralSkyProfile fallback;
         private ProceduralSkyPalette from, target;
         private ProceduralSkyProfile lastProfile;
@@ -36,6 +48,7 @@ namespace ScaryParty.Lighting
         private bool ownsFallback;
         public bool Apply(ProceduralSkyProfile configured, float hour, int overrideNight, float delta)
         {
+            if (cameraOnly && camera == null) return false;
             var profile=ResolveProfile(configured);
             if (!profile.enableProceduralSky) { Restore(); return false; }
             if (material==null)
@@ -44,7 +57,26 @@ namespace ScaryParty.Lighting
                 if (shader==null || !shader.isSupported) return false;
                 material=new Material(shader) { hideFlags=HideFlags.DontSave, name="Procedural Sky (Runtime)" };
             }
-            if (RenderSettings.skybox!=material)
+            if (cameraOnly)
+            {
+                if (!cameraCaptured)
+                {
+                    cameraSkybox = camera.GetComponent<Skybox>();
+                    if (cameraSkybox == null)
+                    {
+                        cameraSkybox = camera.gameObject.AddComponent<Skybox>();
+                        addedCameraSkybox = true;
+                    }
+                    original = cameraSkybox.material;
+                    originalSkyboxEnabled = !addedCameraSkybox && cameraSkybox.enabled;
+                    originalClearFlags = camera.clearFlags;
+                    cameraCaptured = true;
+                }
+                cameraSkybox.material = material;
+                cameraSkybox.enabled = true;
+                camera.clearFlags = CameraClearFlags.Skybox;
+            }
+            else if (RenderSettings.skybox!=material)
             {
                 original=RenderSettings.skybox;
                 RenderSettings.skybox=material;
@@ -82,12 +114,26 @@ namespace ScaryParty.Lighting
         }
         public void Restore()
         {
-            if (material!=null && RenderSettings.skybox==material) RenderSettings.skybox=original;
+            if (cameraOnly)
+            {
+                if (cameraCaptured && camera != null)
+                {
+                    if (cameraSkybox != null && cameraSkybox.material == material)
+                    {
+                        cameraSkybox.material = original;
+                        cameraSkybox.enabled = originalSkyboxEnabled;
+                    }
+                    if (camera.clearFlags == CameraClearFlags.Skybox) camera.clearFlags = originalClearFlags;
+                }
+                cameraCaptured = false;
+            }
+            else if (material!=null && RenderSettings.skybox==material) RenderSettings.skybox=original;
             original=null; lastNight=int.MinValue; lastProfile=null;
         }
         public void Dispose()
         {
             Restore();
+            if (addedCameraSkybox && cameraSkybox != null) UnityEngine.Object.Destroy(cameraSkybox);
             if (material!=null) UnityEngine.Object.Destroy(material);
             if (ownsFallback && fallback!=null) UnityEngine.Object.Destroy(fallback);
             material=null; fallback=null;

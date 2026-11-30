@@ -1,4 +1,5 @@
 using UnityEngine;
+using ScaryParty.Lighting;
 using UnityEngine.Timeline;
 
 namespace ScaryParty.Cutscenes
@@ -24,6 +25,14 @@ namespace ScaryParty.Cutscenes
         public int referenceWidth = 1920;
         public int referenceHeight = 1080;
         public CutsceneQualityPreset qualityPreset = CutsceneQualityPreset.High1080p;
+
+        [Header("Procedural Sky (output camera only)")]
+        [Tooltip("Use a dedicated sky material without changing gameplay RenderSettings.")]
+        public bool useProceduralSky = true;
+        [Range(0f,24f)] public float skyHour = 19f;
+        [Range(0,3)] public int skyNight = 0;
+        [Tooltip("Optional custom palette; null uses the shared Resources profile or defaults.")]
+        public ProceduralSkyProfile skyProfile;
 
         [Header("Playback Policy")]
         public bool allowSkip = true;

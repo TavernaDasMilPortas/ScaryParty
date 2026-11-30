@@ -2,6 +2,7 @@
   "name": "ScaryParty.Cutscenes.Runtime",
   "rootNamespace": "ScaryParty.Cutscenes",
   "references": [
+    "ScaryParty.VisualStyles.Runtime",
     "Unity.Timeline",
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime",

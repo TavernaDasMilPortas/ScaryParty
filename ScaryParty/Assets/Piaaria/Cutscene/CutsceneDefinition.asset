@@ -20,6 +20,10 @@ MonoBehaviour:
   referenceWidth: 1920
   referenceHeight: 1080
   qualityPreset: 1
+  useProceduralSky: 1
+  skyHour: 19
+  skyNight: 0
+  skyProfile: {fileID: 0}
   allowSkip: 1
   fadeInDuration: 0.35
   fadeOutDuration: 0.35

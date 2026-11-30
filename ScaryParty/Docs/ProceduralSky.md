@@ -12,3 +12,6 @@ Tools > Scary Party > Wizards > Visuals > Procedural Sky Studio. Create default 
 - Exit to lobby / switch style / disable profile; no material leak or sky replacement in unrelated scenes.
 - Compare game view and build, inspect camera clear flags, outlines, interior lighting, fog, GPU Profiler on low-end settings.
 - Verify editor changes persisted only when saved and local override -1 returns to the live palette. 
+
+## Cutscene (UI gallery integration)
+The two existing cutscene_01 definitions enable a camera-local procedural sky at 19h, preset 0. Change useProceduralSky, skyHour, skyNight or skyProfile in the CutsceneDefinition Inspector. The runtime camera Skybox component/material is installed before the first RenderTexture render and released on cleanup. Global RenderSettings, gameplay clock, ambient lights and fog are not changed by this camera override. Directly opening the cutscene scene without the playback service does not install this override. Validate preload, playback, skip, repeat and unload in Unity; compare gameplay before/after. Other scenes remain unchanged.
