@@ -129,9 +129,12 @@ namespace ScaryParty.Combat.Monsters.Editor
         private static GameObject BuildPlayerPrefab()
         {
             const string sourcePath = "Assets/ThirdParty/StarterAssets/ThirdPersonController/Prefabs/PlayerArmature.prefab";
+            const string visualPath = "Assets/Piaaria/Prefabs/Characters/CharacterVisual.prefab";
             var original = AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath);
-            var visualAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Piaaria/Prefabs/Characters/CharacterVisual.prefab");
-            if (original == null || visualAsset == null) throw new InvalidOperationException("Prefab canônico do jogador não encontrado.");
+            var visualAsset = AssetDatabase.LoadAssetAtPath<GameObject>(visualPath)
+                ?? AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Piaaria/Resources/CharacterVisual.prefab");
+            if (original == null || visualAsset == null)
+                throw new InvalidOperationException($"Prefab canônico do jogador não encontrado (original={original != null} em '{sourcePath}', visual={visualAsset != null} em '{visualPath}').");
             var go = new GameObject("EnemyArenaPlayer");
             try
             {

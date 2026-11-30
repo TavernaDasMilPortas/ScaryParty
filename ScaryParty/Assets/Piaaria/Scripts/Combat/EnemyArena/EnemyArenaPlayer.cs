@@ -4,6 +4,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using Cursor = UnityEngine.Cursor;
 namespace ScaryParty.Combat.Monsters
 {
     /// <summary>Local arena equipment. Uses the production movement controller and damage contract,
