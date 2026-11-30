@@ -15,17 +15,17 @@ MonoBehaviour:
   ingredientId: 12
   displayName: Presunto Fatiado
   stage: 1
-  placementMode: 1
-  unitPrefab: {fileID: 5872821017888629233, guid: 8ece68c27b927e34d90aed286a3cbc4d, type: 3}
+  placementMode: 0
+  unitPrefab: {fileID: 919132149155446097, guid: fc74fe740f877f140ab08638b7ec46e8, type: 3}
   overrideMaterial: {fileID: 0}
   unitPositionOffset: {x: 0, y: 0, z: 0}
   unitRotationEulerOffset: {x: 0, y: 50, z: 0}
-  unitBaseScale: {x: 0.5, y: 0.1, z: 0.5}
+  unitBaseScale: {x: 0.08, y: 0.08, z: 0.08}
   tintColor: {r: 0.8113208, g: 0.57022077, b: 0.7685932, a: 1}
   bakedTintColor: {r: 0.5188679, g: 0.3450961, b: 0.48803738, a: 1}
   burnedTintColor: {r: 0.16, g: 0.12, b: 0.1, a: 1}
   tintOnBake: 1
-  piecesPerPortion: 4
+  piecesPerPortion: 3
   minRadius: 0.03
   maxRadius: 0.115
   occupancyRadius: 0.028

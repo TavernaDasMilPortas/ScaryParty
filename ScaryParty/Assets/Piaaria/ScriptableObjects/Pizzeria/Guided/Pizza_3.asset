@@ -15,13 +15,13 @@ MonoBehaviour:
   ingredientId: 3
   displayName: Molho
   stage: 1
-  placementMode: 0
-  unitPrefab: {fileID: 6879411391212354711, guid: 2a3415163de1ba646aa6aa2c4e805240, type: 3}
+  placementMode: 1
+  unitPrefab: {fileID: 0}
   overrideMaterial: {fileID: 0}
   unitPositionOffset: {x: 0, y: 0, z: 0}
   unitRotationEulerOffset: {x: 0, y: 0, z: 0}
   unitBaseScale: {x: 1, y: 1, z: 1}
-  tintColor: {r: 1, g: 1, b: 1, a: 1}
+  tintColor: {r: 0.7169812, g: 0.1792453, b: 0.1792453, a: 1}
   bakedTintColor: {r: 0.85, g: 0.65, b: 0.4, a: 1}
   burnedTintColor: {r: 0.15, g: 0.12, b: 0.12, a: 1}
   tintOnBake: 1
@@ -33,7 +33,7 @@ MonoBehaviour:
   scaleRange: {x: 0.95, y: 1.05}
   yOffset: 0.015
   layerHeight: 0.003
-  coatingScale: 1
+  coatingScale: 1.11
   thickness: 1
   centerOffset: {x: 0, y: 0, z: 0}
   centerScale: {x: 1, y: 1, z: 1}

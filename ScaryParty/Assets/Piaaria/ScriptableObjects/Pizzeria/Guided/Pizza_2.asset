@@ -15,12 +15,12 @@ MonoBehaviour:
   ingredientId: 2
   displayName: Massa Aberta
   stage: 1
-  placementMode: 0
-  unitPrefab: {fileID: 5562431162684135168, guid: f6746612ddd468247bf52f5ee76948a3, type: 3}
+  placementMode: 1
+  unitPrefab: {fileID: 0}
   overrideMaterial: {fileID: 0}
   unitPositionOffset: {x: 0, y: 0, z: 0}
   unitRotationEulerOffset: {x: 0, y: 0, z: 0}
-  unitBaseScale: {x: 1, y: 1, z: 1}
+  unitBaseScale: {x: 0.24, y: 0.24, z: 0.24}
   tintColor: {r: 1, g: 1, b: 1, a: 1}
   bakedTintColor: {r: 0.85, g: 0.65, b: 0.4, a: 1}
   burnedTintColor: {r: 0.15, g: 0.12, b: 0.12, a: 1}

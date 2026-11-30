@@ -16,17 +16,17 @@ MonoBehaviour:
   displayName: Abobrinha cortada
   stage: 1
   placementMode: 0
-  unitPrefab: {fileID: 5502476264147416996, guid: 25766b3bc7ca08044a6f3cfa5cfcf7db, type: 3}
+  unitPrefab: {fileID: 919132149155446097, guid: a649633e637a08249a81d926c4004e66, type: 3}
   overrideMaterial: {fileID: 0}
   unitPositionOffset: {x: 0, y: 0, z: 0}
   unitRotationEulerOffset: {x: 0, y: 0, z: 0}
-  unitBaseScale: {x: 1, y: 1, z: 1}
+  unitBaseScale: {x: 0.24, y: 0.24, z: 0.24}
   tintColor: {r: 1, g: 1, b: 1, a: 1}
   bakedTintColor: {r: 0.85, g: 0.65, b: 0.4, a: 1}
   burnedTintColor: {r: 0.15, g: 0.12, b: 0.12, a: 1}
   tintOnBake: 1
-  piecesPerPortion: 4
-  minRadius: 0.035
+  piecesPerPortion: 3
+  minRadius: 0.139
   maxRadius: 0.125
   occupancyRadius: 0.028
   minDistanceBetweenPieces: 0.055
