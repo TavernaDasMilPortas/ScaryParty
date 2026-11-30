@@ -239,6 +239,7 @@ namespace ScaryParty.Navigation.Core
                 if (!c.enabled || c.isTrigger || !c.gameObject.activeInHierarchy ||
                     (!interior && pizzeria != null && (c.transform == pizzeria || c.transform.IsChildOf(pizzeria))) ||
                     c.GetComponentInParent<NavMeshAgent>() != null ||
+                    (c.GetComponentInParent<ScaryParty.City.Structures.CityDynamicProp>() is ScaryParty.City.Structures.CityDynamicProp prop && prop.simulationAllowed) ||
                     (c.attachedRigidbody != null && !c.attachedRigidbody.isKinematic) ||
                     (interior && IgnoreInterior(c.transform, root)))
                 { IgnoredColliders++; continue; }

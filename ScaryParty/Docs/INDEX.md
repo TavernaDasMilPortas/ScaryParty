@@ -19,6 +19,7 @@ Este índice reúne a documentação técnica do projeto com links relativos e d
 
 ## 2. Documentação Técnica dos Módulos (`ScaryParty/Docs/`)
 - [AnimationSystem.md](AnimationSystem.md) — Sistema de animação de personagens, transições e sincronização de rede.
+- [CityStructuresShowcase.md](CityStructuresShowcase.md) — Presets, troca de arte no Builder, física de props e showcase por seed; checklist manual.
 - [CityGeneration.md](CityGeneration.md) — Arquitetura de geração da cidade procedural, lotes, ruas e determinismo por seed.
 - [PizzeriaArchitecture.md](PizzeriaArchitecture.md) — Arquitetura dos componentes da pizzaria, fluxo de estado e dependências.
 - [PizzeriaImplementationPlan.md](PizzeriaImplementationPlan.md) — Plano de implementação original das mecânicas da pizzaria.

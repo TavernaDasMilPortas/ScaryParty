@@ -734,12 +734,14 @@ namespace ScaryParty.City.Editor.Modular
             AssemblyReloadEvents.beforeAssemblyReload -= HandleBeforeAssemblyReload;
             CleanupPreview();
             CleanupUrbanPreview();
+            CleanupStructurePreview();
         }
 
         private void HandleBeforeAssemblyReload()
         {
             CleanupPreview();
             CleanupUrbanPreview();
+            CleanupStructurePreview();
         }
 
         private void LoadOrCreateCatalog()

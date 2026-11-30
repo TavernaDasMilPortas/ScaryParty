@@ -14,7 +14,7 @@ namespace ScaryParty.City.Modular
         /// <summary>
         /// Monta o edifício completo na cena a partir de um layout previamente planejado.
         /// </summary>
-        public static GameObject AssembleBuilding(BuildingLayout layout, CityModuleCatalog catalog, Transform parentTransform)
+        public static GameObject AssembleBuilding(BuildingLayout layout, CityModuleCatalog catalog, Transform parentTransform, bool configureBuilding = true)
         {
             if (layout == null || catalog == null)
             {
@@ -89,6 +89,8 @@ namespace ScaryParty.City.Modular
                 ScaryParty.VisualStyles.VisualSemanticRole.BuildingFacade,
                 ScaryParty.VisualStyles.VisualCategoryIds.City);
             ApplyBuildingPalette(rootObj, layout.buildingColor, catalog);
+
+            if (!configureBuilding) return rootObj;
 
             // 6. Configura o componente CityBuilding na raiz
             CityBuilding cb = rootObj.AddComponent<CityBuilding>();
