@@ -16,22 +16,34 @@ MonoBehaviour:
     nodes:
     - id: 0
       worldPosition: {x: 0, y: 0, z: 0}
-      connectedEdges: 0000000001000000
+      connectedEdges: 000000000100000004000000
     - id: 1
-      worldPosition: {x: 117.109566, y: 0, z: 26.179169}
-      connectedEdges: 0000000003000000
+      worldPosition: {x: -7.920935, y: 0, z: 119.7383}
+      connectedEdges: 000000000200000006000000
     - id: 2
-      worldPosition: {x: -40.444935, y: 0, z: 112.97879}
-      connectedEdges: 0100000002000000
+      worldPosition: {x: 119.81027, y: 0, z: 6.7452693}
+      connectedEdges: 0100000007000000
     - id: 3
-      worldPosition: {x: 35.38773, y: 0, z: 113.5818}
-      connectedEdges: 0200000005000000
+      worldPosition: {x: 51.18989, y: 0, z: 118.53251}
+      connectedEdges: 0200000003000000
     - id: 4
-      worldPosition: {x: 119.36249, y: 0, z: 70.66483}
-      connectedEdges: 0300000004000000
+      worldPosition: {x: 84.12294, y: 0, z: 118.41625}
+      connectedEdges: 03000000080000000b000000
     - id: 5
-      worldPosition: {x: 109.4248, y: 0, z: 117.55434}
+      worldPosition: {x: -108.946945, y: 0, z: 50.3047}
       connectedEdges: 0400000005000000
+    - id: 6
+      worldPosition: {x: -91.50345, y: 0, z: 103.99373}
+      connectedEdges: 0500000006000000
+    - id: 7
+      worldPosition: {x: 117.40154, y: 0, z: 56.384422}
+      connectedEdges: 07000000090000000a000000
+    - id: 8
+      worldPosition: {x: 119.97379, y: 0, z: 118.386604}
+      connectedEdges: 0800000009000000
+    - id: 9
+      worldPosition: {x: 78.60252, y: 0, z: 74.90941}
+      connectedEdges: 0a0000000b000000
     edges:
     - id: 0
       nodeA: 0
@@ -46,47 +58,106 @@ MonoBehaviour:
       isBlocked: 0
       streetType: 0
     - id: 2
-      nodeA: 2
+      nodeA: 1
       nodeB: 3
-      length: 75.83506
+      length: 59.123127
       isBlocked: 0
       streetType: 1
     - id: 3
-      nodeA: 1
+      nodeA: 3
       nodeB: 4
-      length: 44.542675
+      length: 32.933254
       isBlocked: 0
       streetType: 1
     - id: 4
-      nodeA: 4
+      nodeA: 0
       nodeB: 5
-      length: 47.931026
+      length: 120
+      isBlocked: 0
+      streetType: 0
+    - id: 5
+      nodeA: 5
+      nodeB: 6
+      length: 56.451637
       isBlocked: 0
       streetType: 1
-    - id: 5
-      nodeA: 3
-      nodeB: 5
-      length: 74.14356
+    - id: 6
+      nodeA: 6
+      nodeB: 1
+      length: 85.0525
+      isBlocked: 0
+      streetType: 1
+    - id: 7
+      nodeA: 2
+      nodeB: 7
+      length: 49.69756
+      isBlocked: 0
+      streetType: 1
+    - id: 8
+      nodeA: 4
+      nodeB: 8
+      length: 35.850864
+      isBlocked: 0
+      streetType: 1
+    - id: 9
+      nodeA: 7
+      nodeB: 8
+      length: 62.055515
+      isBlocked: 0
+      streetType: 1
+    - id: 10
+      nodeA: 7
+      nodeB: 9
+      length: 42.99464
+      isBlocked: 0
+      streetType: 1
+    - id: 11
+      nodeA: 9
+      nodeB: 4
+      length: 43.85568
       isBlocked: 0
       streetType: 1
   blocks:
-  - worldCenter: {x: 56.13083, y: 0, z: 72.35909}
-    size: {x: 145.27882, y: 0, z: 104.27629}
+  - worldCenter: {x: 61.391907, y: 0, z: 68.74027}
+    size: {x: 115.03093, y: 0, z: 107.281624}
     zoneType: 0
     deliveryPointIndices: 
     polygon:
-    - {x: 3.8628163, y: 0, z: 7.0115986}
-    - {x: 111.348, y: 0, z: 31.039291}
-    - {x: 113.33057, y: 0, z: 70.18656}
-    - {x: 104.61962, y: 0, z: 111.28789}
-    - {x: 35.57221, y: 0, z: 107.58307}
-    - {x: -31.948254, y: 0, z: 107.04616}
-    area: 11405.015
+    - {x: 5.5947366, y: 0, z: 6.324483}
+    - {x: 113.52876, y: 0, z: 12.401123}
+    - {x: 111.58228, y: 0, z: 52.51406}
+    - {x: 72.10445, y: 0, z: 71.36316}
+    - {x: 77.31656, y: 0, z: 112.44024}
+    - {x: 51.118717, y: 0, z: 112.53272}
+    - {x: -1.5021653, y: 0, z: 113.60611}
+    area: 9489.962
+    hasPizzaria: 0
+  - worldCenter: {x: -52.151295, y: 0, z: 68.63611}
+    size: {x: 94.940575, y: 0, z: 102.908264}
+    zoneType: 0
+    deliveryPointIndices: 
+    polygon:
+    - {x: -6.653525, y: 0, z: 9.680891}
+    - {x: -13.461119, y: 0, z: 112.58916}
+    - {x: -86.89644, y: 0, z: 98.75603}
+    - {x: -101.5941, y: 0, z: 53.518345}
+    area: 6295.236
     hasPizzaria: 1
-  pizzariaPosition: {x: 26.872805, y: 2.15, z: 12.667689}
-  pizzariaRotation: {x: 0, y: 0.78043574, z: 0, w: -0.6252361}
-  bancadaPosition: {x: 29.08872, y: 1.02, z: 11.830959}
-  pizzariaBlockIndex: 0
+  - worldCenter: {x: 100.0033, y: 0, z: 92.24374}
+    size: {x: 28.619331, y: 0, z: 46.696236}
+    zoneType: 0
+    deliveryPointIndices: 
+    polygon:
+    - {x: 89.409164, y: 0, z: 112.41187}
+    - {x: 85.1006, y: 0, z: 78.45566}
+    - {x: 111.7835, y: 0, z: 65.71564}
+    - {x: 113.71993, y: 0, z: 112.39178}
+    area: 1047.8567
+    hasPizzaria: 0
+  pizzariaPosition: {x: -9.597653, y: 2.15, z: 46.611496}
+  pizzariaRotation: {x: 0, y: 0.99945474, z: 0, w: 0.033021975}
+  bancadaPosition: {x: -8.431185, y: 1.02, z: 48.67299}
+  pizzariaBlockIndex: 1
   hasPizzariaReserved: 1
   enemySpawnPoints: []
   specialLots: []
@@ -95,4 +166,4 @@ MonoBehaviour:
   _blockWidth: 80
   _blockDepth: 80
   _streetWidth: 6
-  _deliveryPointCount: 7
+  _deliveryPointCount: 14

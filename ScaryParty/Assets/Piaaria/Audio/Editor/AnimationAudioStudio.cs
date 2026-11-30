@@ -59,6 +59,11 @@ namespace ScaryParty.Audio.Editor
         private double previousTick;
         private int dragCue = -1;
         private string status = "";
+        private const int PreviewVoiceCount = 8;
+        private GameObject previewAudioHost;
+        private AudioSource[] previewAudioSources;
+        private AudioListener previewAudioListener;
+        private int nextPreviewVoiceIndex;
         private static readonly string[] filters = { "Projeto", "Todos", ".blend", "Jogador" };
 
         [MenuItem("Tools/Scary Party/Audio/Animation & Audio Studio")]
@@ -84,6 +89,7 @@ namespace ScaryParty.Audio.Editor
             EditorApplication.projectChanged -= MarkAudioCatalogDirty;
             playing = false;
             StopAudio();
+            CleanupAudioHost();
             CleanupPreview();
         }
 
@@ -91,6 +97,7 @@ namespace ScaryParty.Audio.Editor
         {
             playing = false;
             StopAudio();
+            CleanupAudioHost();
             CleanupPreview();
             if (change == PlayModeStateChange.EnteredEditMode) BuildPreview();
             Repaint();
@@ -425,17 +432,136 @@ namespace ScaryParty.Audio.Editor
                 foreach (var cue in profile.cues)
                     if (cue != null && cue.enabled && cue.animation == selected.clip &&
                         AnimationAudioClock.Crossed(before, after, cue.phase, loop))
-                        PlayAudio(cue.ChooseSound());
+                        PlayAudio(cue.ChooseSound(), cue);
             phase = loop ? Mathf.Repeat(after, 1f) : after;
             if (!loop && phase >= 1f) playing = false;
             Sample(); Repaint();
         }
 
-        // Unity's internal editor preview is isolated from the gameplay scene.
-        // Version-dependent API: fail gracefully and allow normal Unity clip preview.
-        private void PlayAudio(AudioClip clip)
+        private void TriggerFrameZeroCues()
+        {
+            if (!previewAudio || profile?.cues == null || selected?.clip == null) return;
+            foreach (var cue in profile.cues)
+                if (cue != null && cue.enabled && cue.animation == selected.clip && cue.phase <= 0.0001f)
+                    PlayAudio(cue.ChooseSound(), cue);
+        }
+
+        private void EnsurePreviewAudioHost()
+        {
+            if (previewAudioHost != null && previewAudioSources != null && previewAudioSources.Length == PreviewVoiceCount)
+                return;
+
+            CleanupAudioHost();
+            previewAudioHost = new GameObject("__PIARIA_AudioStudio_PreviewHost")
+            {
+                hideFlags = HideFlags.HideAndDontSave
+            };
+
+            previewAudioListener = previewAudioHost.AddComponent<AudioListener>();
+            previewAudioListener.enabled = false;
+
+            previewAudioSources = new AudioSource[PreviewVoiceCount];
+            for (int i = 0; i < PreviewVoiceCount; i++)
+            {
+                var src = previewAudioHost.AddComponent<AudioSource>();
+                src.playOnAwake = false;
+                src.loop = false;
+                src.spatialBlend = 0f;
+                src.bypassEffects = true;
+                src.bypassListenerEffects = true;
+                src.bypassReverbZones = true;
+                previewAudioSources[i] = src;
+            }
+            nextPreviewVoiceIndex = 0;
+        }
+
+        private void SyncPreviewAudioListener()
+        {
+            if (previewAudioListener == null) return;
+            bool sceneHasActiveListener = false;
+            var listeners = Resources.FindObjectsOfTypeAll<AudioListener>();
+            foreach (var l in listeners)
+            {
+                if (l == null || l == previewAudioListener) continue;
+                if (!l.isActiveAndEnabled) continue;
+                if (EditorUtility.IsPersistent(l)) continue;
+                if ((l.gameObject.hideFlags & HideFlags.HideAndDontSave) != 0) continue;
+                sceneHasActiveListener = true;
+                break;
+            }
+            previewAudioListener.enabled = !sceneHasActiveListener;
+        }
+
+        private void CleanupAudioHost()
+        {
+            if (previewAudioHost != null)
+            {
+                DestroyImmediate(previewAudioHost);
+                previewAudioHost = null;
+            }
+            previewAudioSources = null;
+            previewAudioListener = null;
+        }
+
+        private AudioSource AcquirePreviewVoice()
+        {
+            EnsurePreviewAudioHost();
+            if (previewAudioSources == null || previewAudioSources.Length == 0) return null;
+
+            for (int i = 0; i < previewAudioSources.Length; i++)
+            {
+                int idx = (nextPreviewVoiceIndex + i) % previewAudioSources.Length;
+                var candidate = previewAudioSources[idx];
+                if (candidate != null && !candidate.isPlaying)
+                {
+                    nextPreviewVoiceIndex = (idx + 1) % previewAudioSources.Length;
+                    return candidate;
+                }
+            }
+
+            var stolen = previewAudioSources[nextPreviewVoiceIndex];
+            nextPreviewVoiceIndex = (nextPreviewVoiceIndex + 1) % previewAudioSources.Length;
+            return stolen;
+        }
+
+        // Uses a hidden multi-voice AudioSource pool so sounds play to completion and overlap
+        // naturally without cutting off previous cues; falls back to AudioUtil if unavailable.
+        private void PlayAudio(AudioClip clip, AnimationAudioCue cue = null)
         {
             if (clip == null) return;
+
+            if (!EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                try
+                {
+                    EnsurePreviewAudioHost();
+                    SyncPreviewAudioListener();
+                    var source = AcquirePreviewVoice();
+                    if (source != null)
+                    {
+                        float master = profile != null ? Mathf.Clamp01(profile.masterVolume) : 1f;
+                        if (cue != null)
+                        {
+                            source.volume = Mathf.Clamp01(cue.volume + UnityEngine.Random.Range(-cue.volumeVariation, cue.volumeVariation)) * master;
+                            source.pitch = Mathf.Clamp(cue.pitch + UnityEngine.Random.Range(-cue.pitchVariation, cue.pitchVariation), 0.1f, 3f);
+                        }
+                        else
+                        {
+                            source.volume = master;
+                            source.pitch = 1f;
+                        }
+                        source.clip = clip;
+                        source.Play();
+                        if (source.isPlaying)
+                        {
+                            audioUsed = true;
+                            return;
+                        }
+                    }
+                }
+                catch { /* Fallback to UnityEditor.AudioUtil below. */ }
+            }
+
             try
             {
                 var type = typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");
@@ -449,6 +575,11 @@ namespace ScaryParty.Audio.Editor
 
         private void StopAudio()
         {
+            if (previewAudioSources != null)
+            {
+                foreach (var src in previewAudioSources)
+                    if (src != null && src.isPlaying) src.Stop();
+            }
             if (!audioUsed) return;
             audioUsed = false;
             try
@@ -523,7 +654,13 @@ namespace ScaryParty.Audio.Editor
                         if (GUILayout.Button("|<", GUILayout.Width(34))) { playing = false; SetFrame(0); }
                         if (GUILayout.Button("<", GUILayout.Width(34))) { playing = false; SetFrame(Mathf.RoundToInt(phase * LastFrame)-1); }
                         if (GUILayout.Button(playing ? "Pausar" : "Reproduzir", GUILayout.Width(90)))
-                        { playing = !playing; if (playing && phase >= 1f) SetFrame(0); previousTick = EditorApplication.timeSinceStartup; if (!playing) StopAudio(); }
+                        {
+                            playing = !playing;
+                            if (playing && phase >= 1f) SetFrame(0);
+                            previousTick = EditorApplication.timeSinceStartup;
+                            if (playing && phase <= 0.0001f) TriggerFrameZeroCues();
+                            if (!playing) StopAudio();
+                        }
                         if (GUILayout.Button(">", GUILayout.Width(34))) { playing = false; SetFrame(Mathf.RoundToInt(phase * LastFrame)+1); }
                         loop = GUILayout.Toggle(loop,"Loop");
                         previewAudio = GUILayout.Toggle(previewAudio,"Áudio");
@@ -593,6 +730,7 @@ namespace ScaryParty.Audio.Editor
             int hit = -1;
             if (profile?.cues != null)
             {
+                float animLength = Mathf.Max(0.001f, selected.clip.length);
                 var placedXs = new List<float>();
                 for (int i = 0; i < profile.cues.Count; i++)
                 {
@@ -606,11 +744,58 @@ namespace ScaryParty.Audio.Editor
 
                     float markerY = overlap == 0 ? track.y + 4 : track.y + 2 + (overlap % 3) * 9;
                     float markerH = overlap == 0 ? 22f : 10f;
+
+                    float maxClipLength = 0f;
+                    string firstSoundName = "sem som";
+                    int soundCount = 0;
+                    if (cue.sounds != null)
+                    {
+                        foreach (var s in cue.sounds)
+                        {
+                            if (s == null) continue;
+                            if (soundCount == 0) firstSoundName = s.name;
+                            soundCount++;
+                            if (s.length > maxClipLength) maxClipLength = s.length;
+                        }
+                    }
+
+                    // Barra translúcida indicando a duração real do AudioClip a partir do frame de disparo.
+                    if (maxClipLength > 0.001f)
+                    {
+                        float fullWidth = (maxClipLength / animLength) * track.width;
+                        float clampedWidth = Mathf.Min(fullWidth, track.xMax - x);
+                        if (clampedWidth > 2f)
+                        {
+                            Color barColor = i == selectedCue
+                                ? new Color(1f, 0.92f, 0.25f, 0.34f)
+                                : cue.enabled
+                                    ? new Color(0.23f, 0.75f, 0.5f, 0.28f)
+                                    : new Color(0.55f, 0.55f, 0.55f, 0.2f);
+                            EditorGUI.DrawRect(new Rect(x, markerY, clampedWidth, markerH), barColor);
+
+                            // Se o áudio ultrapassa o fim da animação, marca a borda direita.
+                            if (x + fullWidth > track.xMax + 1f)
+                            {
+                                Color capColor = i == selectedCue
+                                    ? new Color(1f, 0.92f, 0.25f, 0.9f)
+                                    : new Color(0.35f, 0.9f, 0.65f, 0.85f);
+                                EditorGUI.DrawRect(new Rect(track.xMax - 3f, markerY, 3f, markerH), capColor);
+                            }
+                        }
+                    }
+
                     Rect marker = new Rect(x - 6 + (overlap > 0 ? (overlap % 3) * 3 : 0), markerY, 12, markerH);
                     EditorGUI.DrawRect(marker, i == selectedCue ? Color.yellow : cue.enabled ? new Color(0.23f, 0.75f, 0.5f) : Color.gray);
-                    int soundCount = cue.sounds?.Count(s => s != null) ?? 0;
                     if (soundCount > 1 && overlap == 0)
                         GUI.Label(marker, soundCount.ToString(), EditorStyles.centeredGreyMiniLabel);
+
+                    int cueFrame = Mathf.RoundToInt(cue.phase * LastFrame);
+                    string durationText = maxClipLength > 0.001f
+                        ? (x + (maxClipLength / animLength) * track.width > track.xMax + 1f
+                            ? $"{maxClipLength:0.00}s (continua após o fim da animação)"
+                            : $"{maxClipLength:0.00}s")
+                        : "sem áudio";
+                    GUI.Label(marker, new GUIContent("", $"Frame {cueFrame} · {firstSoundName} · {durationText}"));
                     if (marker.Contains(e.mousePosition)) hit = i;
                 }
             }
@@ -708,8 +893,8 @@ namespace ScaryParty.Audio.Editor
                         string soundSummary = (validSounds == null || validSounds.Count == 0)
                             ? "sem som"
                             : validSounds.Count == 1
-                                ? validSounds[0].name
-                                : $"{validSounds[0].name} (+{validSounds.Count - 1})";
+                                ? $"{validSounds[0].name} ({validSounds[0].length:0.00}s)"
+                                : $"{validSounds[0].name} (+{validSounds.Count - 1}, máx. {validSounds.Max(s => s.length):0.00}s)";
                         using (new EditorGUILayout.HorizontalScope())
                         {
                             bool isSel = idx == selectedCue;
@@ -745,11 +930,11 @@ namespace ScaryParty.Audio.Editor
                     if (field == "sounds" && childProp != null) childProp.isExpanded = true;
                     EditorGUILayout.PropertyField(childProp, true);
                 }
-                if (GUILayout.Button("Ouvir som isolado")) PlayAudio(cue.ChooseSound());
+                if (GUILayout.Button("Ouvir som isolado")) PlayAudio(cue.ChooseSound(), cue);
             }
             else EditorGUILayout.HelpBox("Clique em um marcador para editar. Arraste áudios da Biblioteca ou da janela Project para a timeline.",MessageType.None);
             if (so.ApplyModifiedProperties()) EditorUtility.SetDirty(profile);
-            EditorGUILayout.LabelField("Audição do editor: clipe bruto. Volume, pitch, distância e mix são validados em Play Mode.",EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Audição do editor: reprodução completa com sobreposição, volume e pitch. Espacialização 3D e mix final são validados em Play Mode.",EditorStyles.wordWrappedMiniLabel);
         }
     }
 

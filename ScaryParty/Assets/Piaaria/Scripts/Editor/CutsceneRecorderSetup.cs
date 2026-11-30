@@ -59,6 +59,7 @@ namespace ScaryParty.EditorTools
             // 1) Principal (ATIVO): 1080p 60fps MP4 High — pronto para gravar e compartilhar.
             var mp41080 = CreateMp4Preset(
                 "Cutscene_1080p_60fps_MP4",
+                outputDirectory,
                 1920,
                 1080,
                 enabled: true);
@@ -67,6 +68,7 @@ namespace ScaryParty.EditorTools
             // 2) Opcional (desativado): 4K 60fps MP4 High — marque o checkbox se quiser gravar em 4K.
             var mp44k = CreateMp4Preset(
                 "Cutscene_4K_60fps_MP4",
+                outputDirectory,
                 3840,
                 2160,
                 enabled: false);
@@ -75,12 +77,20 @@ namespace ScaryParty.EditorTools
             // 3) Opcional (desativado): 1080p 60fps ProRes 422 HQ (.mov) — master para edição/cenas escuras sem banding.
             var proRes1080 = CreateProResPreset(
                 "Cutscene_1080p_60fps_ProRes422HQ",
+                outputDirectory,
                 1920,
                 1080,
                 enabled: false);
             controllerSettings.AddRecorderSettings(proRes1080);
 
             controllerSettings.Save();
+
+            // Evita que um Play Mode Start Scene antigo (ex.: LobbyScene) sobrescreva CutScene.unity ao gravar.
+            if (EditorSceneManager.playModeStartScene != null)
+            {
+                Debug.Log($"[CutsceneRecorderSetup] Limpando playModeStartScene ('{EditorSceneManager.playModeStartScene.name}') para gravar a cena aberta.");
+                EditorSceneManager.playModeStartScene = null;
+            }
 
             var activeScene = EditorSceneManager.GetActiveScene();
             string sceneNote = activeScene.path == CutsceneScenePath
@@ -114,7 +124,7 @@ namespace ScaryParty.EditorTools
             return DefaultDurationSeconds;
         }
 
-        private static MovieRecorderSettings CreateMp4Preset(string presetName, int width, int height, bool enabled)
+        private static MovieRecorderSettings CreateMp4Preset(string presetName, string outputDirectory, int width, int height, bool enabled)
         {
             var settings = ScriptableObject.CreateInstance<MovieRecorderSettings>();
             settings.name = presetName;
@@ -132,11 +142,11 @@ namespace ScaryParty.EditorTools
                 EncodingQuality = CoreEncoderSettings.VideoEncodingQuality.High,
                 EncodingProfile = CoreEncoderSettings.H264EncodingProfile.High
             };
-            settings.OutputFile = $"{OutputFolderRelative}/{presetName}_{DefaultWildcard.Take}";
+            settings.OutputFile = $"{outputDirectory.Replace('\\', '/').TrimEnd('/')}/{presetName}_{DefaultWildcard.Take}";
             return settings;
         }
 
-        private static MovieRecorderSettings CreateProResPreset(string presetName, int width, int height, bool enabled)
+        private static MovieRecorderSettings CreateProResPreset(string presetName, string outputDirectory, int width, int height, bool enabled)
         {
             var settings = ScriptableObject.CreateInstance<MovieRecorderSettings>();
             settings.name = presetName;
@@ -152,7 +162,7 @@ namespace ScaryParty.EditorTools
             {
                 Format = ProResEncoderSettings.OutputFormat.ProRes422HQ
             };
-            settings.OutputFile = $"{OutputFolderRelative}/{presetName}_{DefaultWildcard.Take}";
+            settings.OutputFile = $"{outputDirectory.Replace('\\', '/').TrimEnd('/')}/{presetName}_{DefaultWildcard.Take}";
             return settings;
         }
     }
