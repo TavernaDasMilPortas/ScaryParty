@@ -513,6 +513,22 @@ namespace ScaryParty.VisualStyles.Editor.Tests
             string relPath = $"{folder}/{boundedName}";
             Assert.LessOrEqual(relPath.Length, 175, $"Caminho relativo gerado excedeu o limite: {relPath}");
             StringAssert.EndsWith($"_{shortHash}.mat", boundedName);
+            StringAssert.StartsWith("Mat_VS_", boundedName);
+            StringAssert.DoesNotContain(styleId, boundedName);
+            Assert.LessOrEqual(relPath.Length + 16, VisualStyleMaterialFactory.MaxRepositoryPathLength);
+        }
+
+        [Test]
+        public void MaterialFactory_CompactNames_AreDeterministicAndRejectImpossibleFolders()
+        {
+            string folder = VisualStyleMaterialFactory.GeneratedRootFolder + "/flat_graphic/Materials/Food";
+            string raw = "Mat_VS_old_style_Mat_VS_old_style_Mat_Gen_RecipienteMolho";
+            string a = VisualStyleMaterialFactory.BuildBoundedMaterialAssetName("flat_graphic", VisualSemanticRole.FoodGeneric, raw, "12345678", folder);
+            string b = VisualStyleMaterialFactory.BuildBoundedMaterialAssetName("flat_graphic", VisualSemanticRole.FoodGeneric, raw, "12345678", folder);
+            Assert.AreEqual(a, b);
+            Assert.LessOrEqual(folder.Length + 1 + a.Length, VisualStyleMaterialFactory.NewMaterialPathLength);
+            Assert.AreNotEqual(a, VisualStyleMaterialFactory.BuildBoundedMaterialAssetName("flat_graphic", VisualSemanticRole.FoodGeneric, raw, "87654321", folder));
+            Assert.Throws<ArgumentException>(() => VisualStyleMaterialFactory.BuildBoundedMaterialAssetName("flat_graphic", VisualSemanticRole.FoodGeneric, raw, "12345678", new string('x', 174)));
         }
     }
 }

@@ -2753,7 +2753,7 @@ MonoBehaviour:
     sourceShaderName: Distant Lands/Illustrate/Opaque
     sourceDependencyHash: c24ad70037f30e615f2a9e358971df28:Distant Lands/Illustrate/Opaque|0,596,0,655,0,678,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Food/Mat_VS_dispatch_inspired_FoodGeneric_Mat_Toon_CortadorPizza_Mat_Gen_CortadorPizzaUnnamed_e4b8e34e.mat
+    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Food/Mat_VS_Gen_CortadorPizzaUnnamed_e4b8e34e.mat
     targetMaterialGuid: 2ac24c34d02e94141adc9f7d4978cb35
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Food
@@ -2822,7 +2822,7 @@ MonoBehaviour:
     sourceShaderName: Distant Lands/Illustrate/Opaque
     sourceDependencyHash: 80e70df31fe0f01c48a1de249f18648d:Distant Lands/Illustrate/Opaque|0,663,0,165,0,133,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Food/Mat_VS_dispatch_inspired_FoodGeneric_Mat_Toon_RecipienteMolho_Mat_Gen_RecipienteMolhoUnnamed_15e36d4b.mat
+    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Food/Mat_VS_Gen_RecipienteMolhoUnnamed_15e36d4b.mat
     targetMaterialGuid: 1a301a0522da86d4f917863566907fe9
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Food
@@ -28346,7 +28346,7 @@ MonoBehaviour:
     sourceShaderName: Distant Lands/Illustrate/Opaque
     sourceDependencyHash: 72355812fe3830820487a414710597e8:Distant Lands/Illustrate/Opaque|0,231,0,314,0,329,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Props/Mat_VS_dispatch_inspired_PizzeriaProp_Mat_Toon_CaixaRegistradora_Mat_Gen_CaixaRegistradoraUnnamed_d7ff7a7e.mat
+    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Props/Mat_VS_n_CaixaRegistradoraUnnamed_d7ff7a7e.mat
     targetMaterialGuid: b0d6202e247f8f945804edad12f7a590
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Props
@@ -28369,7 +28369,7 @@ MonoBehaviour:
     sourceShaderName: Distant Lands/Illustrate/Opaque
     sourceDependencyHash: 8a99d8312e06f3111215142b5be31b7f:Distant Lands/Illustrate/Opaque|0,541,0,376,0,243,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Props/Mat_VS_dispatch_inspired_PizzeriaProp_Mat_Toon_CardapioPrancheta_Mat_Gen_CardapioPranchetaUnnamed_5076be0a.mat
+    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Props/Mat_VS_n_CardapioPranchetaUnnamed_5076be0a.mat
     targetMaterialGuid: 2368bc93768a70d4c967710fb09e3a83
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Props
@@ -28461,7 +28461,7 @@ MonoBehaviour:
     sourceShaderName: Distant Lands/Illustrate/Opaque
     sourceDependencyHash: cf8400eb108a0283992d6779bb63656d:Distant Lands/Illustrate/Opaque|0,937,0,349,0,294,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Props/Mat_VS_dispatch_inspired_PizzeriaProp_Mat_Toon_FachadaDestaque_Mat_Gen_FachadaDestaqueUnnamed_c1dfd5bb.mat
+    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Props/Mat_VS_Gen_FachadaDestaqueUnnamed_c1dfd5bb.mat
     targetMaterialGuid: 819ecedfcad501e498a11af7f35c7e2d
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Props
@@ -28622,7 +28622,7 @@ MonoBehaviour:
     sourceShaderName: Distant Lands/Illustrate/Opaque
     sourceDependencyHash: 393f0ea94525f040cccdfd4ea97d126c:Distant Lands/Illustrate/Opaque|0,494,0,545,0,569,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Props/Mat_VS_dispatch_inspired_PizzeriaProp_Mat_Toon_PanelaConcha_Mat_Gen_PanelaConchaUnnamed_6949369a.mat
+    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/dispatch_inspired/Materials/Props/Mat_VS_Gen_PanelaConchaUnnamed_6949369a.mat
     targetMaterialGuid: 944aa118b94b0b04984cd28c68eb1f1e
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Props

@@ -47,7 +47,11 @@ namespace ScaryParty.VisualStyles.Editor
         [MenuItem("Tools/Scary Party/Setup e Uso Único/VFX & Visuals/Sanitizar Caminhos Longos de Materiais", false, 264)]
         public static void SanitizeLongMaterialPaths()
         {
+            if (!EditorUtility.DisplayDialog("Sanitização de Caminhos",
+                "Encurta somente materiais acima do limite, preservando GUID e nome interno. Faça commit ou backup antes de continuar.",
+                "Sanitizar", "Cancelar")) return;
             int moved = VisualStyleMaterialFactory.SanitizeLongGeneratedMaterialPaths();
+            VisualStyleMaterialFactory.RepairAllManifestPaths();
             Debug.Log($"[VisualStyleQuickActions] Sanitização concluída: {moved} material(is) movido(s) com GUIDs preservados.");
             EditorUtility.DisplayDialog(
                 "Sanitização de Caminhos",
