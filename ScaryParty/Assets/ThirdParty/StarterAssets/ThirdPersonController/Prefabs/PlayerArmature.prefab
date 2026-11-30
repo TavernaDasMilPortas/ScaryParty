@@ -25,6 +25,7 @@ GameObject:
   - component: {fileID: 7761476708585225109}
   - component: {fileID: 8514070523068972431}
   - component: {fileID: 6373005632036495267}
+  - component: {fileID: 6731427761129382201}
   m_Layer: 8
   m_Name: PlayerArmature
   m_TagString: Player
@@ -1019,3 +1020,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2070925441746177912, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
   m_PrefabInstance: {fileID: 8237336938384206903}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6731427761129382201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4416926081852918481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b180a73269cb4eaf88e03852e7f6c0e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: b180a73269cb4eaf88e03852e7f6c0e4, type: 2}
+  fallbackAnimator: {fileID: 5700995879235315789}
