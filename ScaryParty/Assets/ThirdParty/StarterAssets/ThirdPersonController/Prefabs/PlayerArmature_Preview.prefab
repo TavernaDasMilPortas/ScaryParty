@@ -58,7 +58,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8182124140172555713, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 1563274772
+      value: 519949606
       objectReference: {fileID: 0}
     - target: {fileID: 8182124140172555713, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       propertyPath: InScenePlacedSourceGlobalObjectIdHash
@@ -81,6 +81,7 @@ PrefabInstance:
     - {fileID: 3697696958828242857, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
     - {fileID: 8182124140172555713, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
     - {fileID: 635993820419033864, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+    - {fileID: 6731427761129382201, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
     m_RemovedGameObjects:
     - {fileID: 7491531026394419378, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
     - {fileID: 7993187827951182512, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}

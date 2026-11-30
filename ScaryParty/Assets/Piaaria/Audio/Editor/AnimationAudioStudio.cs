@@ -593,13 +593,24 @@ namespace ScaryParty.Audio.Editor
             int hit = -1;
             if (profile?.cues != null)
             {
-                for (int i=0;i<profile.cues.Count;i++)
+                var placedXs = new List<float>();
+                for (int i = 0; i < profile.cues.Count; i++)
                 {
                     var cue = profile.cues[i];
                     if (cue == null || cue.animation != selected.clip) continue;
                     float x = track.x + track.width * cue.phase;
-                    Rect marker = new Rect(x-6,track.y+4,12,22);
-                    EditorGUI.DrawRect(marker, i == selectedCue ? Color.yellow : cue.enabled ? new Color(0.23f,0.75f,0.5f) : Color.gray);
+                    int overlap = 0;
+                    foreach (float px in placedXs)
+                        if (Mathf.Abs(px - x) < 10f) overlap++;
+                    placedXs.Add(x);
+
+                    float markerY = overlap == 0 ? track.y + 4 : track.y + 2 + (overlap % 3) * 9;
+                    float markerH = overlap == 0 ? 22f : 10f;
+                    Rect marker = new Rect(x - 6 + (overlap > 0 ? (overlap % 3) * 3 : 0), markerY, 12, markerH);
+                    EditorGUI.DrawRect(marker, i == selectedCue ? Color.yellow : cue.enabled ? new Color(0.23f, 0.75f, 0.5f) : Color.gray);
+                    int soundCount = cue.sounds?.Count(s => s != null) ?? 0;
+                    if (soundCount > 1 && overlap == 0)
+                        GUI.Label(marker, soundCount.ToString(), EditorStyles.centeredGreyMiniLabel);
                     if (marker.Contains(e.mousePosition)) hit = i;
                 }
             }
@@ -679,6 +690,45 @@ namespace ScaryParty.Audio.Editor
                 EditorGUILayout.HelpBox(missing + " evento(s) sem animação. Selecione o perfil no Project para corrigir referências.", MessageType.Warning);
                 if (GUILayout.Button("Selecionar perfil no Project")) Selection.activeObject = profile;
             }
+            if (profile.cues != null && selected?.clip != null)
+            {
+                var animCueIndices = new List<int>();
+                for (int i = 0; i < profile.cues.Count; i++)
+                    if (profile.cues[i] != null && profile.cues[i].animation == selected.clip)
+                        animCueIndices.Add(i);
+
+                if (animCueIndices.Count > 0)
+                {
+                    EditorGUILayout.LabelField($"Eventos desta animação ({animCueIndices.Count})", EditorStyles.boldLabel);
+                    foreach (int idx in animCueIndices)
+                    {
+                        var c = profile.cues[idx];
+                        int frame = Mathf.RoundToInt(c.phase * LastFrame);
+                        var validSounds = c.sounds?.Where(s => s != null).ToList();
+                        string soundSummary = (validSounds == null || validSounds.Count == 0)
+                            ? "sem som"
+                            : validSounds.Count == 1
+                                ? validSounds[0].name
+                                : $"{validSounds[0].name} (+{validSounds.Count - 1})";
+                        using (new EditorGUILayout.HorizontalScope())
+                        {
+                            bool isSel = idx == selectedCue;
+                            if (GUILayout.Toggle(isSel, $"Frame {frame} · {soundSummary}", EditorStyles.miniButton) && !isSel)
+                                selectedCue = idx;
+                            if (GUILayout.Button("×", GUILayout.Width(22)))
+                            {
+                                Undo.RecordObject(profile, "Excluir evento sonoro");
+                                profile.cues.RemoveAt(idx);
+                                if (selectedCue == idx) selectedCue = -1;
+                                else if (selectedCue > idx) selectedCue--;
+                                EditorUtility.SetDirty(profile);
+                                GUIUtility.ExitGUI();
+                            }
+                        }
+                    }
+                    EditorGUILayout.Space(4);
+                }
+            }
             if (ValidCue())
             {
                 var cue = profile.cues[selectedCue];
@@ -690,7 +740,11 @@ namespace ScaryParty.Audio.Editor
                 }
                 var prop = so.FindProperty("cues").GetArrayElementAtIndex(selectedCue);
                 foreach (var field in new[] {"enabled","category","phase","sounds","volume","volumeVariation","pitch","pitchVariation","probability","minimumInterval","priority"})
-                    EditorGUILayout.PropertyField(prop.FindPropertyRelative(field),true);
+                {
+                    var childProp = prop.FindPropertyRelative(field);
+                    if (field == "sounds" && childProp != null) childProp.isExpanded = true;
+                    EditorGUILayout.PropertyField(childProp, true);
+                }
                 if (GUILayout.Button("Ouvir som isolado")) PlayAudio(cue.ChooseSound());
             }
             else EditorGUILayout.HelpBox("Clique em um marcador para editar. Arraste áudios da Biblioteca ou da janela Project para a timeline.",MessageType.None);

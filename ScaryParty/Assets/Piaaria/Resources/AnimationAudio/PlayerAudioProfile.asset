@@ -18,4 +18,38 @@ MonoBehaviour:
   spatialBlend: 1
   maxDistance: 22
   voices: 4
-  cues: []
+  cues:
+  - id: fd775803595d4929ae6c74fe0bbc4b72
+    animation: {fileID: -623603649343465320, guid: 86c5d8711fb568746af668c0eaeaf4db, type: 3}
+    sourcePath: Assets/Piaaria/Art/Characters/Generated/Character_Walk.fbx
+    authoredLength: 1.3333334
+    authoredFrameRate: 24
+    phase: 0.96875
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 14e8a8d2158bec840b56c54f5266e692, type: 3}
+    volume: 0.8
+    volumeVariation: 0
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 128
+  - id: 253a2c9b085e410c9eb8e28147866dc9
+    animation: {fileID: -623603649343465320, guid: 86c5d8711fb568746af668c0eaeaf4db, type: 3}
+    sourcePath: Assets/Piaaria/Art/Characters/Generated/Character_Walk.fbx
+    authoredLength: 1.3333334
+    authoredFrameRate: 24
+    phase: 0.59375
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 1a91fcd19acf1e54bba0945d9f390849, type: 3}
+    volume: 0.8
+    volumeVariation: 0
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 128
