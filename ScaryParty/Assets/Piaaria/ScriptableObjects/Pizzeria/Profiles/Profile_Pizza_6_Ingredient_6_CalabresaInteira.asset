@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c889cdc5fe8db8b429ed51fda0eeaf97, type: 3}
+  m_Name: Profile_Pizza_6_Ingredient_6_CalabresaInteira
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.Pizzeria.Visual.PizzaIngredientVisualProfile
+  ingredientId: 6
+  displayName: Calabresa Inteira
+  stage: 0
+  placementMode: 0
+  unitPrefab: {fileID: 919132149155446097, guid: 34791f15b643c704d8c5140b7dc5289b, type: 3}
+  overrideMaterial: {fileID: 0}
+  unitPositionOffset: {x: 0, y: 0, z: 0}
+  unitRotationEulerOffset: {x: 0, y: 0, z: 0}
+  unitBaseScale: {x: 0.21, y: 0.21, z: 0.21}
+  tintColor: {r: 1, g: 1, b: 1, a: 1}
+  bakedTintColor: {r: 0.54, g: 0.12, b: 0.1, a: 1}
+  burnedTintColor: {r: 0.16, g: 0.1, b: 0.08, a: 1}
+  tintOnBake: 1
+  piecesPerPortion: 4
+  minRadius: 0.035
+  maxRadius: 0.115
+  occupancyRadius: 0.028
+  minDistanceBetweenPieces: 0.055
+  scaleRange: {x: 0.95, y: 1.05}
+  yOffset: 0.015
+  layerHeight: 0.003
+  coatingScale: 1
+  thickness: 1
+  centerOffset: {x: 0, y: 0, z: 0}
+  centerScale: {x: 1, y: 1, z: 1}
+  centralYOffset: 0.016
+  reservedCenterRadius: 0.04
+  specificPoses: []
+  allowManualOverlap: 0
+  ringRadius: 0.095
+  piecesInRing: 8
+  startAngleDegrees: 0
+  angleJitterDegrees: 5
+  ringOccupancyRadius: 0.025
+  ringYOffset: 0.015
+  scatterDensity: 12
+  maxPiecesBudget: 24
+  scatterScale: 0.025
+  minSpacing: 0.025
+  scatterYOffset: 0.015
+  omissionReason: "Ingrediente puramente l\xF3gico/sabor"
