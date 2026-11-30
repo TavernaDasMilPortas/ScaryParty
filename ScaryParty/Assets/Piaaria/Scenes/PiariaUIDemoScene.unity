@@ -766,7 +766,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4497612248931118992, guid: cbb7bbe7e08cf69499ff051851695a2c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1730055291}
   m_SourcePrefab: {fileID: 100100000, guid: cbb7bbe7e08cf69499ff051851695a2c, type: 3}
 --- !u!1 &736814086
 GameObject:
@@ -1273,11 +1276,24 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1730055287 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4497612248931118992, guid: cbb7bbe7e08cf69499ff051851695a2c, type: 3}
+  m_PrefabInstance: {fileID: 735303732}
+  m_PrefabAsset: {fileID: 0}
 --- !u!82 &1730055289 stripped
 AudioSource:
   m_CorrespondingSourceObject: {fileID: 2941846534278390771, guid: cbb7bbe7e08cf69499ff051851695a2c, type: 3}
   m_PrefabInstance: {fileID: 735303732}
   m_PrefabAsset: {fileID: 0}
+--- !u!81 &1730055291
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730055287}
+  m_Enabled: 1
 --- !u!1 &1844535772
 GameObject:
   m_ObjectHideFlags: 0
