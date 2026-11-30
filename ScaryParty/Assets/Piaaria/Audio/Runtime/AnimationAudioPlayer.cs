@@ -106,7 +106,8 @@ namespace ScaryParty.Audio
                     (cue.category == AnimationAudioCategory.Passo && !footstepsAllowed) ||
                     !AnimationAudioClock.Crossed(before, phase, cue.phase, state.loop)) continue;
                 if (lastPlayed.TryGetValue(cue, out float last) && Time.unscaledTime - last < Mathf.Max(0, cue.minimumInterval)) continue;
-                if (Random.value >= Mathf.Clamp01(cue.probability)) continue;
+                float chance = Mathf.Clamp01(cue.probability);
+                if (chance <= 0f || (chance < 1f && Random.value >= chance)) continue;
                 if (!WithinAudibleDistance()) continue;
                 var sound = cue.ChooseSound();
                 if (sound == null) continue;

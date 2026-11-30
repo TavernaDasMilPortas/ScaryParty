@@ -36,7 +36,7 @@ namespace ScaryParty.Audio.Editor
         private Bounds bounds;
         private Vector2 orbit = new Vector2(135, 12);
         private float zoom = 1f, phase, playbackRate = 1f;
-        private bool playing, loop = true, previewAudio = true, audioUsed;
+        private bool playing, loop = true, previewAudio = true, audioUsed, showProfileSettings;
         private double previousTick;
         private int dragCue = -1;
         private string status = "";
@@ -70,6 +70,7 @@ namespace ScaryParty.Audio.Editor
             playing = false;
             StopAudio();
             CleanupPreview();
+            if (change == PlayModeStateChange.EnteredEditMode) BuildPreview();
             Repaint();
         }
 
@@ -126,9 +127,14 @@ namespace ScaryParty.Audio.Editor
                 }
                 if (target != null)
                 {
-                    var mapped = LoadClips(target).FirstOrDefault(liveClips.Contains);
-                    if (mapped != null) entries.Add(new Entry { path = path, clip = mapped, runtime = true,
-                        label = Path.GetFileName(path) + " → " + mapped.name + " [gameplay]" });
+                    var candidates = LoadClips(target).ToArray();
+                    var mapped = candidates.FirstOrDefault(liveClips.Contains) ?? candidates.FirstOrDefault();
+                    if (mapped != null)
+                    {
+                        bool runtime = liveClips.Contains(mapped);
+                        entries.Add(new Entry { path = path, clip = mapped, runtime = runtime,
+                            label = Path.GetFileName(path) + " → " + mapped.name + (runtime ? " [gameplay]" : " [preview]") });
+                    }
                 }
                 var imported = LoadClips(path).ToArray();
                 foreach (var clip in imported)
@@ -196,8 +202,9 @@ namespace ScaryParty.Audio.Editor
 
         private void Sample()
         {
-            if (instance != null && selected?.clip != null)
-                selected.clip.SampleAnimation(instance, Mathf.Clamp01(phase) * selected.clip.length);
+            if (instance == null || selected?.clip == null) return;
+            try { selected.clip.SampleAnimation(instance, Mathf.Clamp01(phase) * selected.clip.length); }
+            catch (Exception ex) { playing = false; status = "Falha ao amostrar clipe: " + ex.Message; }
         }
 
         private int LastFrame => selected?.clip == null ? 1 : Mathf.Max(1, Mathf.RoundToInt(selected.clip.length * selected.clip.frameRate));
@@ -267,7 +274,8 @@ namespace ScaryParty.Audio.Editor
             }
             if (profile == null)
             { EditorGUILayout.HelpBox("Perfil padrão não encontrado. Reimporte a branch ou selecione o perfil abaixo.", MessageType.Warning); }
-            profile = (AnimationAudioProfile)EditorGUILayout.ObjectField("Perfil de áudio", profile, typeof(AnimationAudioProfile), false);
+            var nextProfile = (AnimationAudioProfile)EditorGUILayout.ObjectField("Perfil de áudio", profile, typeof(AnimationAudioProfile), false);
+            if (nextProfile != profile) { profile = nextProfile; selectedCue = -1; dragCue = -1; }
             using (new EditorGUILayout.HorizontalScope())
             {
                 using (new EditorGUILayout.VerticalScope(GUILayout.Width(275)))
@@ -356,7 +364,7 @@ namespace ScaryParty.Audio.Editor
             preview.camera.transform.position = bounds.center - rotation * Vector3.forward * radius * 3.5f * zoom;
             preview.camera.nearClipPlane = 0.01f; preview.camera.farClipPlane = radius * 30f + 100f;
             preview.BeginPreview(rect, GUIStyle.none);
-            preview.Render();
+            preview.Render(true);
             preview.EndAndDrawPreview(rect);
         }
 
@@ -452,6 +460,12 @@ namespace ScaryParty.Audio.Editor
             var so = new SerializedObject(profile);
             so.Update();
             EditorGUILayout.PropertyField(so.FindProperty("playbackEnabled"),new GUIContent("Áudio no gameplay"));
+            showProfileSettings = EditorGUILayout.Foldout(showProfileSettings,"Configurações gerais do perfil",true);
+            if (showProfileSettings)
+            {
+                foreach (var field in new[] { "outputGroup", "masterVolume", "spatialBlend", "maxDistance", "voices" })
+                    EditorGUILayout.PropertyField(so.FindProperty(field));
+            }
             int missing = profile.cues?.Count(c => c == null || c.animation == null) ?? 0;
             if (missing > 0)
             {
