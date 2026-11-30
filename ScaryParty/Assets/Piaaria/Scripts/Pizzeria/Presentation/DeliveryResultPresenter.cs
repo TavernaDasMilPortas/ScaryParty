@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using UnityEngine;
 using UnityEngine.UIElements;
 using ScaryParty.Pizzeria.Domain.Types;
@@ -93,19 +94,31 @@ namespace ScaryParty.Pizzeria.Presentation
             _card = new VisualElement();
             _card.name = "DeliveryResultCard";
             _card.style.width = 600;
-            _card.style.backgroundColor = new Color(0.12f, 0.12f, 0.15f, 0.98f);
-            _card.style.borderTopLeftRadius = 14;
-            _card.style.borderTopRightRadius = 14;
-            _card.style.borderBottomLeftRadius = 14;
-            _card.style.borderBottomRightRadius = 14;
-            _card.style.borderTopWidth = 2;
-            _card.style.borderBottomWidth = 2;
-            _card.style.borderLeftWidth = 2;
-            _card.style.borderRightWidth = 2;
-            _card.style.borderTopColor = new Color(0.2f, 0.8f, 0.4f);
-            _card.style.borderBottomColor = new Color(0.2f, 0.8f, 0.4f);
-            _card.style.borderLeftColor = new Color(0.2f, 0.8f, 0.4f);
-            _card.style.borderRightColor = new Color(0.2f, 0.8f, 0.4f);
+            GallerySkin.Panel(_card);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderTopRightRadius is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderTopWidth is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderBottomWidth is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderLeftWidth is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderRightWidth is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderTopColor is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderBottomColor is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderLeftColor is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderRightColor is supplied by the shared art.
+            GallerySkin.Font(_card);
             _card.style.paddingTop = 24;
             _card.style.paddingBottom = 24;
             _card.style.paddingLeft = 28;
@@ -120,44 +133,48 @@ namespace ScaryParty.Pizzeria.Presentation
 
             _addressLabel = new Label("Endereço: ...");
             _addressLabel.style.fontSize = 19;
-            _addressLabel.style.color = new Color(0.85f, 0.85f, 0.85f);
+            GallerySkin.Text(_addressLabel, new Color(0.85f, 0.85f, 0.85f));
             _addressLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
             _addressLabel.style.marginBottom = 18;
             _card.Add(_addressLabel);
 
             var statsBox = new VisualElement();
-            statsBox.style.backgroundColor = new Color(0.08f, 0.08f, 0.1f, 0.9f);
+            GallerySkin.Card(statsBox);
             statsBox.style.paddingTop = 14;
             statsBox.style.paddingBottom = 14;
             statsBox.style.paddingLeft = 18;
             statsBox.style.paddingRight = 18;
-            statsBox.style.borderTopLeftRadius = 10;
-            statsBox.style.borderTopRightRadius = 10;
-            statsBox.style.borderBottomLeftRadius = 10;
-            statsBox.style.borderBottomRightRadius = 10;
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(statsBox);
+            // Gallery V2: borderTopRightRadius is supplied by the shared art.
+            GallerySkin.Font(statsBox);
+            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
+            GallerySkin.Font(statsBox);
+            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
+            GallerySkin.Font(statsBox);
             statsBox.style.marginBottom = 16;
 
             _summaryDelivered = new Label("• Total de caixas entregues: 0");
             _summaryDelivered.style.fontSize = 17;
-            _summaryDelivered.style.color = Color.white;
+            GallerySkin.Text(_summaryDelivered, Color.white);
             _summaryDelivered.style.marginBottom = 6;
             statsBox.Add(_summaryDelivered);
 
             _summaryCorrect = new Label("• Pizzas corretas e no ponto: 0");
             _summaryCorrect.style.fontSize = 17;
-            _summaryCorrect.style.color = new Color(0.3f, 0.9f, 0.4f);
+            GallerySkin.Text(_summaryCorrect, new Color(0.3f, 0.9f, 0.4f));
             _summaryCorrect.style.marginBottom = 6;
             statsBox.Add(_summaryCorrect);
 
             _summaryBurned = new Label("• Pizzas queimadas/cruas: 0");
             _summaryBurned.style.fontSize = 17;
-            _summaryBurned.style.color = new Color(0.9f, 0.5f, 0.2f);
+            GallerySkin.Text(_summaryBurned, new Color(0.9f, 0.5f, 0.2f));
             _summaryBurned.style.marginBottom = 6;
             statsBox.Add(_summaryBurned);
 
             _summaryWrong = new Label("• Pizzas incorretas: 0");
             _summaryWrong.style.fontSize = 17;
-            _summaryWrong.style.color = new Color(0.9f, 0.3f, 0.3f);
+            GallerySkin.Text(_summaryWrong, new Color(0.9f, 0.3f, 0.3f));
             statsBox.Add(_summaryWrong);
 
             _card.Add(statsBox);
@@ -170,12 +187,12 @@ namespace ScaryParty.Pizzeria.Presentation
             _personalMoneyLabel = new Label("💰 Ganho Pessoal: +R$ 0");
             _personalMoneyLabel.style.fontSize = 20;
             _personalMoneyLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _personalMoneyLabel.style.color = new Color(0.3f, 0.95f, 0.3f);
+            GallerySkin.Text(_personalMoneyLabel, new Color(0.3f, 0.95f, 0.3f));
             moneyBox.Add(_personalMoneyLabel);
 
             _restaurantMoneyLabel = new Label("🏪 Pizzaria: +R$ 0");
             _restaurantMoneyLabel.style.fontSize = 19;
-            _restaurantMoneyLabel.style.color = new Color(0.9f, 0.8f, 0.3f);
+            GallerySkin.Text(_restaurantMoneyLabel, new Color(0.9f, 0.8f, 0.3f));
             moneyBox.Add(_restaurantMoneyLabel);
 
             _card.Add(moneyBox);
@@ -190,8 +207,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _closeBtn.text = "Continuar [Espaço / Esc]";
             _closeBtn.style.fontSize = 18;
             _closeBtn.style.height = 46;
-            _closeBtn.style.backgroundColor = new Color(0.2f, 0.5f, 0.3f);
-            _closeBtn.style.color = Color.white;
+            GallerySkin.Button(_closeBtn, new Color(0.2f, 0.5f, 0.3f));
+            GallerySkin.Text(_closeBtn, Color.white, true);
             _closeBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
             _card.Add(_closeBtn);
 
@@ -209,20 +226,28 @@ namespace ScaryParty.Pizzeria.Presentation
             if (isSuccess)
             {
                 _titleLabel.text = "ENTREGA REALIZADA COM SUCESSO!";
-                _titleLabel.style.color = new Color(0.25f, 0.9f, 0.4f);
-                _card.style.borderTopColor = new Color(0.2f, 0.8f, 0.4f);
-                _card.style.borderBottomColor = new Color(0.2f, 0.8f, 0.4f);
-                _card.style.borderLeftColor = new Color(0.2f, 0.8f, 0.4f);
-                _card.style.borderRightColor = new Color(0.2f, 0.8f, 0.4f);
+                GallerySkin.Text(_titleLabel, new Color(0.25f, 0.9f, 0.4f), true);
+                // Gallery V2: borderTopColor is supplied by the shared art.
+                GallerySkin.Font(_card);
+                // Gallery V2: borderBottomColor is supplied by the shared art.
+                GallerySkin.Font(_card);
+                // Gallery V2: borderLeftColor is supplied by the shared art.
+                GallerySkin.Font(_card);
+                // Gallery V2: borderRightColor is supplied by the shared art.
+                GallerySkin.Font(_card);
             }
             else
             {
                 _titleLabel.text = "ENTREGA RECEBIDA (PAGAMENTO R$ 0)";
-                _titleLabel.style.color = new Color(0.95f, 0.55f, 0.1f);
-                _card.style.borderTopColor = new Color(0.9f, 0.5f, 0.1f);
-                _card.style.borderBottomColor = new Color(0.9f, 0.5f, 0.1f);
-                _card.style.borderLeftColor = new Color(0.9f, 0.5f, 0.1f);
-                _card.style.borderRightColor = new Color(0.9f, 0.5f, 0.1f);
+                GallerySkin.Text(_titleLabel, new Color(0.95f, 0.55f, 0.1f), true);
+                // Gallery V2: borderTopColor is supplied by the shared art.
+                GallerySkin.Font(_card);
+                // Gallery V2: borderBottomColor is supplied by the shared art.
+                GallerySkin.Font(_card);
+                // Gallery V2: borderLeftColor is supplied by the shared art.
+                GallerySkin.Font(_card);
+                // Gallery V2: borderRightColor is supplied by the shared art.
+                GallerySkin.Font(_card);
             }
 
             _addressLabel.text = $"Endereço: {AddressFormat.Display(addressIdVal)}";
@@ -237,16 +262,17 @@ namespace ScaryParty.Pizzeria.Presentation
             if (orderCompleted)
             {
                 _orderStatusLabel.text = "Comanda Finalizada com Sucesso! ✅";
-                _orderStatusLabel.style.color = new Color(0.3f, 0.9f, 0.4f);
+                GallerySkin.Text(_orderStatusLabel, new Color(0.3f, 0.9f, 0.4f));
             }
             else
             {
                 _orderStatusLabel.text = "Sem comanda ativa para este endereço ⚠️";
-                _orderStatusLabel.style.color = new Color(0.9f, 0.7f, 0.2f);
+                GallerySkin.Text(_orderStatusLabel, new Color(0.9f, 0.7f, 0.2f));
             }
 
             _isOpen = true;
             _overlay.style.display = DisplayStyle.Flex;
+            GallerySkin.Open(_card);
             if (!_hasModalLock)
             {
                 _hasModalLock = true;

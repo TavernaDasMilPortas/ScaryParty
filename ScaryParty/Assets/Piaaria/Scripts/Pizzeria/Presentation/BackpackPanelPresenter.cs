@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -95,23 +96,36 @@ namespace ScaryParty.Pizzeria.Presentation
             _card.name = "BackpackPanelCard";
             _card.style.width = 600;
             _card.style.maxHeight = 620;
-            _card.style.backgroundColor = new Color(0.96f, 0.94f, 0.88f, 1f);
+            GallerySkin.Panel(_card);
             if (ScaryParty.UI.Piaria.Core.PiariaUIAssetCatalog.Instance?.paperPanel2 != null)
             {
-                _card.style.backgroundImage = new StyleBackground(ScaryParty.UI.Piaria.Core.PiariaUIAssetCatalog.Instance.paperPanel2);
+                // Gallery V2: backgroundImage is supplied by the shared art.
+                GallerySkin.Font(_card);
             }
-            _card.style.borderTopLeftRadius = 12;
-            _card.style.borderTopRightRadius = 12;
-            _card.style.borderBottomLeftRadius = 12;
-            _card.style.borderBottomRightRadius = 12;
-            _card.style.borderTopWidth = 2;
-            _card.style.borderBottomWidth = 2;
-            _card.style.borderLeftWidth = 2;
-            _card.style.borderRightWidth = 2;
-            _card.style.borderTopColor = new Color(0.9f, 0.35f, 0.2f);
-            _card.style.borderBottomColor = new Color(0.9f, 0.35f, 0.2f);
-            _card.style.borderLeftColor = new Color(0.9f, 0.35f, 0.2f);
-            _card.style.borderRightColor = new Color(0.9f, 0.35f, 0.2f);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderTopRightRadius is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderTopWidth is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderBottomWidth is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderLeftWidth is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderRightWidth is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderTopColor is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderBottomColor is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderLeftColor is supplied by the shared art.
+            GallerySkin.Font(_card);
+            // Gallery V2: borderRightColor is supplied by the shared art.
+            GallerySkin.Font(_card);
             _card.style.paddingTop = 20;
             _card.style.paddingBottom = 20;
             _card.style.paddingLeft = 24;
@@ -119,13 +133,13 @@ namespace ScaryParty.Pizzeria.Presentation
             _titleLabel = new Label("MOCHILA TERMICA DO ENTREGADOR");
             _titleLabel.style.fontSize = 24;
             _titleLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _titleLabel.style.color = new Color(0.95f, 0.5f, 0.3f);
+            GallerySkin.Text(_titleLabel, new Color(0.95f, 0.5f, 0.3f), true);
             _titleLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
             _card.Add(_titleLabel);
 
             _capacityLabel = new Label("Capacidade: 0 / 3 caixas");
             _capacityLabel.style.fontSize = 17;
-            _capacityLabel.style.color = new Color(0.85f, 0.85f, 0.85f);
+            GallerySkin.Text(_capacityLabel, new Color(0.85f, 0.85f, 0.85f));
             _capacityLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
             _capacityLabel.style.marginBottom = 14;
             _card.Add(_capacityLabel);
@@ -133,11 +147,15 @@ namespace ScaryParty.Pizzeria.Presentation
             _slotsContainer = new ScrollView();
             _slotsContainer.style.height = 260;
             _slotsContainer.style.marginBottom = 14;
-            _slotsContainer.style.backgroundColor = new Color(0.08f, 0.08f, 0.1f, 0.8f);
-            _slotsContainer.style.borderTopLeftRadius = 8;
-            _slotsContainer.style.borderTopRightRadius = 8;
-            _slotsContainer.style.borderBottomLeftRadius = 8;
-            _slotsContainer.style.borderBottomRightRadius = 8;
+            GallerySkin.Card(_slotsContainer);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_slotsContainer);
+            // Gallery V2: borderTopRightRadius is supplied by the shared art.
+            GallerySkin.Font(_slotsContainer);
+            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_slotsContainer);
+            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
+            GallerySkin.Font(_slotsContainer);
             _slotsContainer.style.paddingTop = 8;
             _slotsContainer.style.paddingBottom = 8;
             _slotsContainer.style.paddingLeft = 10;
@@ -150,8 +168,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _storeHandBtn.style.fontSize = 18;
             _storeHandBtn.style.height = 46;
             _storeHandBtn.style.marginBottom = 10;
-            _storeHandBtn.style.backgroundColor = new Color(0.2f, 0.5f, 0.3f);
-            _storeHandBtn.style.color = Color.white;
+            GallerySkin.Button(_storeHandBtn, new Color(0.2f, 0.5f, 0.3f));
+            GallerySkin.Text(_storeHandBtn, Color.white, true);
             _storeHandBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
             _card.Add(_storeHandBtn);
 
@@ -160,8 +178,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _repairBtn.style.fontSize = 17;
             _repairBtn.style.height = 42;
             _repairBtn.style.marginBottom = 10;
-            _repairBtn.style.backgroundColor = new Color(0.7f, 0.48f, 0.16f);
-            _repairBtn.style.color = Color.white;
+            GallerySkin.Button(_repairBtn, new Color(0.7f, 0.48f, 0.16f));
+            GallerySkin.Text(_repairBtn, Color.white, true);
             _repairBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
             _card.Add(_repairBtn);
 
@@ -176,8 +194,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _dropBackpackBtn.style.flexGrow = 1;
             _dropBackpackBtn.style.marginRight = 8;
             _dropBackpackBtn.style.height = 44;
-            _dropBackpackBtn.style.backgroundColor = new Color(0.5f, 0.25f, 0.15f);
-            _dropBackpackBtn.style.color = Color.white;
+            GallerySkin.Button(_dropBackpackBtn, new Color(0.5f, 0.25f, 0.15f));
+            GallerySkin.Text(_dropBackpackBtn, Color.white, true);
             bottomRow.Add(_dropBackpackBtn);
 
             _closeBtn = new Button(Toggle);
@@ -186,8 +204,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _closeBtn.style.flexGrow = 1;
             _closeBtn.style.marginLeft = 8;
             _closeBtn.style.height = 44;
-            _closeBtn.style.backgroundColor = new Color(0.3f, 0.3f, 0.35f);
-            _closeBtn.style.color = Color.white;
+            GallerySkin.Button(_closeBtn, new Color(0.3f, 0.3f, 0.35f));
+            GallerySkin.Text(_closeBtn, Color.white, true);
             bottomRow.Add(_closeBtn);
 
             _card.Add(bottomRow);
@@ -216,6 +234,7 @@ namespace ScaryParty.Pizzeria.Presentation
             {
                 _openedFrame = Time.frameCount;
                 _overlay.style.display = DisplayStyle.Flex;
+                GallerySkin.Open(_card);
                 GameplayInputGate.PushModal();
                 RefreshSlots();
             }
@@ -263,7 +282,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 _storeHandBtn.SetEnabled(false);
                 _repairBtn?.SetEnabled(false);
                 var lbl = new Label("Sem mochila equipada.");
-                lbl.style.color = new Color(0.9f, 0.4f, 0.4f);
+                GallerySkin.Text(lbl, new Color(0.9f, 0.4f, 0.4f));
                 lbl.style.unityTextAlign = TextAnchor.MiddleCenter;
                 lbl.style.marginTop = 20;
                 _slotsContainer.Add(lbl);
@@ -301,9 +320,9 @@ namespace ScaryParty.Pizzeria.Presentation
             _capacityLabel.text = bag.IsTorn
                 ? $"Capacidade: {boxes.Count} / {cap} caixas | MOCHILA RASGADA (0%) — Repare antes de guardar!"
                 : $"Capacidade: {boxes.Count} / {cap} caixas{damagedSuffix} | Integridade: {integrityPct}%";
-            _capacityLabel.style.color = bag.IsTorn
+            GallerySkin.Text(_capacityLabel, bag.IsTorn
                 ? new Color(0.95f, 0.35f, 0.3f)
-                : (integrityPct < 100 ? new Color(0.95f, 0.78f, 0.25f) : new Color(0.85f, 0.9f, 0.95f));
+                : (integrityPct < 100 ? new Color(0.95f, 0.78f, 0.25f) : new Color(0.85f, 0.9f, 0.95f)));
 
             for (int i = 0; i < cap; i++)
             {
@@ -316,11 +335,15 @@ namespace ScaryParty.Pizzeria.Presentation
                 row.style.paddingLeft = 12;
                 row.style.paddingRight = 12;
                 row.style.marginBottom = 6;
-                row.style.backgroundColor = new Color(0.16f, 0.16f, 0.2f);
-                row.style.borderTopLeftRadius = 6;
-                row.style.borderTopRightRadius = 6;
-                row.style.borderBottomLeftRadius = 6;
-                row.style.borderBottomRightRadius = 6;
+                GallerySkin.Card(row);
+                // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+                GallerySkin.Font(row);
+                // Gallery V2: borderTopRightRadius is supplied by the shared art.
+                GallerySkin.Font(row);
+                // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
+                GallerySkin.Font(row);
+                // Gallery V2: borderBottomRightRadius is supplied by the shared art.
+                GallerySkin.Font(row);
 
                 if (i < boxes.Count)
                 {
@@ -331,15 +354,15 @@ namespace ScaryParty.Pizzeria.Presentation
                     string compStr = PizzaOrderFormatter.FormatItemCompositionSummary(item.IngredientMask, item.IngredientCount);
                     var desc = new Label($"Slot {i + 1}: Caixa #{item.ItemId} ({labelDest} — {compStr})");
                     desc.style.fontSize = 16;
-                    desc.style.color = new Color(0.95f, 0.8f, 0.4f);
+                    GallerySkin.Text(desc, new Color(0.95f, 0.8f, 0.4f));
                     row.Add(desc);
 
                     ulong itemId = item.ItemId;
                     var takeBtn = new Button(() => RetrieveToHand(itemId));
                     takeBtn.text = "Retirar para mao";
                     takeBtn.style.fontSize = 16;
-                    takeBtn.style.backgroundColor = new Color(0.25f, 0.45f, 0.65f);
-                    takeBtn.style.color = Color.white;
+                    GallerySkin.Button(takeBtn, new Color(0.25f, 0.45f, 0.65f));
+                    GallerySkin.Text(takeBtn, Color.white, true);
                     takeBtn.style.height = 36;
                     takeBtn.style.paddingLeft = 14;
                     takeBtn.style.paddingRight = 14;
@@ -349,7 +372,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 {
                     var emptyDesc = new Label($"Slot {i + 1}: [Vazio]");
                     emptyDesc.style.fontSize = 17;
-                    emptyDesc.style.color = new Color(0.6f, 0.6f, 0.6f);
+                    GallerySkin.Text(emptyDesc, new Color(0.6f, 0.6f, 0.6f));
                     row.Add(emptyDesc);
                 }
 

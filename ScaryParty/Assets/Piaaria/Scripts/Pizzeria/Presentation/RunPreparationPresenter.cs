@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using System.Collections.Generic;
 using Unity.Collections;
@@ -105,19 +106,31 @@ namespace ScaryParty.Pizzeria.Presentation
             card.style.width = Length.Percent(92);
             card.style.maxWidth = 960;
             card.style.maxHeight = Length.Percent(92);
-            card.style.backgroundColor = new Color(0.10f, 0.11f, 0.15f, 0.98f);
-            card.style.borderTopWidth = 3;
-            card.style.borderBottomWidth = 3;
-            card.style.borderLeftWidth = 3;
-            card.style.borderRightWidth = 3;
-            card.style.borderTopColor = new Color(0.95f, 0.72f, 0.25f);
-            card.style.borderBottomColor = new Color(0.95f, 0.72f, 0.25f);
-            card.style.borderLeftColor = new Color(0.95f, 0.72f, 0.25f);
-            card.style.borderRightColor = new Color(0.95f, 0.72f, 0.25f);
-            card.style.borderTopLeftRadius = 12;
-            card.style.borderTopRightRadius = 12;
-            card.style.borderBottomLeftRadius = 12;
-            card.style.borderBottomRightRadius = 12;
+            GallerySkin.Panel(card);
+            // Gallery V2: borderTopWidth is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderBottomWidth is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderLeftWidth is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderRightWidth is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderTopColor is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderBottomColor is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderLeftColor is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderRightColor is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderTopRightRadius is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
+            GallerySkin.Font(card);
+            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
+            GallerySkin.Font(card);
             card.style.paddingLeft = 20;
             card.style.paddingRight = 20;
             card.style.paddingTop = 16;
@@ -126,13 +139,13 @@ namespace ScaryParty.Pizzeria.Presentation
             _headerLabel = new Label("PREPARAÇÃO DA PRÓXIMA NOITE");
             _headerLabel.style.fontSize = 22;
             _headerLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _headerLabel.style.color = new Color(0.96f, 0.82f, 0.35f);
+            GallerySkin.Text(_headerLabel, new Color(0.96f, 0.82f, 0.35f), true);
             _headerLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
             card.Add(_headerLabel);
 
             _budgetLabel = new Label("Caixa Compartilhado: R$ 0");
             _budgetLabel.style.fontSize = 15;
-            _budgetLabel.style.color = new Color(0.55f, 0.92f, 0.6f);
+            GallerySkin.Text(_budgetLabel, new Color(0.55f, 0.92f, 0.6f));
             _budgetLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
             _budgetLabel.style.marginBottom = 8;
             card.Add(_budgetLabel);
@@ -145,7 +158,7 @@ namespace ScaryParty.Pizzeria.Presentation
             var voteTitle = new Label("1. Votação por Categoria:");
             voteTitle.style.fontSize = 15;
             voteTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            voteTitle.style.color = Color.white;
+            GallerySkin.Text(voteTitle, Color.white, true);
             voteTitle.style.marginBottom = 6;
             _bodyScroll.Add(voteTitle);
 
@@ -156,7 +169,7 @@ namespace ScaryParty.Pizzeria.Presentation
             var shopTitle = new Label("2. Loja da Pizzaria (Caixa Compartilhado):");
             shopTitle.style.fontSize = 15;
             shopTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            shopTitle.style.color = Color.white;
+            GallerySkin.Text(shopTitle, Color.white, true);
             shopTitle.style.marginBottom = 6;
             _bodyScroll.Add(shopTitle);
 
@@ -168,7 +181,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
             _modifiersSummaryLabel = new Label("");
             _modifiersSummaryLabel.style.fontSize = 13;
-            _modifiersSummaryLabel.style.color = new Color(0.75f, 0.82f, 0.9f);
+            GallerySkin.Text(_modifiersSummaryLabel, new Color(0.75f, 0.82f, 0.9f));
             _modifiersSummaryLabel.style.whiteSpace = WhiteSpace.Normal;
             _modifiersSummaryLabel.style.marginBottom = 8;
             _bodyScroll.Add(_modifiersSummaryLabel);
@@ -178,7 +191,7 @@ namespace ScaryParty.Pizzeria.Presentation
             _readyStatusLabel = new Label("Prontos: 0 / 1");
             _readyStatusLabel.style.fontSize = 14;
             _readyStatusLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
-            _readyStatusLabel.style.color = new Color(0.95f, 0.85f, 0.45f);
+            GallerySkin.Text(_readyStatusLabel, new Color(0.95f, 0.85f, 0.45f));
             _readyStatusLabel.style.marginBottom = 6;
             card.Add(_readyStatusLabel);
 
@@ -186,8 +199,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _readyBtn.style.height = 44;
             _readyBtn.style.fontSize = 16;
             _readyBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _readyBtn.style.backgroundColor = new Color(0.18f, 0.56f, 0.34f);
-            _readyBtn.style.color = Color.white;
+            GallerySkin.Button(_readyBtn, new Color(0.18f, 0.56f, 0.34f));
+            GallerySkin.Text(_readyBtn, Color.white, true);
             card.Add(_readyBtn);
 
             _overlay.Add(card);
@@ -290,7 +303,7 @@ namespace ScaryParty.Pizzeria.Presentation
             if (_readyBtn != null)
             {
                 _readyBtn.text = _localReady ? "PRONTO ✓ (clique para cancelar)" : "MARCAR PRONTO PARA NOITE";
-                _readyBtn.style.backgroundColor = _localReady ? new Color(0.68f, 0.45f, 0.14f) : new Color(0.18f, 0.56f, 0.34f);
+                GallerySkin.Button(_readyBtn, _localReady ? new Color(0.68f, 0.45f, 0.14f) : new Color(0.18f, 0.56f, 0.34f));
             }
         }
 
@@ -316,7 +329,7 @@ namespace ScaryParty.Pizzeria.Presentation
             if (ns.RunVoteOptions == null || ns.RunVoteOptions.Count == 0)
             {
                 var emptyLbl = new Label("Nenhuma categoria de votacao ativa no momento.");
-                emptyLbl.style.color = new Color(0.75f, 0.78f, 0.85f);
+                GallerySkin.Text(emptyLbl, new Color(0.75f, 0.78f, 0.85f));
                 _stagesContainer.Add(emptyLbl);
                 return;
             }
@@ -334,7 +347,7 @@ namespace ScaryParty.Pizzeria.Presentation
                     var stageHeader = new Label($"Etapa {currentStage + 1}: {catName} ({mandTag})");
                     stageHeader.style.fontSize = 13;
                     stageHeader.style.unityFontStyleAndWeight = FontStyle.Bold;
-                    stageHeader.style.color = opt.IsMandatory ? new Color(0.98f, 0.65f, 0.36f) : new Color(0.62f, 0.88f, 0.98f);
+                    GallerySkin.Text(stageHeader, opt.IsMandatory ? new Color(0.98f, 0.65f, 0.36f) : new Color(0.62f, 0.88f, 0.98f), true);
                     stageHeader.style.marginTop = 4;
                     stageHeader.style.marginBottom = 4;
                     _stagesContainer.Add(stageHeader);
@@ -366,7 +379,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 btn.style.unityTextAlign = TextAnchor.UpperLeft;
                 if (opt.IsResolvedWinner)
                 {
-                    btn.style.backgroundColor = new Color(0.22f, 0.50f, 0.28f);
+                    GallerySkin.Button(btn, new Color(0.22f, 0.50f, 0.28f));
                 }
                 currentRow.Add(btn);
             }
@@ -395,7 +408,7 @@ namespace ScaryParty.Pizzeria.Presentation
             if (ns.RunShopOffers == null || ns.RunShopOffers.Count == 0)
             {
                 var emptyLbl = new Label("Aguardando ofertas do catalogo...");
-                emptyLbl.style.color = new Color(0.75f, 0.78f, 0.85f);
+                GallerySkin.Text(emptyLbl, new Color(0.75f, 0.78f, 0.85f));
                 _shopContainer.Add(emptyLbl);
                 return;
             }

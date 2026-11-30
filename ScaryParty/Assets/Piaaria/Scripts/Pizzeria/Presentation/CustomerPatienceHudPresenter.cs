@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -103,11 +104,15 @@ namespace ScaryParty.Pizzeria.Presentation
                 root.style.paddingRight = 6;
                 root.style.paddingTop = 4;
                 root.style.paddingBottom = 4;
-                root.style.backgroundColor = new Color(0.08f, 0.08f, 0.11f, 0.84f);
-                root.style.borderTopLeftRadius = 5;
-                root.style.borderTopRightRadius = 5;
-                root.style.borderBottomLeftRadius = 5;
-                root.style.borderBottomRightRadius = 5;
+                GallerySkin.Panel(root);
+                // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+                GallerySkin.Font(root);
+                // Gallery V2: borderTopRightRadius is supplied by the shared art.
+                GallerySkin.Font(root);
+                // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
+                GallerySkin.Font(root);
+                // Gallery V2: borderBottomRightRadius is supplied by the shared art.
+                GallerySkin.Font(root);
                 root.style.display = DisplayStyle.None;
 
                 var title = new Label
@@ -115,7 +120,7 @@ namespace ScaryParty.Pizzeria.Presentation
                     pickingMode = PickingMode.Ignore
                 };
                 title.style.fontSize = 11;
-                title.style.color = new Color(0.96f, 0.94f, 0.88f);
+                GallerySkin.Text(title, new Color(0.96f, 0.94f, 0.88f), true);
                 title.style.unityFontStyleAndWeight = FontStyle.Bold;
                 title.style.unityTextAlign = TextAnchor.MiddleCenter;
 
@@ -124,7 +129,7 @@ namespace ScaryParty.Pizzeria.Presentation
                     pickingMode = PickingMode.Ignore
                 };
                 traits.style.fontSize = 9;
-                traits.style.color = new Color(0.75f, 0.82f, 0.90f);
+                GallerySkin.Text(traits, new Color(0.75f, 0.82f, 0.90f));
                 traits.style.unityTextAlign = TextAnchor.MiddleCenter;
                 traits.style.marginBottom = 3;
 
@@ -133,7 +138,7 @@ namespace ScaryParty.Pizzeria.Presentation
                     pickingMode = PickingMode.Ignore
                 };
                 track.style.height = 6;
-                track.style.backgroundColor = new Color(0.18f, 0.18f, 0.22f, 0.95f);
+                GallerySkin.Track(track);
                 track.style.borderTopLeftRadius = 3;
                 track.style.borderTopRightRadius = 3;
                 track.style.borderBottomLeftRadius = 3;
@@ -146,7 +151,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 };
                 fill.style.height = Length.Percent(100);
                 fill.style.width = Length.Percent(100);
-                fill.style.backgroundColor = new Color(0.25f, 0.85f, 0.38f);
+                GallerySkin.Fill(fill, new Color(0.25f, 0.85f, 0.38f));
                 track.Add(fill);
 
                 root.Add(title);
@@ -253,7 +258,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
                 float pct = phase == CustomerPhase.Eating ? 1f : Mathf.Clamp01(dto.ActivePatienceNormalized);
                 widget.BarFill.style.width = Length.Percent(pct * 100f);
-                widget.BarFill.style.backgroundColor = EvaluatePatienceColor(pct, phase == CustomerPhase.Eating);
+                GallerySkin.Fill(widget.BarFill, EvaluatePatienceColor(pct, phase == CustomerPhase.Eating));
             }
 
             HideAllFrom(activeWidgetIndex);

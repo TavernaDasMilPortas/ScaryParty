@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -122,19 +123,31 @@ namespace ScaryParty.Pizzeria.Presentation
             _panel.style.top = 74;
             _panel.style.right = 18;
             _panel.style.width = 330;
-            _panel.style.backgroundColor = new Color(0.08f, 0.09f, 0.12f, 0.88f);
-            _panel.style.borderTopWidth = 2;
-            _panel.style.borderBottomWidth = 2;
-            _panel.style.borderLeftWidth = 2;
-            _panel.style.borderRightWidth = 2;
-            _panel.style.borderTopColor = new Color(0.95f, 0.72f, 0.28f);
-            _panel.style.borderBottomColor = new Color(0.95f, 0.72f, 0.28f);
-            _panel.style.borderLeftColor = new Color(0.95f, 0.72f, 0.28f);
-            _panel.style.borderRightColor = new Color(0.95f, 0.72f, 0.28f);
-            _panel.style.borderTopLeftRadius = 10;
-            _panel.style.borderTopRightRadius = 10;
-            _panel.style.borderBottomLeftRadius = 10;
-            _panel.style.borderBottomRightRadius = 10;
+            GallerySkin.Panel(_panel);
+            // Gallery V2: borderTopWidth is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderBottomWidth is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderLeftWidth is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderRightWidth is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderTopColor is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderBottomColor is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderLeftColor is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderRightColor is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderTopRightRadius is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_panel);
+            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
+            GallerySkin.Font(_panel);
             _panel.style.paddingLeft = 12;
             _panel.style.paddingRight = 12;
             _panel.style.paddingTop = 10;
@@ -149,7 +162,7 @@ namespace ScaryParty.Pizzeria.Presentation
             var title = new Label("GUIA OPERACIONAL [F1]");
             title.style.fontSize = 14;
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.color = new Color(0.98f, 0.82f, 0.42f);
+            GallerySkin.Text(title, new Color(0.98f, 0.82f, 0.42f), true);
             header.Add(title);
 
             var headerBtns = new VisualElement();
@@ -160,8 +173,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _skipNight0Btn.style.height = 24;
             _skipNight0Btn.style.marginRight = 4;
             _skipNight0Btn.style.fontSize = 11;
-            _skipNight0Btn.style.backgroundColor = new Color(0.18f, 0.42f, 0.28f);
-            _skipNight0Btn.style.color = Color.white;
+            GallerySkin.Button(_skipNight0Btn, new Color(0.18f, 0.42f, 0.28f));
+            GallerySkin.Text(_skipNight0Btn, Color.white, true);
             _skipNight0Btn.style.display = DisplayStyle.None;
             headerBtns.Add(_skipNight0Btn);
 
@@ -170,14 +183,15 @@ namespace ScaryParty.Pizzeria.Presentation
             _toggleMinimizeBtn.style.width = 26;
             _toggleMinimizeBtn.style.height = 24;
             _toggleMinimizeBtn.style.marginRight = 4;
+            GallerySkin.Button(_toggleMinimizeBtn, new Color(0.72f, 0.35f, 0.18f));
             headerBtns.Add(_toggleMinimizeBtn);
 
             _skipBtn = new Button(DismissTutorial);
             _skipBtn.text = "✕";
             _skipBtn.style.width = 26;
             _skipBtn.style.height = 24;
-            _skipBtn.style.backgroundColor = new Color(0.55f, 0.22f, 0.22f);
-            _skipBtn.style.color = Color.white;
+            GallerySkin.Button(_skipBtn, new Color(0.55f, 0.22f, 0.22f));
+            GallerySkin.Text(_skipBtn, Color.white, true);
             headerBtns.Add(_skipBtn);
 
             header.Add(headerBtns);
@@ -188,7 +202,7 @@ namespace ScaryParty.Pizzeria.Presentation
             {
                 var lbl = new Label("☐ " + StepDescriptions[i]);
                 lbl.style.fontSize = 13;
-                lbl.style.color = new Color(0.9f, 0.9f, 0.94f);
+                GallerySkin.Text(lbl, new Color(0.9f, 0.9f, 0.94f));
                 lbl.style.whiteSpace = WhiteSpace.Normal;
                 lbl.style.marginBottom = 4;
                 _stepLabels[i] = lbl;
@@ -353,9 +367,9 @@ namespace ScaryParty.Pizzeria.Presentation
                 if (lbl == null) continue;
                 bool done = _completedSteps[i];
                 lbl.text = (done ? "☑ " : "☐ ") + StepDescriptions[i];
-                lbl.style.color = done
+                GallerySkin.Text(lbl, done
                     ? new Color(0.45f, 0.88f, 0.52f)
-                    : new Color(0.92f, 0.92f, 0.95f);
+                    : new Color(0.92f, 0.92f, 0.95f));
             }
         }
     }
