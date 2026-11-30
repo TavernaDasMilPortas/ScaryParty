@@ -76,7 +76,12 @@
         <ui:VisualElement class="hud-bottom-right" picking-mode="Ignore">
             <ui:VisualElement name="CombatBagStatusBox" class="vital-compact-row" picking-mode="Ignore">
                 <ui:VisualElement class="vital-pill hp-pill" picking-mode="Ignore">
-                    <ui:Label name="HealthStatusLabel" text="HP 100/100" class="vital-pill-text status-healthy" picking-mode="Ignore" />
+                    <ui:VisualElement class="health-card" picking-mode="Ignore">
+                <ui:Label name="HealthStatusLabel" text="HP 100/100" class="vital-pill-text status-healthy" picking-mode="Ignore" />
+                <ui:VisualElement name="HealthTrack" class="health-track" picking-mode="Ignore">
+                    <ui:VisualElement name="HealthFill" class="health-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="WeaponAmmoPill" class="vital-pill ammo-pill" picking-mode="Ignore" style="display: none;">
                     <ui:Label name="WeaponAmmoLabel" text="" class="vital-pill-text" picking-mode="Ignore" />

@@ -353,6 +353,8 @@ namespace ScaryParty.Pizzeria.Presentation
                         : "Sem etiqueta";
                     string compStr = PizzaOrderFormatter.FormatItemCompositionSummary(item.IngredientMask, item.IngredientCount);
                     var desc = new Label($"Slot {i + 1}: Caixa #{item.ItemId} ({labelDest} — {compStr})");
+                    desc.style.whiteSpace = WhiteSpace.Normal;
+                    desc.style.flexShrink = 1;
                     desc.style.fontSize = 16;
                     GallerySkin.Text(desc, new Color(0.95f, 0.8f, 0.4f));
                     row.Add(desc);
@@ -370,6 +372,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 }
                 else
                 {
+                    GallerySkin.Card(row, false);
                     var emptyDesc = new Label($"Slot {i + 1}: [Vazio]");
                     emptyDesc.style.fontSize = 17;
                     GallerySkin.Text(emptyDesc, new Color(0.6f, 0.6f, 0.6f));

@@ -283,17 +283,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             card.style.maxHeight = 680;
             GallerySkin.Panel(card);
             GallerySkin.Font(card);
-            GallerySkin.Font(card);
-            GallerySkin.Font(card);
-            GallerySkin.Font(card);
             var border = new Color(0.95f, 0.72f, 0.25f);
-            GallerySkin.Font(card);
-            GallerySkin.Font(card);
-            GallerySkin.Font(card);
-            GallerySkin.Font(card);
-            GallerySkin.Font(card);
-            GallerySkin.Font(card);
-            GallerySkin.Font(card);
             GallerySkin.Font(card);
             card.style.paddingLeft = 20;
             card.style.paddingRight = 20;
@@ -353,9 +343,6 @@ namespace ScaryParty.UI.Piaria.Presenters
             _contentScroll.style.flexGrow = 1;
             GallerySkin.Card(_contentScroll);
             GallerySkin.Font(_contentScroll);
-            GallerySkin.Font(_contentScroll);
-            GallerySkin.Font(_contentScroll);
-            GallerySkin.Font(_contentScroll);
             _contentScroll.style.paddingLeft = 12;
             _contentScroll.style.paddingRight = 12;
             _contentScroll.style.paddingTop = 10;
@@ -378,14 +365,11 @@ namespace ScaryParty.UI.Piaria.Presenters
                 text = label
             };
             btn.style.flexGrow = 1;
-            btn.style.height = 38;
+            btn.style.height = 52;
             btn.style.marginRight = 6;
-            btn.style.fontSize = 14;
+            btn.style.fontSize = 18;
             btn.style.unityFontStyleAndWeight = FontStyle.Bold;
             GallerySkin.Text(btn, Color.white, true);
-            GallerySkin.Font(btn, true);
-            GallerySkin.Font(btn, true);
-            GallerySkin.Font(btn, true);
             GallerySkin.Font(btn, true);
             GallerySkin.Button(btn, new Color(0.45f, 0.32f, 0.22f));
             parent.Add(btn);
@@ -986,9 +970,6 @@ namespace ScaryParty.UI.Piaria.Presenters
         {
             var row = new VisualElement();
             GallerySkin.Card(row);
-            GallerySkin.Font(row);
-            GallerySkin.Font(row);
-            GallerySkin.Font(row);
             GallerySkin.Font(row);
             row.style.paddingLeft = 12;
             row.style.paddingRight = 12;

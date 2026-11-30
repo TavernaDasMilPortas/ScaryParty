@@ -247,6 +247,7 @@ namespace ScaryParty.Pizzeria.Presentation
             GallerySkin.Font(box);
 
             var title = new Label(name);
+            GallerySkin.Card(title, true);
             title.style.fontSize = 20;
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
             GallerySkin.Text(title, headerColor, true);
