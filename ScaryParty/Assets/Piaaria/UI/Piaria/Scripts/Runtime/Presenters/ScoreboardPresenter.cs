@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -140,7 +141,7 @@ namespace ScaryParty.UI.Piaria.Presenters
 
             if (catalog != null && _scoreboardCard != null && catalog.paperPanel3 != null)
             {
-                _scoreboardCard.style.backgroundImage = new StyleBackground(catalog.paperPanel3);
+                GallerySkin.Panel(_scoreboardCard);
             }
 
             _root.style.display = DisplayStyle.None;

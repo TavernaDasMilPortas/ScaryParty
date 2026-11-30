@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -150,6 +151,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             {
                 _isOpen = true;
                 _overlay.style.display = DisplayStyle.Flex;
+            GallerySkin.Open(_overlay.Q<VisualElement>("OperationsHubCard"));
                 AcquireModalLock();
             }
 
@@ -279,20 +281,20 @@ namespace ScaryParty.UI.Piaria.Presenters
             card.style.maxWidth = 940;
             card.style.height = Length.Percent(82);
             card.style.maxHeight = 680;
-            card.style.backgroundColor = new Color(0.11f, 0.12f, 0.16f, 0.98f);
-            card.style.borderTopWidth = 2;
-            card.style.borderBottomWidth = 2;
-            card.style.borderLeftWidth = 2;
-            card.style.borderRightWidth = 2;
+            GallerySkin.Panel(card);
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
             var border = new Color(0.95f, 0.72f, 0.25f);
-            card.style.borderTopColor = border;
-            card.style.borderBottomColor = border;
-            card.style.borderLeftColor = border;
-            card.style.borderRightColor = border;
-            card.style.borderTopLeftRadius = 12;
-            card.style.borderTopRightRadius = 12;
-            card.style.borderBottomLeftRadius = 12;
-            card.style.borderBottomRightRadius = 12;
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
+            GallerySkin.Font(card);
             card.style.paddingLeft = 20;
             card.style.paddingRight = 20;
             card.style.paddingTop = 16;
@@ -307,15 +309,15 @@ namespace ScaryParty.UI.Piaria.Presenters
             var title = new Label("CENTRAL DE OPERAÇÕES [J]");
             title.style.fontSize = 22;
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.color = new Color(0.98f, 0.82f, 0.36f);
+            GallerySkin.Text(title, new Color(0.98f, 0.82f, 0.36f), true);
             topBar.Add(title);
 
             var closeBtn = new Button(Close) { text = "Fechar [ESC]" };
             closeBtn.style.height = 34;
             closeBtn.style.paddingLeft = 14;
             closeBtn.style.paddingRight = 14;
-            closeBtn.style.backgroundColor = new Color(0.55f, 0.22f, 0.22f);
-            closeBtn.style.color = Color.white;
+            GallerySkin.Button(closeBtn, new Color(0.55f, 0.22f, 0.22f));
+            GallerySkin.Text(closeBtn, Color.white, true);
             closeBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
             topBar.Add(closeBtn);
             card.Add(topBar);
@@ -327,13 +329,13 @@ namespace ScaryParty.UI.Piaria.Presenters
 
             _phaseHeaderLabel = new Label("Noite 1 — Em Andamento");
             _phaseHeaderLabel.style.fontSize = 14;
-            _phaseHeaderLabel.style.color = new Color(0.84f, 0.88f, 0.94f);
+            GallerySkin.Text(_phaseHeaderLabel, new Color(0.84f, 0.88f, 0.94f), true);
             infoRow.Add(_phaseHeaderLabel);
 
             _budgetHeaderLabel = new Label("Caixa Coletivo: R$ 0");
             _budgetHeaderLabel.style.fontSize = 15;
             _budgetHeaderLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _budgetHeaderLabel.style.color = new Color(0.45f, 0.94f, 0.56f);
+            GallerySkin.Text(_budgetHeaderLabel, new Color(0.45f, 0.94f, 0.56f), true);
             infoRow.Add(_budgetHeaderLabel);
             card.Add(infoRow);
 
@@ -349,11 +351,11 @@ namespace ScaryParty.UI.Piaria.Presenters
 
             _contentScroll = new ScrollView { name = "OperationsHubScroll" };
             _contentScroll.style.flexGrow = 1;
-            _contentScroll.style.backgroundColor = new Color(0.07f, 0.08f, 0.11f, 0.92f);
-            _contentScroll.style.borderTopLeftRadius = 8;
-            _contentScroll.style.borderTopRightRadius = 8;
-            _contentScroll.style.borderBottomLeftRadius = 8;
-            _contentScroll.style.borderBottomRightRadius = 8;
+            GallerySkin.Card(_contentScroll);
+            GallerySkin.Font(_contentScroll);
+            GallerySkin.Font(_contentScroll);
+            GallerySkin.Font(_contentScroll);
+            GallerySkin.Font(_contentScroll);
             _contentScroll.style.paddingLeft = 12;
             _contentScroll.style.paddingRight = 12;
             _contentScroll.style.paddingTop = 10;
@@ -380,11 +382,12 @@ namespace ScaryParty.UI.Piaria.Presenters
             btn.style.marginRight = 6;
             btn.style.fontSize = 14;
             btn.style.unityFontStyleAndWeight = FontStyle.Bold;
-            btn.style.color = Color.white;
-            btn.style.borderTopLeftRadius = 6;
-            btn.style.borderTopRightRadius = 6;
-            btn.style.borderBottomLeftRadius = 6;
-            btn.style.borderBottomRightRadius = 6;
+            GallerySkin.Text(btn, Color.white, true);
+            GallerySkin.Font(btn, true);
+            GallerySkin.Font(btn, true);
+            GallerySkin.Font(btn, true);
+            GallerySkin.Font(btn, true);
+            GallerySkin.Button(btn, new Color(0.45f, 0.32f, 0.22f));
             parent.Add(btn);
             return btn;
         }
@@ -400,9 +403,7 @@ namespace ScaryParty.UI.Piaria.Presenters
         private static void ApplyTabColor(Button btn, bool active)
         {
             if (btn == null) return;
-            btn.style.backgroundColor = active
-                ? new Color(0.82f, 0.50f, 0.15f)
-                : new Color(0.20f, 0.22f, 0.28f);
+            GallerySkin.Tab(btn, active);
         }
 
         private void RefreshCurrentTab()
@@ -472,7 +473,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 var header = new Label($"Pedido #{ord.OrderId} [{channel}] → {dest} | Prazo: {secLeft}s | Etapa: {stageText} | Resp.: {ownerText}");
                 header.style.fontSize = 14;
                 header.style.unityFontStyleAndWeight = FontStyle.Bold;
-                header.style.color = new Color(0.98f, 0.88f, 0.45f);
+                GallerySkin.Text(header, new Color(0.98f, 0.88f, 0.45f), true);
                 header.style.marginBottom = 4;
                 row.Add(header);
 
@@ -494,7 +495,7 @@ namespace ScaryParty.UI.Piaria.Presenters
 
                 var linesLbl = new Label(linesSb.ToString().TrimEnd());
                 linesLbl.style.fontSize = 13;
-                linesLbl.style.color = new Color(0.90f, 0.92f, 0.95f);
+                GallerySkin.Text(linesLbl, new Color(0.90f, 0.92f, 0.95f));
                 linesLbl.style.whiteSpace = WhiteSpace.Normal;
                 linesLbl.style.marginBottom = 6;
                 row.Add(linesLbl);
@@ -513,8 +514,8 @@ namespace ScaryParty.UI.Piaria.Presenters
                 };
                 claimBtn.style.height = 30;
                 claimBtn.style.marginRight = 8;
-                claimBtn.style.backgroundColor = claimedByMe ? new Color(0.65f, 0.42f, 0.16f) : new Color(0.18f, 0.46f, 0.72f);
-                claimBtn.style.color = Color.white;
+                GallerySkin.Button(claimBtn, claimedByMe ? new Color(0.65f, 0.42f, 0.16f) : new Color(0.18f, 0.46f, 0.72f));
+                GallerySkin.Text(claimBtn, Color.white, true);
                 btnRow.Add(claimBtn);
 
                 var cancelBtn = new Button(() =>
@@ -525,8 +526,8 @@ namespace ScaryParty.UI.Piaria.Presenters
                     text = "Cancelar Pedido"
                 };
                 cancelBtn.style.height = 30;
-                cancelBtn.style.backgroundColor = new Color(0.62f, 0.22f, 0.22f);
-                cancelBtn.style.color = Color.white;
+                GallerySkin.Button(cancelBtn, new Color(0.62f, 0.22f, 0.22f));
+                GallerySkin.Text(cancelBtn, Color.white, true);
                 btnRow.Add(cancelBtn);
 
                 row.Add(btnRow);
@@ -573,7 +574,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                     string tag = slot.Quantity <= 0 ? "[ESGOTADO]" : (slot.Quantity <= 3 ? "[CRÍTICO]" : "[OK]");
                     var lbl = new Label($"• {ingName} (Armazém #{slot.StorageId}): {slot.Quantity}/{slot.MaxCapacity} {tag}");
                     lbl.style.fontSize = 13;
-                    lbl.style.color = slot.Quantity <= 3 ? new Color(0.95f, 0.45f, 0.40f) : new Color(0.84f, 0.92f, 0.86f);
+                    GallerySkin.Text(lbl, slot.Quantity <= 3 ? new Color(0.95f, 0.45f, 0.40f) : new Color(0.84f, 0.92f, 0.86f));
                     lbl.style.marginBottom = 3;
                     _contentScroll.Add(lbl);
                 }
@@ -602,7 +603,7 @@ namespace ScaryParty.UI.Piaria.Presenters
 
                     var info = new Label($"{supName} | +{sup.UnitsPerPack} un. | ETA ~{etaSec}s | R$ {sup.PackPrice}");
                     info.style.fontSize = 14;
-                    info.style.color = affordable ? Color.white : new Color(0.92f, 0.58f, 0.58f);
+                    GallerySkin.Text(info, affordable ? Color.white : new Color(0.92f, 0.58f, 0.58f));
                     row.Add(info);
 
                     int capturedSupId = sup.Id;
@@ -615,8 +616,8 @@ namespace ScaryParty.UI.Piaria.Presenters
                     };
                     orderBtn.SetEnabled(affordable);
                     orderBtn.style.height = 32;
-                    orderBtn.style.backgroundColor = affordable ? new Color(0.18f, 0.56f, 0.34f) : new Color(0.40f, 0.24f, 0.24f);
-                    orderBtn.style.color = Color.white;
+                    GallerySkin.Button(orderBtn, affordable ? new Color(0.18f, 0.56f, 0.34f) : new Color(0.40f, 0.24f, 0.24f));
+                    GallerySkin.Text(orderBtn, Color.white, true);
                     row.Add(orderBtn);
                     _contentScroll.Add(row);
                 }
@@ -647,7 +648,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                     string sum = so.Summary.Length > 0 ? so.Summary.ToString() : $"Ingrediente #{so.PrimaryIngredientDefId} (+{so.TotalOrderedUnits}un)";
                     var lbl = new Label($"• Encomenda #{so.SupplyOrderId} — {sum} | R$ {so.TotalCost} | {desc}");
                     lbl.style.fontSize = 13;
-                    lbl.style.color = st == SupplyOrderLifecycle.Unloaded ? new Color(0.55f, 0.85f, 0.60f) : new Color(0.95f, 0.85f, 0.45f);
+                    GallerySkin.Text(lbl, st == SupplyOrderLifecycle.Unloaded ? new Color(0.55f, 0.85f, 0.60f) : new Color(0.95f, 0.85f, 0.45f));
                     lbl.style.marginBottom = 3;
                     _contentScroll.Add(lbl);
                 }
@@ -671,7 +672,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             else
             {
                 var infoLbl = new Label("Catalogo de ofertas da loja aguardando replicacao do servidor.");
-                infoLbl.style.color = new Color(0.85f, 0.72f, 0.45f);
+                GallerySkin.Text(infoLbl, new Color(0.85f, 0.72f, 0.45f));
                 _contentScroll.Add(infoLbl);
             }
         }
@@ -696,12 +697,12 @@ namespace ScaryParty.UI.Piaria.Presenters
             var tLbl = new Label($"{offer.DisplayName} {stackLabel} — R$ {offer.EffectiveCost}");
             tLbl.style.fontSize = 14;
             tLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
-            tLbl.style.color = maxed ? new Color(0.55f, 0.90f, 0.58f) : Color.white;
+            GallerySkin.Text(tLbl, maxed ? new Color(0.55f, 0.90f, 0.58f) : Color.white);
             textCol.Add(tLbl);
 
             var dLbl = new Label(offer.Description.ToString());
             dLbl.style.fontSize = 12;
-            dLbl.style.color = new Color(0.76f, 0.80f, 0.86f);
+            GallerySkin.Text(dLbl, new Color(0.76f, 0.80f, 0.86f));
             dLbl.style.whiteSpace = WhiteSpace.Normal;
             textCol.Add(dLbl);
 
@@ -709,7 +710,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             {
                 var lockLbl = new Label(offer.LockReason.ToString());
                 lockLbl.style.fontSize = 11;
-                lockLbl.style.color = new Color(0.92f, 0.56f, 0.48f);
+                GallerySkin.Text(lockLbl, new Color(0.92f, 0.56f, 0.48f));
                 textCol.Add(lockLbl);
             }
             row.Add(textCol);
@@ -742,10 +743,10 @@ namespace ScaryParty.UI.Piaria.Presenters
             buyBtn.SetEnabled(effectiveCanBuy);
             buyBtn.style.height = 34;
             buyBtn.style.minWidth = 150;
-            buyBtn.style.backgroundColor = maxed
+            GallerySkin.Button(buyBtn, maxed
                 ? new Color(0.24f, 0.42f, 0.28f)
-                : (canBuy ? new Color(0.20f, 0.52f, 0.72f) : new Color(0.45f, 0.22f, 0.22f));
-            buyBtn.style.color = Color.white;
+                : (canBuy ? new Color(0.20f, 0.52f, 0.72f) : new Color(0.45f, 0.22f, 0.22f)));
+            GallerySkin.Text(buyBtn, Color.white, true);
             row.Add(buyBtn);
 
             _contentScroll.Add(row);
@@ -851,8 +852,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             hireCashierBtn.style.flexGrow = 1;
             hireCashierBtn.style.height = 38;
             hireCashierBtn.style.marginRight = 8;
-            hireCashierBtn.style.backgroundColor = canHireCashier ? new Color(0.20f, 0.52f, 0.34f) : new Color(0.42f, 0.22f, 0.22f);
-            hireCashierBtn.style.color = Color.white;
+            GallerySkin.Button(hireCashierBtn, canHireCashier ? new Color(0.20f, 0.52f, 0.34f) : new Color(0.42f, 0.22f, 0.22f));
+            GallerySkin.Text(hireCashierBtn, Color.white, true);
             hireRow.Add(hireCashierBtn);
 
             var hirePizzaioloBtn = new Button(() =>
@@ -884,8 +885,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             hirePizzaioloBtn.SetEnabled(canHirePizzaiolo);
             hirePizzaioloBtn.style.flexGrow = 1;
             hirePizzaioloBtn.style.height = 38;
-            hirePizzaioloBtn.style.backgroundColor = canHirePizzaiolo ? new Color(0.20f, 0.52f, 0.34f) : new Color(0.42f, 0.22f, 0.22f);
-            hirePizzaioloBtn.style.color = Color.white;
+            GallerySkin.Button(hirePizzaioloBtn, canHirePizzaiolo ? new Color(0.20f, 0.52f, 0.34f) : new Color(0.42f, 0.22f, 0.22f));
+            GallerySkin.Text(hirePizzaioloBtn, Color.white, true);
             hireRow.Add(hirePizzaioloBtn);
             _contentScroll.Add(hireRow);
 
@@ -929,7 +930,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                     $"{roleName} #{emp.EmployeeId} (Nv.{emp.Level}) — {lifeState}\n" +
                     $"Tarefa: {taskDesc} | Estado: {blockDesc} | Erro: {emp.SkillErrorPercent}%");
                 infoLbl.style.fontSize = 13;
-                infoLbl.style.color = emp.IsAlive ? Color.white : new Color(0.95f, 0.52f, 0.52f);
+                GallerySkin.Text(infoLbl, emp.IsAlive ? Color.white : new Color(0.95f, 0.52f, 0.52f));
                 infoLbl.style.whiteSpace = WhiteSpace.Normal;
                 row.Add(infoLbl);
 
@@ -949,8 +950,8 @@ namespace ScaryParty.UI.Piaria.Presenters
                 upgBtn.SetEnabled(canUpgrade);
                 upgBtn.style.height = 32;
                 upgBtn.style.minWidth = 140;
-                upgBtn.style.backgroundColor = canUpgrade ? new Color(0.24f, 0.44f, 0.68f) : new Color(0.40f, 0.24f, 0.24f);
-                upgBtn.style.color = Color.white;
+                GallerySkin.Button(upgBtn, canUpgrade ? new Color(0.24f, 0.44f, 0.68f) : new Color(0.40f, 0.24f, 0.24f));
+                GallerySkin.Text(upgBtn, Color.white, true);
                 row.Add(upgBtn);
 
                 _contentScroll.Add(row);
@@ -975,7 +976,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             var lbl = new Label(text);
             lbl.style.fontSize = 15;
             lbl.style.unityFontStyleAndWeight = FontStyle.Bold;
-            lbl.style.color = new Color(0.96f, 0.80f, 0.36f);
+            GallerySkin.Text(lbl, new Color(0.96f, 0.80f, 0.36f));
             lbl.style.marginTop = 8;
             lbl.style.marginBottom = 6;
             return lbl;
@@ -984,11 +985,11 @@ namespace ScaryParty.UI.Piaria.Presenters
         private static VisualElement CreateCardRow()
         {
             var row = new VisualElement();
-            row.style.backgroundColor = new Color(0.15f, 0.17f, 0.22f, 0.96f);
-            row.style.borderTopLeftRadius = 6;
-            row.style.borderTopRightRadius = 6;
-            row.style.borderBottomLeftRadius = 6;
-            row.style.borderBottomRightRadius = 6;
+            GallerySkin.Card(row);
+            GallerySkin.Font(row);
+            GallerySkin.Font(row);
+            GallerySkin.Font(row);
+            GallerySkin.Font(row);
             row.style.paddingLeft = 12;
             row.style.paddingRight = 12;
             row.style.paddingTop = 8;
@@ -1001,7 +1002,7 @@ namespace ScaryParty.UI.Piaria.Presenters
         {
             var lbl = new Label(text);
             lbl.style.fontSize = 14;
-            lbl.style.color = new Color(0.75f, 0.78f, 0.84f);
+            GallerySkin.Text(lbl, new Color(0.75f, 0.78f, 0.84f));
             lbl.style.unityTextAlign = TextAnchor.MiddleCenter;
             lbl.style.marginTop = 10;
             lbl.style.marginBottom = 10;

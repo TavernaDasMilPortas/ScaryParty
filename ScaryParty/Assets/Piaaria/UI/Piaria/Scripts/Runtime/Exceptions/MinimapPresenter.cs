@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -677,18 +678,14 @@ namespace ScaryParty.UI.Piaria.Exceptions
                     ? new Color(0.55f, 0.92f, 1f)
                     : new Color(0.95f, 0.92f, 0.85f);
 
-            entry.Root.style.backgroundColor = hasCargo
-                ? new Color(0.18f, 0.14f, 0.04f, 0.95f)
-                : isHovered
-                    ? new Color(0.1f, 0.22f, 0.26f, 0.96f)
-                    : new Color(0.12f, 0.16f, 0.15f, 0.88f);
+            GallerySkin.Card(entry.Root, hasCargo);
 
             entry.Root.style.borderTopColor = accent;
             entry.Root.style.borderBottomColor = accent;
             entry.Root.style.borderLeftColor = accent;
             entry.Root.style.borderRightColor = accent;
 
-            entry.Text.style.color = accent;
+            GallerySkin.Text(entry.Text, accent);
             if (entry.Text.text != text) entry.Text.text = text;
             entry.Text.style.display = showLabel ? DisplayStyle.Flex : DisplayStyle.None;
 
@@ -703,17 +700,17 @@ namespace ScaryParty.UI.Piaria.Exceptions
             {
                 var label = new Label { pickingMode = PickingMode.Ignore };
                 label.style.position = Position.Absolute;
-                label.style.backgroundColor = new Color(.12f, .16f, .15f, .9f);
+                GallerySkin.Card(label);
                 label.style.fontSize = 12;
                 label.style.unityFontStyleAndWeight = FontStyle.Bold;
                 label.style.paddingLeft = 5;
                 label.style.paddingRight = 5;
                 label.style.paddingTop = 2;
                 label.style.paddingBottom = 2;
-                label.style.borderTopLeftRadius = 4;
-                label.style.borderTopRightRadius = 4;
-                label.style.borderBottomLeftRadius = 4;
-                label.style.borderBottomRightRadius = 4;
+                GallerySkin.Font(label);
+                GallerySkin.Font(label);
+                GallerySkin.Font(label);
+                GallerySkin.Font(label);
                 label.style.translate = new Translate(new Length(-50, LengthUnit.Percent), new Length(-50, LengthUnit.Percent));
                 _markers.Add(label);
                 entry = new MarkerEntry { Root = label, Text = label };
@@ -725,7 +722,7 @@ namespace ScaryParty.UI.Piaria.Exceptions
             if (outOfBounds) return;
             entry.Root.style.left = pos.x;
             entry.Root.style.top = pos.y;
-            entry.Text.style.color = color;
+            GallerySkin.Text(entry.Text, color);
             if (entry.Text.text != text) entry.Text.text = text;
             entry.Root.BringToFront();
         }
@@ -784,12 +781,12 @@ namespace ScaryParty.UI.Piaria.Exceptions
             btn.style.paddingLeft = 8;
             btn.style.paddingRight = 8;
             btn.style.fontSize = 11;
-            btn.style.backgroundColor = new Color(0.12f, 0.14f, 0.18f, 0.92f);
+            GallerySkin.Button(btn, new Color(0.25f, 0.45f, 0.65f));
             btn.style.color = Color.white;
-            btn.style.borderTopLeftRadius = 4;
-            btn.style.borderTopRightRadius = 4;
-            btn.style.borderBottomLeftRadius = 4;
-            btn.style.borderBottomRightRadius = 4;
+            GallerySkin.Font(btn);
+            GallerySkin.Font(btn);
+            GallerySkin.Font(btn);
+            GallerySkin.Font(btn);
             _fullscreenControls.Add(btn);
         }
 
