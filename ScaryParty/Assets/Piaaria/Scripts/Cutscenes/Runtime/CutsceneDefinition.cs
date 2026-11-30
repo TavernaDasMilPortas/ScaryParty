@@ -40,5 +40,7 @@ namespace ScaryParty.Cutscenes
         public float fadeOutDuration = 0.35f;
         public bool disableGameplay3DRenderingWhenOpaque = true;
         public bool useUnscaledTime = true;
+        [Tooltip("Synchronize Timeline playback with the audio DSP clock (recommended when the timeline has an AudioTrack).")]
+        public bool syncWithDspClock = true;
     }
 }

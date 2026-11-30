@@ -170,6 +170,7 @@ public class LobbyUIController : MonoBehaviour
         if (LobbyManager.PlayerData != null)
         {
             LobbyManager.PlayerData.PlayerColor = color;
+            LobbyManager.PlayerData.Save();
         }
     }
 

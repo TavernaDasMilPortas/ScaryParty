@@ -255,10 +255,11 @@ namespace ScaryParty.Cutscenes
             AllocateRenderTexture(def);
             // Impede auto-play (PlayOnAwake) e vazamento para tela principal durante preload
             _activeStage.director.Stop();
-            _activeStage.director.timeUpdateMode = def.useUnscaledTime
-                ? DirectorUpdateMode.UnscaledGameTime
-                : DirectorUpdateMode.GameTime;
+            _activeStage.director.timeUpdateMode = def.syncWithDspClock
+                ? DirectorUpdateMode.DSPClock
+                : (def.useUnscaledTime ? DirectorUpdateMode.UnscaledGameTime : DirectorUpdateMode.GameTime);
             _activeStage.director.time = 0.0;
+            _activeStage.ApplyRuntimeVisualOverrides();
             _activeStage.director.Evaluate();
             _activeStage.outputCamera.targetTexture = _renderTexture;
             _activeStage.outputCamera.enabled = false;
