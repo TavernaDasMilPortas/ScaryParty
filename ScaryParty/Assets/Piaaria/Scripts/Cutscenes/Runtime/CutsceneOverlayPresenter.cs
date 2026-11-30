@@ -1,4 +1,3 @@
-using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -129,21 +128,33 @@ namespace ScaryParty.Cutscenes
             _skipButton.style.paddingBottom = 10;
             _skipButton.style.fontSize = 18;
             _skipButton.style.unityFontStyleAndWeight = FontStyle.Bold;
-            GallerySkin.Text(_skipButton, new Color(1f, 0.96f, 0.88f, 0.95f), true);
-            GallerySkin.Button(_skipButton, new Color(0.08f, 0.06f, 0.05f, 0.78f));
+            _skipButton.style.color = new Color32(255, 239, 215, 255);
+            var skipSprite = Resources.Load<Sprite>("NightIntermissionArt/Orange");
+            _skipButton.style.backgroundColor = new Color32(210, 105, 42, 255);
+            if (skipSprite != null)
+            {
+                _skipButton.style.backgroundImage = new StyleBackground(skipSprite);
+                _skipButton.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+                _skipButton.style.backgroundColor = Color.clear;
+                _skipButton.style.unitySliceLeft = 18;
+                _skipButton.style.unitySliceRight = 18;
+                _skipButton.style.unitySliceTop = 18;
+                _skipButton.style.unitySliceBottom = 18;
+            }
             var borderColor = new Color(0.98f, 0.78f, 0.28f, 0.75f);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
-            GallerySkin.Font(_skipButton, true);
+
+
+
+
+
+
+
+
+
+
+
+
+            _skipButton.style.borderTopWidth = _skipButton.style.borderBottomWidth = _skipButton.style.borderLeftWidth = _skipButton.style.borderRightWidth = 0;
             _root.Add(_skipButton);
 
             docRoot.Add(_root);

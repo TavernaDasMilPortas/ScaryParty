@@ -273,6 +273,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _isOpen = true;
             _overlay.style.display = DisplayStyle.Flex;
             GallerySkin.Open(_card);
+            if (isSuccess) ScaryParty.UI.Piaria.Core.UIFeedbackService.Instance?.PlaySuccess(_titleLabel);
+            else ScaryParty.UI.Piaria.Core.UIFeedbackService.Instance?.PlayError(_titleLabel);
             if (!_hasModalLock)
             {
                 _hasModalLock = true;

@@ -282,25 +282,25 @@ namespace ScaryParty.Pizzeria.Presentation
                 string compStr = PizzaOrderFormatter.FormatItemCompositionSummary(item.IngredientMask, item.IngredientCount);
 
                 bool isMatch = item.LabelDestinationId == _currentAddressId;
-                if (isMatch)
-                {
-                    // Gallery V2: borderLeftWidth is supplied by the shared art.
-                    GallerySkin.Font(row);
-                    // Gallery V2: borderLeftColor is supplied by the shared art.
-                    GallerySkin.Font(row);
-                }
+                if (isMatch) GallerySkin.Card(row, true);
 
                 var labelBox = new Label($"📦 {locStr} | {labelStr} — {compStr}");
                 GallerySkin.Text(labelBox, isMatch ? new Color(0.4f, 0.9f, 0.4f) : Color.white);
                 labelBox.style.fontSize = 16;
+                labelBox.style.whiteSpace = WhiteSpace.Normal;
+                labelBox.style.flexShrink = 1;
                 row.Add(labelBox);
 
                 var toggle = new Toggle();
                 toggle.style.scale = new Scale(new Vector2(1.2f, 1.2f));
                 toggle.value = _selectedItemIds.Contains(item.ItemId);
+                GallerySkin.Check(toggle, toggle.value);
+                GallerySkin.Card(row, toggle.value);
                 ulong itemId = item.ItemId;
                 toggle.RegisterValueChangedCallback(evt =>
                 {
+                    GallerySkin.Check(toggle, evt.newValue);
+                    GallerySkin.Card(row, evt.newValue);
                     if (evt.newValue) _selectedItemIds.Add(itemId);
                     else _selectedItemIds.Remove(itemId);
                     UpdateConfirmButton();

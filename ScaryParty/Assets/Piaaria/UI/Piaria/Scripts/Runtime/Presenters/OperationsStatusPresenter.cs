@@ -1,3 +1,5 @@
+using UnityEngine;
+using ScaryParty.UI.Piaria.Core;
 using System.Text;
 using Unity.Netcode;
 using UnityEngine.UIElements;
@@ -11,6 +13,8 @@ namespace ScaryParty.UI.Piaria.Presenters
     public sealed class OperationsStatusPresenter
     {
         private readonly Label _nightGoal;
+        private readonly VisualElement _goalFill;
+        private readonly VisualElement _repFill;
         private readonly Label _repOrders;
         private readonly Label _effectsUpgrades;
         private readonly Label _onlineTeam;
@@ -21,6 +25,18 @@ namespace ScaryParty.UI.Piaria.Presenters
             _repOrders = root.Q<Label>("ops-reputation-orders");
             _effectsUpgrades = root.Q<Label>("ops-effects-upgrades");
             _onlineTeam = root.Q<Label>("ops-online-team");
+            _goalFill = root.Q<VisualElement>("ops-goal-fill");
+            _repFill = root.Q<VisualElement>("ops-rep-fill");
+            PiariaGallerySkin.Track(root.Q<VisualElement>("ops-goal-track"));
+            PiariaGallerySkin.Track(root.Q<VisualElement>("ops-rep-track"));
+        }
+
+        private static void SetBar(VisualElement fill, float ratio)
+        {
+            if (fill == null) return;
+            ratio = Mathf.Clamp01(ratio);
+            fill.style.width = Length.Percent(ratio * 100f);
+            PiariaGallerySkin.Fill(fill, ratio < .3f ? Color.red : ratio < .6f ? new Color(1f, .55f, .1f) : Color.green);
         }
 
         public void Bind(PizzeriaNetworkState net)
@@ -30,6 +46,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             var night = net.NightState.Value;
             var run = net.RunState.Value;
             int budget = net.RestaurantBudget.Value;
+            SetBar(_goalFill, night.RevenueGoal > 0 ? (float)night.EarnedRevenue / night.RevenueGoal : 0f);
+            SetBar(_repFill, (float)night.Reputation / 100f);
 
             if (_nightGoal != null)
             {

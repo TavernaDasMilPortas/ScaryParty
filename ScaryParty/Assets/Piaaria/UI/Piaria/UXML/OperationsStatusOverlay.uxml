@@ -8,10 +8,12 @@
                 <ui:VisualElement class="ops-block">
                     <ui:Label text="NOITE &amp; META" class="ops-block-title" />
                     <ui:Label name="ops-night-goal" text="-" class="ops-block-body" />
+                    <ui:VisualElement name="ops-goal-track" class="ops-progress-track"><ui:VisualElement name="ops-goal-fill" class="ops-progress-fill" /></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="ops-block">
                     <ui:Label text="REPUTAÇÃO &amp; OPERAÇÃO" class="ops-block-title" />
                     <ui:Label name="ops-reputation-orders" text="-" class="ops-block-body" />
+                    <ui:VisualElement name="ops-rep-track" class="ops-progress-track"><ui:VisualElement name="ops-rep-fill" class="ops-progress-fill" /></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="ops-block">
                     <ui:Label text="EFEITOS &amp; UPGRADES" class="ops-block-title" />

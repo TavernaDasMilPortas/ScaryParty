@@ -269,6 +269,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
             _isOpen = true;
             _overlay.style.display = DisplayStyle.Flex;
+            GallerySkin.Open(_card);
             if (!_hasLock)
             {
                 GameplayInputGate.PushLock();

@@ -17,7 +17,7 @@ namespace ScaryParty.UI.Piaria.Core
         private static readonly Color OrangeInk = new Color32(135, 65, 23, 255);
         private static readonly Color BlueInk = new Color32(32, 82, 120, 255);
 
-        private static Sprite Load(string name)
+        public static Sprite Load(string name)
         {
             if (!Sprites.TryGetValue(name, out var sprite) || sprite == null)
             {
@@ -47,7 +47,7 @@ namespace ScaryParty.UI.Piaria.Core
         {
             if (element == null) return;
             var catalog = PiariaUIAssetCatalog.Instance;
-            var font = title ? catalog?.fontCastleChunk : catalog?.fontMunstar;
+            var font = title ? catalog?.fontCastleChunk : (catalog?.fontMunstar ?? catalog?.fontLostTumbler);
             if (font != null) element.style.unityFont = font;
         }
 
@@ -75,9 +75,8 @@ namespace ScaryParty.UI.Piaria.Core
         {
             if (element == null) return;
             element.style.backgroundColor = new Color32(249, 210, 176, 255);
-            ArtOn(element, Load("Ticket"), 18, Color.white);
+            ArtOn(element, Load("GalleryPanel") ?? Load("Ticket"), 18, Color.white);
             element.style.color = DarkInk;
-            if (!compact) element.style.overflow = Overflow.Hidden;
             Font(element);
         }
 
@@ -85,7 +84,7 @@ namespace ScaryParty.UI.Piaria.Core
         {
             if (element == null) return;
             element.style.backgroundColor = new Color32(249, 210, 176, 255);
-            ArtOn(element, Load("Ticket"), 18, selected ? new Color32(255, 205, 126, 255) : Color.white);
+            ArtOn(element, Load(selected ? "GallerySelected" : "GalleryCard") ?? Load("Ticket"), 18, Color.white);
             element.style.color = DarkInk;
             Font(element);
         }
@@ -109,8 +108,8 @@ namespace ScaryParty.UI.Piaria.Core
             if (!element.ClassListContains("gallery-feedback-bound"))
             {
                 element.AddToClassList("gallery-feedback-bound");
-                UIToolkitTweenService.BindInteractiveFeedback(element, 1.025f, .97f);
-                if (element is Button button) UIFeedbackService.Instance?.BindButton(button);
+                if (element is Button button && UIFeedbackService.Instance != null) UIFeedbackService.Instance.BindButton(button);
+                else UIToolkitTweenService.BindInteractiveFeedback(element, 1.025f, .97f);
             }
         }
 
@@ -134,8 +133,24 @@ namespace ScaryParty.UI.Piaria.Core
         {
             if (element == null) return;
             element.style.backgroundColor = color;
-            var sprite = PiariaUIAssetCatalog.Instance?.progressBarFill;
-            if (sprite != null) ArtOn(element, sprite, 0, color);
+            var sprite = ProgressSprite(color);
+            if (sprite != null) ArtOn(element, sprite, 0, Color.white);
+        }
+
+        public static Sprite ProgressSprite(Color color)
+        {
+            string name = color.g > color.r * 1.08f && color.g > color.b * 1.08f ? "GalleryFillGreen"
+                : color.b > color.r * 1.1f && color.b > color.g * 1.04f ? "GalleryFillBlue"
+                : color.r > color.g * 1.45f ? "GalleryFillRed" : "GalleryFillOrange";
+            return Load(name);
+        }
+
+        public static void Check(Toggle toggle, bool value)
+        {
+            if (toggle == null) return;
+            var check = toggle.Q<VisualElement>(className: "unity-toggle__checkmark");
+            if (check != null)
+                ArtOn(check, Load(value ? "Green" : "GalleryCard"), 8, Color.white);
         }
 
         public static void Open(VisualElement element)
