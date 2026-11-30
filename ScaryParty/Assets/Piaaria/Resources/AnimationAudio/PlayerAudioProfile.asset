@@ -30,7 +30,7 @@ MonoBehaviour:
     sounds:
     - {fileID: 8300000, guid: 260d6fbefbe86324fa05ec939318aa94, type: 3}
     - {fileID: 8300000, guid: 4430d7a62fa4ec0459ad55f2fb773906, type: 3}
-    volume: 0.257
+    volume: 0.0662
     volumeVariation: 0.0832
     pitch: 0.915
     pitchVariation: 0.05
@@ -48,7 +48,7 @@ MonoBehaviour:
     sounds:
     - {fileID: 8300000, guid: 86e3b718cbb06974393280300f73268b, type: 3}
     - {fileID: 8300000, guid: 460c3340b83062946b6aae303bdf2fbb, type: 3}
-    volume: 0.3807
+    volume: 0.0599
     volumeVariation: 0.0589
     pitch: 0.907
     pitchVariation: 0.05
@@ -84,7 +84,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 4430d7a62fa4ec0459ad55f2fb773906, type: 3}
     - {fileID: 8300000, guid: f3f7f4b1646043d4781a8954610844c6, type: 3}
     - {fileID: 8300000, guid: 774ddae4a09a8cb44b23a8fbc27b0673, type: 3}
-    volume: 0.3522
+    volume: 0.0668
     volumeVariation: 0
     pitch: 0.912
     pitchVariation: 0.0676
@@ -103,7 +103,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: abf683304c096044eb9bc8fa49ad3144, type: 3}
     - {fileID: 8300000, guid: 2f7ff48d4cefc4b49a077e75f418d8ec, type: 3}
     - {fileID: 8300000, guid: 260d6fbefbe86324fa05ec939318aa94, type: 3}
-    volume: 0.3493
+    volume: 0.0569
     volumeVariation: 0.0096
     pitch: 0.967
     pitchVariation: 0.05
@@ -136,11 +136,13 @@ MonoBehaviour:
     enabled: 1
     category: 4
     sounds:
-    - {fileID: 8300000, guid: 393d80d1afe88ea4da985be904616972, type: 3}
-    volume: 0.8
-    volumeVariation: 0
-    pitch: 1
-    pitchVariation: 0.05
+    - {fileID: 8300000, guid: c5f4bba072cc8134086cd52a661d3cca, type: 3}
+    - {fileID: 8300000, guid: ab2c8411fb1f4db498399d9d08afc689, type: 3}
+    - {fileID: 8300000, guid: 88af80bb0379e224aad891b24c7c3496, type: 3}
+    volume: 0.4848
+    volumeVariation: 0.0839
+    pitch: 0.923
+    pitchVariation: 0.069
     probability: 1
     minimumInterval: 0.08
     priority: 128
