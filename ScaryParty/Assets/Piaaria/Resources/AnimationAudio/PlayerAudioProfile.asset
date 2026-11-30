@@ -29,6 +29,7 @@ MonoBehaviour:
     category: 0
     sounds:
     - {fileID: 8300000, guid: 260d6fbefbe86324fa05ec939318aa94, type: 3}
+    - {fileID: 8300000, guid: 4430d7a62fa4ec0459ad55f2fb773906, type: 3}
     volume: 0.257
     volumeVariation: 0.0832
     pitch: 0.915
@@ -46,9 +47,99 @@ MonoBehaviour:
     category: 0
     sounds:
     - {fileID: 8300000, guid: 86e3b718cbb06974393280300f73268b, type: 3}
+    - {fileID: 8300000, guid: 460c3340b83062946b6aae303bdf2fbb, type: 3}
     volume: 0.3807
     volumeVariation: 0.0589
     pitch: 0.907
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 128
+  - id: ecbd05ddd75345578a4955361e0ecb08
+    animation: {fileID: -623603649343465320, guid: 496c5796a4920b042aa3a4e00abc20b0, type: 3}
+    sourcePath: Assets/Piaaria/Art/Characters/Generated/Character_StandUp.fbx
+    authoredLength: 0.7916667
+    authoredFrameRate: 24
+    phase: 0.21052632
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: c19ef9fa9a2b43748b049d640c09ffd1, type: 3}
+    volume: 0.3337
+    volumeVariation: 0
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 128
+  - id: abdf8f0ed9d3497a84af8b668800aa1b
+    animation: {fileID: -623603649343465320, guid: 0a504dd8d9f50b74b959127cbcc176f3, type: 3}
+    sourcePath: Assets/Piaaria/Art/Characters/Generated/Character_Run.fbx
+    authoredLength: 0.4166667
+    authoredFrameRate: 24
+    phase: 0.5
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 4430d7a62fa4ec0459ad55f2fb773906, type: 3}
+    - {fileID: 8300000, guid: f3f7f4b1646043d4781a8954610844c6, type: 3}
+    - {fileID: 8300000, guid: 774ddae4a09a8cb44b23a8fbc27b0673, type: 3}
+    volume: 0.3522
+    volumeVariation: 0
+    pitch: 0.912
+    pitchVariation: 0.0676
+    probability: 1
+    minimumInterval: 0.08
+    priority: 128
+  - id: b694c5a05a564724b697c75a12e4f298
+    animation: {fileID: -623603649343465320, guid: 0a504dd8d9f50b74b959127cbcc176f3, type: 3}
+    sourcePath: Assets/Piaaria/Art/Characters/Generated/Character_Run.fbx
+    authoredLength: 0.4166667
+    authoredFrameRate: 24
+    phase: 0
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: abf683304c096044eb9bc8fa49ad3144, type: 3}
+    - {fileID: 8300000, guid: 2f7ff48d4cefc4b49a077e75f418d8ec, type: 3}
+    - {fileID: 8300000, guid: 260d6fbefbe86324fa05ec939318aa94, type: 3}
+    volume: 0.3493
+    volumeVariation: 0.0096
+    pitch: 0.967
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 128
+  - id: 3a06a96ff4444eaf99010a68a49fad04
+    animation: {fileID: -623603649343465320, guid: b5603d9e0cae7a042abd42d9830a0232, type: 3}
+    sourcePath: Assets/Piaaria/Art/Characters/Generated/Character_SitDown.fbx
+    authoredLength: 0.7916667
+    authoredFrameRate: 24
+    phase: 0.21052632
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: c19ef9fa9a2b43748b049d640c09ffd1, type: 3}
+    volume: 0.4507
+    volumeVariation: 0
+    pitch: 0.948
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 128
+  - id: ae705dd701b042049340f9fa7a134de5
+    animation: {fileID: -623603649343465320, guid: 90eabde17ffe94541ae38c09f74b09e9, type: 3}
+    sourcePath: Assets/Piaaria/Art/Characters/Generated/Character_Prepare.fbx
+    authoredLength: 0.4166667
+    authoredFrameRate: 24
+    phase: 0
+    enabled: 1
+    category: 4
+    sounds:
+    - {fileID: 8300000, guid: 393d80d1afe88ea4da985be904616972, type: 3}
+    volume: 0.8
+    volumeVariation: 0
+    pitch: 1
     pitchVariation: 0.05
     probability: 1
     minimumInterval: 0.08
