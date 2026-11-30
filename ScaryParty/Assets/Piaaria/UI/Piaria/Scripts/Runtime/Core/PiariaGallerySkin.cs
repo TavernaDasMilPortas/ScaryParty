@@ -19,7 +19,7 @@ namespace ScaryParty.UI.Piaria.Core
 
         public static Sprite Load(string name)
         {
-            if (!Sprites.TryGetValue(name, out var sprite) || sprite == null)
+            if (!Sprites.TryGetValue(name, out var sprite))
             {
                 sprite = Resources.Load<Sprite>(Art + name);
                 Sprites[name] = sprite;
@@ -83,6 +83,10 @@ namespace ScaryParty.UI.Piaria.Core
         public static void Card(VisualElement element, bool selected = false)
         {
             if (element == null) return;
+            string stateClass = selected ? "gallery-card-selected" : "gallery-card-normal";
+            if (element.ClassListContains(stateClass)) return;
+            element.EnableInClassList("gallery-card-selected", selected);
+            element.EnableInClassList("gallery-card-normal", !selected);
             element.style.backgroundColor = new Color32(249, 210, 176, 255);
             ArtOn(element, Load(selected ? "GallerySelected" : "GalleryCard") ?? Load("Ticket"), 18, Color.white);
             element.style.color = DarkInk;

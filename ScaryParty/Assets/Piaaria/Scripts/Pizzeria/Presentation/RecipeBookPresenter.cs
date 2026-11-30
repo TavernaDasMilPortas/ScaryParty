@@ -94,28 +94,6 @@ namespace ScaryParty.Pizzeria.Presentation
             }
             // Gallery V2: borderTopLeftRadius is supplied by the shared art.
             GallerySkin.Font(_card);
-            // Gallery V2: borderTopRightRadius is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderTopWidth is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderBottomWidth is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderLeftWidth is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderRightWidth is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderTopColor is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderBottomColor is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderLeftColor is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderRightColor is supplied by the shared art.
-            GallerySkin.Font(_card);
             _card.style.paddingTop = 22;
             _card.style.paddingBottom = 22;
             _card.style.paddingLeft = 26;
@@ -140,12 +118,6 @@ namespace ScaryParty.Pizzeria.Presentation
             _recipesScroll.style.marginBottom = 14;
             GallerySkin.Card(_recipesScroll);
             // Gallery V2: borderTopLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_recipesScroll);
-            // Gallery V2: borderTopRightRadius is supplied by the shared art.
-            GallerySkin.Font(_recipesScroll);
-            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_recipesScroll);
-            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
             GallerySkin.Font(_recipesScroll);
             _recipesScroll.style.paddingTop = 12;
             _recipesScroll.style.paddingBottom = 12;
@@ -200,12 +172,6 @@ namespace ScaryParty.Pizzeria.Presentation
             GallerySkin.Card(stepsBox);
             // Gallery V2: borderTopLeftRadius is supplied by the shared art.
             GallerySkin.Font(stepsBox);
-            // Gallery V2: borderTopRightRadius is supplied by the shared art.
-            GallerySkin.Font(stepsBox);
-            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
-            GallerySkin.Font(stepsBox);
-            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
-            GallerySkin.Font(stepsBox);
 
             var stepsTitle = new Label("🔥 RESUMO RÁPIDO DE COMANDOS:");
             stepsTitle.style.fontSize = 18;
@@ -238,12 +204,6 @@ namespace ScaryParty.Pizzeria.Presentation
             box.style.paddingRight = 12;
             GallerySkin.Card(box);
             // Gallery V2: borderTopLeftRadius is supplied by the shared art.
-            GallerySkin.Font(box);
-            // Gallery V2: borderTopRightRadius is supplied by the shared art.
-            GallerySkin.Font(box);
-            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
-            GallerySkin.Font(box);
-            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
             GallerySkin.Font(box);
 
             var title = new Label(name);

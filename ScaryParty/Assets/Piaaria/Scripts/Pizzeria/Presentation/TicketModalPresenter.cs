@@ -126,28 +126,6 @@ namespace ScaryParty.Pizzeria.Presentation
             }
             // Gallery V2: borderTopWidth is supplied by the shared art.
             GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderBottomWidth is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderLeftWidth is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderRightWidth is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderTopColor is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderBottomColor is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderLeftColor is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderRightColor is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderTopRightRadius is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
-            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
-            GallerySkin.Font(_sheetBox);
             _sheetBox.style.paddingLeft = 28;
             _sheetBox.style.paddingRight = 28;
             _sheetBox.style.paddingTop = 24;
@@ -372,12 +350,6 @@ namespace ScaryParty.Pizzeria.Presentation
             itemBox.style.paddingRight = 10;
             GallerySkin.Card(itemBox);
             // Gallery V2: borderTopLeftRadius is supplied by the shared art.
-            GallerySkin.Font(itemBox);
-            // Gallery V2: borderTopRightRadius is supplied by the shared art.
-            GallerySkin.Font(itemBox);
-            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
-            GallerySkin.Font(itemBox);
-            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
             GallerySkin.Font(itemBox);
 
             var nameLbl = new Label($"• {qty}x {shortTitle}");

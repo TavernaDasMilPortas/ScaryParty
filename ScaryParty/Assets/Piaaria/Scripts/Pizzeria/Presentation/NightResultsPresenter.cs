@@ -108,20 +108,6 @@ namespace ScaryParty.Pizzeria.Presentation
             GallerySkin.Panel(_card);
             // Gallery V2: borderTopWidth is supplied by the shared art.
             GallerySkin.Font(_card);
-            // Gallery V2: borderBottomWidth is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderLeftWidth is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderRightWidth is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderTopRightRadius is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_card);
-            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
-            GallerySkin.Font(_card);
             _card.style.paddingLeft = 28;
             _card.style.paddingRight = 28;
             _card.style.paddingTop = 26;
@@ -149,10 +135,6 @@ namespace ScaryParty.Pizzeria.Presentation
             GallerySkin.Font(_statsLabel);
             _card.Add(_statsLabel);
             // Gallery V2: borderTopRightRadius is supplied by the shared art.
-            GallerySkin.Font(_statsLabel);
-            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_statsLabel);
-            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
             GallerySkin.Font(_statsLabel);
             _statsLabel.style.paddingLeft = 16;
             _statsLabel.style.paddingRight = 16;
@@ -292,12 +274,6 @@ namespace ScaryParty.Pizzeria.Presentation
             if (_card != null)
             {
                 // Gallery V2: borderTopColor is supplied by the shared art.
-                GallerySkin.Font(_card);
-                // Gallery V2: borderBottomColor is supplied by the shared art.
-                GallerySkin.Font(_card);
-                // Gallery V2: borderLeftColor is supplied by the shared art.
-                GallerySkin.Font(_card);
-                // Gallery V2: borderRightColor is supplied by the shared art.
                 GallerySkin.Font(_card);
             }
 

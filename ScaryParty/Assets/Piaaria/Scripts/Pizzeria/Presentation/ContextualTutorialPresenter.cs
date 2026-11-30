@@ -126,28 +126,6 @@ namespace ScaryParty.Pizzeria.Presentation
             GallerySkin.Panel(_panel);
             // Gallery V2: borderTopWidth is supplied by the shared art.
             GallerySkin.Font(_panel);
-            // Gallery V2: borderBottomWidth is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderLeftWidth is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderRightWidth is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderTopColor is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderBottomColor is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderLeftColor is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderRightColor is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderTopRightRadius is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderBottomLeftRadius is supplied by the shared art.
-            GallerySkin.Font(_panel);
-            // Gallery V2: borderBottomRightRadius is supplied by the shared art.
-            GallerySkin.Font(_panel);
             _panel.style.paddingLeft = 12;
             _panel.style.paddingRight = 12;
             _panel.style.paddingTop = 10;
