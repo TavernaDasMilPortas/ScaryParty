@@ -104,7 +104,7 @@
 }
 
 /* Gallery V2: illustrated controls, original layout and state classes retained. */
-.storage-card, .storage-item-row, .storage-item-qty { background-image:url("../Resources/NightIntermissionArt/Ticket.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0; color:#35170d; }
+.storage-card, .storage-item-row, .storage-item-qty { background-image:url("../Resources/NightIntermissionArt/GalleryCard.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0; color:#35170d; }
 .storage-card .piaria-button { background-image:url("../Resources/NightIntermissionArt/Orange.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0;-unity-font-definition:url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); color:#fff3df; white-space:normal; min-height:38px;  }
 .storage-card .piaria-button-success { background-image:url("../Resources/NightIntermissionArt/Green.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0;-unity-font-definition:url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); color:#fff3df; white-space:normal; min-height:38px;  }
 .storage-card .piaria-button-secondary { background-image:url("../Resources/NightIntermissionArt/Blue.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0;-unity-font-definition:url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); color:#fff3df; white-space:normal; min-height:38px;  }
@@ -115,3 +115,7 @@
 .storage-card { max-width:94%; max-height:88%; padding:24px; }
 .storage-item-info { flex-grow:1; min-width:0; }
 .storage-item-name { white-space:normal; flex-shrink:1; }
+
+.storage-card { background-image:url("../Resources/NightIntermissionArt/GalleryPanel.png"); }
+
+.storage-card .btn-take-item:disabled { background-image:url("../Resources/NightIntermissionArt/GalleryDisabled.png"); color:#72543e; }
