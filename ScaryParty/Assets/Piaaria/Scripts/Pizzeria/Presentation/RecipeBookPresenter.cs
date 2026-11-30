@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -85,23 +86,14 @@ namespace ScaryParty.Pizzeria.Presentation
             _card.name = "RecipeBookCard";
             _card.style.width = 780;
             _card.style.maxHeight = 720;
-            _card.style.backgroundColor = new Color(0.96f, 0.94f, 0.88f, 1f);
+            GallerySkin.Panel(_card);
             if (ScaryParty.UI.Piaria.Core.PiariaUIAssetCatalog.Instance?.paperPanel3 != null)
             {
-                _card.style.backgroundImage = new StyleBackground(ScaryParty.UI.Piaria.Core.PiariaUIAssetCatalog.Instance.paperPanel3);
+                // Gallery V2: backgroundImage is supplied by the shared art.
+                GallerySkin.Font(_card);
             }
-            _card.style.borderTopLeftRadius = 14;
-            _card.style.borderTopRightRadius = 14;
-            _card.style.borderBottomLeftRadius = 14;
-            _card.style.borderBottomRightRadius = 14;
-            _card.style.borderTopWidth = 3;
-            _card.style.borderBottomWidth = 3;
-            _card.style.borderLeftWidth = 3;
-            _card.style.borderRightWidth = 3;
-            _card.style.borderTopColor = new Color(0.85f, 0.55f, 0.2f);
-            _card.style.borderBottomColor = new Color(0.85f, 0.55f, 0.2f);
-            _card.style.borderLeftColor = new Color(0.85f, 0.55f, 0.2f);
-            _card.style.borderRightColor = new Color(0.85f, 0.55f, 0.2f);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_card);
             _card.style.paddingTop = 22;
             _card.style.paddingBottom = 22;
             _card.style.paddingLeft = 26;
@@ -110,13 +102,13 @@ namespace ScaryParty.Pizzeria.Presentation
             _titleLabel = new Label("📖 GUIA DE MONTAGEM DE PIZZAS POR INGREDIENTES");
             _titleLabel.style.fontSize = 24;
             _titleLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _titleLabel.style.color = new Color(0.95f, 0.7f, 0.25f);
+            GallerySkin.Text(_titleLabel, new Color(0.95f, 0.7f, 0.25f), true);
             _titleLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
             _card.Add(_titleLabel);
 
             var guideHint = new Label("Aperte [H] ou [Esc] para fechar | Cada comanda pede uma combinação específica de ingredientes!");
             guideHint.style.fontSize = 16;
-            guideHint.style.color = new Color(0.8f, 0.8f, 0.8f);
+            GallerySkin.Text(guideHint, new Color(0.8f, 0.8f, 0.8f));
             guideHint.style.unityTextAlign = TextAnchor.MiddleCenter;
             guideHint.style.marginBottom = 16;
             _card.Add(guideHint);
@@ -124,11 +116,9 @@ namespace ScaryParty.Pizzeria.Presentation
             _recipesScroll = new ScrollView();
             _recipesScroll.style.height = 480;
             _recipesScroll.style.marginBottom = 14;
-            _recipesScroll.style.backgroundColor = new Color(0.08f, 0.07f, 0.06f, 0.85f);
-            _recipesScroll.style.borderTopLeftRadius = 10;
-            _recipesScroll.style.borderTopRightRadius = 10;
-            _recipesScroll.style.borderBottomLeftRadius = 10;
-            _recipesScroll.style.borderBottomRightRadius = 10;
+            GallerySkin.Card(_recipesScroll);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_recipesScroll);
             _recipesScroll.style.paddingTop = 12;
             _recipesScroll.style.paddingBottom = 12;
             _recipesScroll.style.paddingLeft = 16;
@@ -141,8 +131,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _closeBtn.text = "Fechar Guia [H / Esc]";
             _closeBtn.style.fontSize = 18;
             _closeBtn.style.height = 46;
-            _closeBtn.style.backgroundColor = new Color(0.4f, 0.25f, 0.15f);
-            _closeBtn.style.color = Color.white;
+            GallerySkin.Button(_closeBtn, new Color(0.4f, 0.25f, 0.15f));
+            GallerySkin.Text(_closeBtn, Color.white, true);
             _closeBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
             _card.Add(_closeBtn);
 
@@ -179,16 +169,14 @@ namespace ScaryParty.Pizzeria.Presentation
             stepsBox.style.paddingBottom = 14;
             stepsBox.style.paddingLeft = 14;
             stepsBox.style.paddingRight = 14;
-            stepsBox.style.backgroundColor = new Color(0.12f, 0.15f, 0.18f);
-            stepsBox.style.borderTopLeftRadius = 8;
-            stepsBox.style.borderTopRightRadius = 8;
-            stepsBox.style.borderBottomLeftRadius = 8;
-            stepsBox.style.borderBottomRightRadius = 8;
+            GallerySkin.Card(stepsBox);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(stepsBox);
 
             var stepsTitle = new Label("🔥 RESUMO RÁPIDO DE COMANDOS:");
             stepsTitle.style.fontSize = 18;
             stepsTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            stepsTitle.style.color = new Color(0.4f, 0.8f, 1f);
+            GallerySkin.Text(stepsTitle, new Color(0.4f, 0.8f, 1f), true);
             stepsTitle.style.marginBottom = 8;
             stepsBox.Add(stepsTitle);
 
@@ -200,7 +188,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 "• [E] na Mesa do Cliente: serve a pizza assada sem caixa para receber pagamento na hora.\n" +
                 "• [F] na Embalagem -> [E] na Expedição -> [B] Mochila: fluxo completo de Delivery.");
             stepsContent.style.fontSize = 16;
-            stepsContent.style.color = new Color(0.9f, 0.9f, 0.95f);
+            GallerySkin.Text(stepsContent, new Color(0.9f, 0.9f, 0.95f));
             stepsBox.Add(stepsContent);
 
             _recipesScroll.Add(stepsBox);
@@ -214,28 +202,27 @@ namespace ScaryParty.Pizzeria.Presentation
             box.style.paddingBottom = 10;
             box.style.paddingLeft = 12;
             box.style.paddingRight = 12;
-            box.style.backgroundColor = new Color(0.16f, 0.14f, 0.13f);
-            box.style.borderTopLeftRadius = 8;
-            box.style.borderTopRightRadius = 8;
-            box.style.borderBottomLeftRadius = 8;
-            box.style.borderBottomRightRadius = 8;
+            GallerySkin.Card(box);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(box);
 
             var title = new Label(name);
+            GallerySkin.Card(title, true);
             title.style.fontSize = 20;
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.color = headerColor;
+            GallerySkin.Text(title, headerColor, true);
             title.style.marginBottom = 6;
             box.Add(title);
 
             var ing = new Label(ingredients);
             ing.style.fontSize = 16;
-            ing.style.color = Color.white;
+            GallerySkin.Text(ing, Color.white);
             ing.style.marginBottom = 6;
             box.Add(ing);
 
             var det = new Label(details);
             det.style.fontSize = 15;
-            det.style.color = new Color(0.7f, 0.9f, 0.7f);
+            GallerySkin.Text(det, new Color(0.7f, 0.9f, 0.7f));
             box.Add(det);
 
             _recipesScroll.Add(box);
@@ -250,6 +237,7 @@ namespace ScaryParty.Pizzeria.Presentation
             if (_isOpen)
             {
                 _overlay.style.display = DisplayStyle.Flex;
+                GallerySkin.Open(_card);
                 if (!_hasModalLock)
                 {
                     _hasModalLock = true;

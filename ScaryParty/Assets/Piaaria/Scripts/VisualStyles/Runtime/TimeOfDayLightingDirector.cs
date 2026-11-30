@@ -16,6 +16,12 @@ namespace ScaryParty.Lighting
 
         [Header("Configuracao do Ciclo")]
         public TimeOfDayProfile profile;
+        [Header("Procedural Sky")]
+        public ProceduralSkyProfile proceduralSkyProfile;
+        [Tooltip("-1 uses replicated night. Local visual preview only.")]
+        [Range(-1,3)] public int previewSkyNight = -1;
+        private ProceduralSkyRuntime _proceduralSky;
+        public ProceduralSkyProfile ActiveSkyProfile => _proceduralSky?.ResolveProfile(proceduralSkyProfile);
         [Range(0f, 24f)] public float currentClockHours = 17f;
         [Tooltip("Velocidade em horas de jogo por minuto real (0 = congelado).")]
         public float gameHoursPerRealMinute = 0.75f;
@@ -71,6 +77,8 @@ namespace ScaryParty.Lighting
         private void OnDestroy()
         {
             RestoreBaselineIfCaptured();
+            _proceduralSky?.Dispose();
+            _proceduralSky = null;
             if (_runtimeSkyboxCopy != null)
             {
                 Destroy(_runtimeSkyboxCopy);
@@ -101,6 +109,19 @@ namespace ScaryParty.Lighting
             {
                 EvaluateAndApply(currentClockHours);
             }
+        }
+
+        private void LateUpdate()
+        {
+            if (!Application.isPlaying) return;
+            if (!IsActivelyControllingScene) { _proceduralSky?.Restore(); return; }
+            if (_proceduralSky == null) _proceduralSky = new ProceduralSkyRuntime();
+            _proceduralSky.Apply(proceduralSkyProfile, currentClockHours, previewSkyNight, Time.unscaledDeltaTime);
+        }
+
+        private void OnDisable()
+        {
+            _proceduralSky?.Restore();
         }
 
         public void ConfigureFromRuntimeConfig(bool enableCycle, float startHour, bool lockedForTests)
@@ -209,6 +230,7 @@ namespace ScaryParty.Lighting
 
         public void RestoreBaselineIfCaptured()
         {
+            _proceduralSky?.Restore();
             if (!_hasCapturedBaseline) return;
 
             if (_sunLight != null)
@@ -222,10 +244,8 @@ namespace ScaryParty.Lighting
             RenderSettings.fogColor = _baselineFogColor;
             RenderSettings.fogDensity = _baselineFogDensity;
 
-            if (_originalSkyboxAsset != null)
-            {
+            if (RenderSettings.skybox == _runtimeSkyboxCopy || RenderSettings.skybox == _originalSkyboxAsset)
                 RenderSettings.skybox = _originalSkyboxAsset;
-            }
         }
 
         private void EnsureProfileLoaded()
@@ -285,14 +305,16 @@ namespace ScaryParty.Lighting
         private void UpdateRuntimeSkyboxTint(Color skyTint)
         {
             if (!Application.isPlaying) return;
+            if (_proceduralSky == null) _proceduralSky = new ProceduralSkyRuntime();
+            if (_proceduralSky.Apply(proceduralSkyProfile, currentClockHours, previewSkyNight, 0f)) return;
             if (_originalSkyboxAsset == null) return;
 
             if (_runtimeSkyboxCopy == null)
             {
                 _runtimeSkyboxCopy = new Material(_originalSkyboxAsset);
                 _runtimeSkyboxCopy.hideFlags = HideFlags.DontSave;
-                RenderSettings.skybox = _runtimeSkyboxCopy;
             }
+            RenderSettings.skybox = _runtimeSkyboxCopy;
 
             if (_runtimeSkyboxCopy.HasProperty("_Tint")) _runtimeSkyboxCopy.SetColor("_Tint", skyTint);
             if (_runtimeSkyboxCopy.HasProperty("_SkyTint")) _runtimeSkyboxCopy.SetColor("_SkyTint", skyTint);

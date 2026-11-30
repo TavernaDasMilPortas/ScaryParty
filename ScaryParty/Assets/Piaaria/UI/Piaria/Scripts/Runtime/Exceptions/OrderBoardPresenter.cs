@@ -49,10 +49,9 @@ namespace ScaryParty.UI.Piaria.Exceptions
             var sheets = station.GetComponentsInChildren<TicketSheetView>();
             foreach (var sheet in sheets)
             {
-                if (sheet != null && sheet.paperRenderer != null && catalog.paperPanel1 != null)
-                {
-                    sheet.paperRenderer.material.color = new Color(0.96f, 0.93f, 0.86f);
-                }
+                if (sheet == null) continue;
+                sheet.ApplyIllustratedPaper();
+                if (fontAsset != null && sheet.textMesh != null) sheet.textMesh.font = fontAsset;
             }
         }
     }

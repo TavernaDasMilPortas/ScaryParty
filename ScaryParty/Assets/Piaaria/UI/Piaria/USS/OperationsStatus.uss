@@ -59,3 +59,15 @@
     color: #402318;
     white-space: normal;
 }
+
+/* Gallery V2: illustrated controls, original layout and state classes retained. */
+.ops-panel, .ops-block { background-image:url("../Resources/NightIntermissionArt/GalleryCard.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0; color:#35170d; }
+.ops-panel { width:1150px; max-width:94%; padding:28px; }
+.ops-block { min-height:175px; padding:20px; }
+.ops-block-title { background-image:url("../Resources/NightIntermissionArt/GalleryHeading.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0;-unity-font-definition:url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); color:#35170d; font-size:19px; padding:8px 12px; }
+.ops-block-body { font-size:16px; color:#35170d; }
+
+.ops-panel { background-image:url("../Resources/NightIntermissionArt/GalleryPanel.png"); }
+
+.ops-progress-track { height:22px; margin:8px 0 5px; overflow:hidden; }
+.ops-progress-fill { width:0%; height:100%; }

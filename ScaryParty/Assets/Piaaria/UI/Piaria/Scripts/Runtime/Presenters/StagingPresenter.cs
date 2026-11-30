@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -130,7 +131,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (catalog == null || _stagingCard == null) return;
 
             if (catalog.paperPanel2 != null)
-                _stagingCard.style.backgroundImage = new StyleBackground(catalog.paperPanel2);
+                GallerySkin.Panel(_stagingCard);
 
             var boxArt = RootElement.Q<VisualElement>("VisualPizzaBox");
             if (boxArt != null && catalog.GetBackpackPizzaSprite(1) != null)

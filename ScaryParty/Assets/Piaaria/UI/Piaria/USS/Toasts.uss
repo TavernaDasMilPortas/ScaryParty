@@ -48,3 +48,11 @@
     color: var(--color-text-dark);
     white-space: normal;
 }
+
+/* Gallery V2: illustrated controls, original layout and state classes retained. */
+.toast-item { background-image:url("../Resources/NightIntermissionArt/GalleryCard.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0; color:#35170d; }
+.toast-item-success { -unity-background-image-tint-color:#d6e8ae; }
+.toast-item-warning { -unity-background-image-tint-color:#ffcf80; }
+.toast-item-error { -unity-background-image-tint-color:#ffc0aa; }
+.toast-item-info { -unity-background-image-tint-color:#c3dff1; }
+.toast-message { -unity-font-definition:url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); color:#35170d; white-space:normal; }

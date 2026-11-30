@@ -92,3 +92,12 @@
     color: var(--color-text-muted);
     -unity-text-align: middle-center;
 }
+
+/* Gallery V2: illustrated controls, original layout and state classes retained. */
+.scoreboard-card, .scoreboard-item-row { background-image:url("../Resources/NightIntermissionArt/GalleryCard.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0; color:#35170d; }
+.scoreboard-item-row.scoreboard-local-row { background-color:transparent; border-width:0; -unity-background-image-tint-color:#ffcb80; }
+.scoreboard-header-cell, .scoreboard-player-name { -unity-font-definition:url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); color:#35170d; white-space:normal; }
+
+.scoreboard-card { background-image:url("../Resources/NightIntermissionArt/GalleryPanel.png"); }
+
+.scoreboard-item-row.scoreboard-local-row { background-image:url("../Resources/NightIntermissionArt/GallerySelected.png"); -unity-background-image-tint-color:#ffffff; }

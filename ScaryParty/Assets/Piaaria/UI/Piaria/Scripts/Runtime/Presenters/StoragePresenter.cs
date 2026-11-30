@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -240,7 +241,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             if (catalog == null || _storageCard == null) return;
 
             if (catalog.paperPanel1 != null)
-                _storageCard.style.backgroundImage = new StyleBackground(catalog.paperPanel1);
+                GallerySkin.Panel(_storageCard);
         }
 
         private void BindEvents()
@@ -549,7 +550,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             qtyLbl.AddToClassList("storage-item-qty");
             if (fillColor.HasValue)
             {
-                qtyLbl.style.color = fillColor.Value;
+                qtyLbl.style.color = GallerySkin.Ink(fillColor.Value);
                 qtyLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
             }
 
@@ -562,7 +563,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 barBg.style.height = 6;
                 barBg.style.width = 180;
                 barBg.style.marginTop = 3;
-                barBg.style.backgroundColor = new Color(0.18f, 0.16f, 0.14f, 0.7f);
+                GallerySkin.Track(barBg);
                 barBg.style.borderTopLeftRadius = 3;
                 barBg.style.borderTopRightRadius = 3;
                 barBg.style.borderBottomLeftRadius = 3;
@@ -571,7 +572,7 @@ namespace ScaryParty.UI.Piaria.Presenters
                 var barFill = new VisualElement();
                 barFill.style.height = 6;
                 barFill.style.width = new Length(Mathf.Clamp01(fillRatio) * 100f, LengthUnit.Percent);
-                barFill.style.backgroundColor = fillColor ?? new Color(0.22f, 0.72f, 0.34f);
+                GallerySkin.Fill(barFill, fillColor ?? new Color(0.22f, 0.72f, 0.34f));
                 barFill.style.borderTopLeftRadius = 3;
                 barFill.style.borderTopRightRadius = 3;
                 barFill.style.borderBottomLeftRadius = 3;

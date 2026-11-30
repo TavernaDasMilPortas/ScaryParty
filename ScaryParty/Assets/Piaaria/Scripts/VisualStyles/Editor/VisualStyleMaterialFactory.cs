@@ -33,6 +33,10 @@ namespace ScaryParty.VisualStyles.Editor
     public static class VisualStyleMaterialFactory
     {
         public const string GeneratedRootFolder = "Assets/Piaaria/Art/VisualStyles/Generated";
+        // Repo root adds ScaryParty/ (11) and the .meta suffix adds 5.
+        public const int MaxRepositoryPathLength = 190;
+        public const int MaxExistingMaterialPathLength = MaxRepositoryPathLength - 16;
+        public const int NewMaterialPathLength = 155;
 
         public static string GetStyleGeneratedFolder(string styleId)
         {
@@ -46,8 +50,79 @@ namespace ScaryParty.VisualStyles.Editor
         public static VisualMaterialLibrary LoadLibrary(string styleId) =>
             AssetDatabase.LoadAssetAtPath<VisualMaterialLibrary>(GetLibraryPath(styleId));
 
-        public static VisualStyleConversionManifest LoadManifest(string styleId) =>
-            AssetDatabase.LoadAssetAtPath<VisualStyleConversionManifest>(GetManifestPath(styleId));
+        public static VisualStyleConversionManifest LoadManifest(string styleId)
+        {
+            var manifest = AssetDatabase.LoadAssetAtPath<VisualStyleConversionManifest>(GetManifestPath(styleId));
+            RepairManifestPaths(manifest);
+            return manifest;
+        }
+
+        private static bool IsGeneratedPath(string path) =>
+            !string.IsNullOrEmpty(path) && path.StartsWith(GeneratedRootFolder + "/", StringComparison.OrdinalIgnoreCase);
+
+        // GUID is authoritative; a cached path is only a hint.
+        public static string ResolveManifestMaterialPath(ConversionManifestEntry entry)
+        {
+            if (entry == null) return null;
+            if (!string.IsNullOrEmpty(entry.targetMaterialGuid))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(entry.targetMaterialGuid);
+                if (IsGeneratedPath(path) && AssetDatabase.LoadAssetAtPath<Material>(path) != null)
+                    return path;
+                return null;
+            }
+            return IsGeneratedPath(entry.targetMaterialAssetPath) &&
+                AssetDatabase.LoadAssetAtPath<Material>(entry.targetMaterialAssetPath) != null
+                ? entry.targetMaterialAssetPath : null;
+        }
+
+        public static bool RepairManifestPaths(VisualStyleConversionManifest manifest)
+        {
+            if (manifest == null || manifest.entries == null) return false;
+            bool dirty = false;
+            foreach (var entry in manifest.entries)
+            {
+                if (entry == null) continue;
+                string target = ResolveManifestMaterialPath(entry);
+                if (!string.IsNullOrEmpty(target) && !string.Equals(target, entry.targetMaterialAssetPath, StringComparison.Ordinal))
+                {
+                    entry.targetMaterialAssetPath = target;
+                    dirty = true;
+                }
+                if (IsGeneratedPath(entry.sourceAssetPath) && !string.IsNullOrEmpty(entry.sourceAssetGuid))
+                {
+                    string source = AssetDatabase.GUIDToAssetPath(entry.sourceAssetGuid);
+                    if (IsGeneratedPath(source) && !string.Equals(source, entry.sourceAssetPath, StringComparison.Ordinal))
+                    {
+                        entry.sourceAssetPath = source;
+                        dirty = true;
+                    }
+                }
+            }
+            if (dirty) EditorUtility.SetDirty(manifest);
+            return dirty;
+        }
+
+        [InitializeOnLoadMethod]
+        private static void ScheduleManifestPathRepair()
+        {
+            EditorApplication.delayCall += RepairAllManifestPaths;
+        }
+
+        public static void RepairAllManifestPaths()
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                EditorApplication.delayCall += RepairAllManifestPaths;
+                return;
+            }
+            if (!AssetDatabase.IsValidFolder(GeneratedRootFolder)) return;
+            foreach (string guid in AssetDatabase.FindAssets("t:VisualStyleConversionManifest", new[] { GeneratedRootFolder }))
+            {
+                var manifest = AssetDatabase.LoadAssetAtPath<VisualStyleConversionManifest>(AssetDatabase.GUIDToAssetPath(guid));
+                if (RepairManifestPaths(manifest)) AssetDatabase.SaveAssetIfDirty(manifest);
+            }
+        }
 
         /// <summary>
         /// Generates or incrementally updates persistent Distant Lands materials for discovered targets.
@@ -133,6 +208,7 @@ namespace ScaryParty.VisualStyles.Editor
             var manualReviewTargets = new List<DiscoveredMaterialTarget>();
             var convertedTargets = new List<(DiscoveredMaterialTarget target, string assetPath, Material mat)>();
             var pendingRoleEntries = new List<RoleMaterialEntry>();
+            var stagedMaterialPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             AssetDatabase.StartAssetEditing();
             try
@@ -180,26 +256,47 @@ namespace ScaryParty.VisualStyles.Editor
                         string folderPath = $"{styleFolder}/Materials/{subfolder}";
 
                         string shortHash = ExtractShortHash(target.conversionKey);
-                        string assetName = BuildBoundedMaterialAssetName(
-                            profile.styleId,
-                            target.decision.semanticRole,
-                            target.descriptor.materialName,
-                            shortHash,
-                            folderPath);
-                        string assetPath = existingEntry != null && !string.IsNullOrEmpty(existingEntry.targetMaterialAssetPath)
-                            ? existingEntry.targetMaterialAssetPath
-                            : $"{folderPath}/{assetName}";
-
-                        // Never overwrite canonical assets accidentally
-                        if (!assetPath.StartsWith(GeneratedRootFolder, StringComparison.OrdinalIgnoreCase))
+                        string resolvedPath = ResolveManifestMaterialPath(existingEntry);
+                        string assetPath = resolvedPath;
+                        if (assetPath == null)
                         {
-                            assetPath = $"{folderPath}/{assetName}";
+                            try
+                            {
+                                string assetName = BuildBoundedMaterialAssetName(profile.styleId,
+                                    target.decision.semanticRole, target.descriptor.materialName, shortHash, folderPath);
+                                assetPath = $"{folderPath}/{assetName}";
+                            }
+                            catch (ArgumentException ex)
+                            {
+                                report.errorCount++;
+                                report.errors.Add(ex.Message);
+                                continue;
+                            }
+                        }
+
+                        if (!IsGeneratedPath(assetPath) || assetPath.Length > MaxExistingMaterialPathLength)
+                        {
+                            report.errorCount++;
+                            report.errors.Add($"Generated material path exceeds the safe budget: '{assetPath}'. Run the path sanitizer.");
+                            continue;
+                        }
+                        // A different asset at a cached/new path must not be overwritten.
+                        if (resolvedPath == null && (AssetDatabase.LoadMainAssetAtPath(assetPath) != null ||
+                            File.Exists(assetPath) || File.Exists(assetPath + ".meta") || !stagedMaterialPaths.Add(assetPath)))
+                        {
+                            report.errorCount++;
+                            report.errors.Add($"Unmapped material path collision: '{assetPath}'. Reconcile the manifest before generating.");
+                            continue;
                         }
 
                         Shader targetShader = shaderMap[target.decision.shaderFamily];
                         Material existingMat = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
                         bool isNew = existingMat == null;
-                        Material mat = isNew ? new Material(targetShader) { name = Path.GetFileNameWithoutExtension(assetPath) } : existingMat;
+                        Material mat = isNew ? new Material(targetShader)
+                        {
+                            // Keep the legacy internal-name convention for runtime name-based fallbacks.
+                            name = $"Mat_VS_{SanitizeFileToken(profile.styleId)}_{target.decision.semanticRole}_{SanitizeFileToken(target.descriptor.materialName)}_{shortHash}"
+                        } : existingMat;
 
                         bool propertiesChanged = ApplyConvertedMaterialProperties(mat, targetShader, target, profile);
 
@@ -515,6 +612,12 @@ namespace ScaryParty.VisualStyles.Editor
                 var d = defaults[i];
                 string folder = $"{styleFolder}/Materials/{d.subfolder}";
                 string path = $"{folder}/Mat_VS_Role_{d.role}.mat";
+                if (path.Length > MaxExistingMaterialPathLength)
+                {
+                    report.errorCount++;
+                    report.errors.Add($"Shared role material path exceeds safe budget: '{path}'.");
+                    continue;
+                }
 
                 Shader sh = shaderMap[d.fam];
                 Material existing = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -649,44 +752,34 @@ namespace ScaryParty.VisualStyles.Editor
             string rawMaterialName,
             string shortHash,
             string folderPath,
-            int maxRelativeAssetPathLength = 175)
+            int maxRelativeAssetPathLength = NewMaterialPathLength)
         {
-            string cleanStyle = SanitizeFileToken(string.IsNullOrEmpty(styleId) ? "default" : styleId);
-            string cleanRole = SanitizeFileToken(semanticRole.ToString());
-            string cleanMatName = SanitizeFileToken(rawMaterialName);
-            string cleanHash = string.IsNullOrEmpty(shortHash) ? "00000000" : SanitizeFileToken(shortHash);
-
+            // The directory already identifies the style and category. Never repeat them in the filename.
+            string label = SanitizeFileToken(rawMaterialName);
+            if (label.StartsWith("Mat_VS_", StringComparison.OrdinalIgnoreCase))
+                label = label.Substring("Mat_VS_".Length);
+            // Reconverted materials can carry a chain of old prefixes. Prefer the tail.
+            if (label.Length > 32) label = label.Substring(label.Length - 32);
+            label = label.Trim('_', '-');
+            if (string.IsNullOrEmpty(label)) label = "Material";
+            string hash = SanitizeFileToken(string.IsNullOrEmpty(shortHash) ? "00000000" : shortHash);
+            if (hash.Length > 32) throw new ArgumentException("Unexpected conversion hash length.", nameof(shortHash));
+            const string prefix = "Mat_VS_";
+            string suffix = "_" + hash + ".mat";
             int folderLen = string.IsNullOrEmpty(folderPath) ? 0 : folderPath.Length + 1;
-            int budgetForFileName = Mathf.Max(28, maxRelativeAssetPathLength - folderLen);
-
-            string fullCandidate = $"Mat_VS_{cleanStyle}_{cleanRole}_{cleanMatName}_{cleanHash}.mat";
-            if (fullCandidate.Length <= budgetForFileName)
-                return fullCandidate;
-
-            if (cleanStyle.Length > 18) cleanStyle = cleanStyle.Substring(0, 18);
-            string compactPrefix = $"Mat_VS_{cleanStyle}_{cleanRole}_";
-            string suffix = $"_{cleanHash}.mat";
-            int maxMatNameLen = budgetForFileName - compactPrefix.Length - suffix.Length;
-            if (maxMatNameLen < 4)
-            {
-                if (cleanRole.Length > 12) cleanRole = cleanRole.Substring(0, 12);
-                compactPrefix = $"Mat_VS_{cleanStyle}_{cleanRole}_";
-                maxMatNameLen = budgetForFileName - compactPrefix.Length - suffix.Length;
-            }
-            if (maxMatNameLen < 4)
-            {
-                string minName = cleanMatName.Length > 6 ? cleanMatName.Substring(0, 6) : cleanMatName;
-                return $"Mat_{minName}_{cleanHash}.mat";
-            }
-
-            if (cleanMatName.Length > maxMatNameLen)
-                cleanMatName = cleanMatName.Substring(0, maxMatNameLen);
-            return $"{compactPrefix}{cleanMatName}{suffix}";
+            int budget = Math.Min(maxRelativeAssetPathLength, MaxExistingMaterialPathLength) - folderLen;
+            int labelBudget = budget - prefix.Length - suffix.Length;
+            if (labelBudget < 1)
+                throw new ArgumentException("Generated material folder leaves no safe filename budget.", nameof(folderPath));
+            if (label.Length > labelBudget) label = label.Substring(label.Length - labelBudget);
+            return prefix + label + suffix;
         }
 
-        public static int SanitizeLongGeneratedMaterialPaths(int maxRelativeAssetPathLength = 175)
+        public static int SanitizeLongGeneratedMaterialPaths(int maxRelativeAssetPathLength = MaxExistingMaterialPathLength)
         {
+            maxRelativeAssetPathLength = Math.Min(maxRelativeAssetPathLength, MaxExistingMaterialPathLength);
             string[] matGuids = AssetDatabase.FindAssets("t:Material", new[] { GeneratedRootFolder });
+            Array.Sort(matGuids, StringComparer.Ordinal);
             var movedMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
             for (int i = 0; i < matGuids.Length; i++)
@@ -697,24 +790,41 @@ namespace ScaryParty.VisualStyles.Editor
 
                 string folder = Path.GetDirectoryName(oldPath)?.Replace('\\', '/') ?? GeneratedRootFolder;
                 string fileNameNoExt = Path.GetFileNameWithoutExtension(oldPath);
-                string shortHash = matGuids[i].Length >= 8 ? matGuids[i].Substring(0, 8) : matGuids[i];
-                int budget = Mathf.Max(28, maxRelativeAssetPathLength - folder.Length - 1);
-                string prefix = "Mat_VS_";
-                string suffix = $"_{shortHash}.mat";
-                int trimmedLen = Mathf.Max(4, budget - prefix.Length - suffix.Length);
-                string core = fileNameNoExt.Length > trimmedLen ? fileNameNoExt.Substring(0, trimmedLen) : fileNameNoExt;
-                string newPath = $"{folder}/{prefix}{core}{suffix}";
-
-                if (AssetDatabase.LoadAssetAtPath<Material>(newPath) != null && !string.Equals(oldPath, newPath, StringComparison.OrdinalIgnoreCase))
+                string newPath;
+                try
                 {
-                    newPath = $"{folder}/Mat_{shortHash}.mat";
+                    // Full GUID suffix prevents collision with another migrated asset.
+                    string shortHash = matGuids[i];
+                    newPath = folder + "/" + BuildBoundedMaterialAssetName(null, default,
+                        fileNameNoExt, shortHash, folder, maxRelativeAssetPathLength);
+                }
+                catch (ArgumentException ex)
+                {
+                    Debug.LogError($"[VisualStyleMaterialFactory] Cannot shorten '{oldPath}': {ex.Message}");
+                    continue;
+                }
+
+                if (AssetDatabase.LoadMainAssetAtPath(newPath) != null || File.Exists(newPath) || File.Exists(newPath + ".meta"))
+                {
+                    Debug.LogError($"[VisualStyleMaterialFactory] Refusing to overwrite '{newPath}'.");
+                    continue;
                 }
 
                 if (!string.Equals(oldPath, newPath, StringComparison.OrdinalIgnoreCase))
                 {
+                    Material original = AssetDatabase.LoadAssetAtPath<Material>(oldPath);
+                    string internalName = original != null ? original.name : null;
                     string moveError = AssetDatabase.MoveAsset(oldPath, newPath);
                     if (string.IsNullOrEmpty(moveError))
                     {
+                        if (AssetDatabase.AssetPathToGUID(newPath) != matGuids[i])
+                            throw new InvalidOperationException($"Material GUID changed while moving '{oldPath}'.");
+                        Material moved = AssetDatabase.LoadAssetAtPath<Material>(newPath);
+                        if (moved != null && internalName != null && moved.name != internalName)
+                        {
+                            moved.name = internalName;
+                            EditorUtility.SetDirty(moved);
+                        }
                         movedMap[oldPath] = newPath;
                     }
                     else
@@ -743,6 +853,7 @@ namespace ScaryParty.VisualStyles.Editor
                         }
                     }
                     if (dirty) EditorUtility.SetDirty(manifest);
+                    RepairManifestPaths(manifest);
                 }
 
                 AssetDatabase.SaveAssets();
