@@ -35,20 +35,21 @@ namespace ScaryParty.City.Editor.Modular
                 }
             }
             if (_structureDraft == null) return;
+            EditorGUILayout.Space(8);
+            EditorGUILayout.BeginVertical("box");
+            EditorGUILayout.LabelField("GERAÇÃO DO PRESET SELECIONADO", EditorStyles.boldLabel);
+            _structureDraft.generate = EditorGUILayout.ToggleLeft("Gerar esta estrutura na cidade", _structureDraft.generate);
+            EditorGUILayout.LabelField(_structureDraft.generate ? "Ativo: disponível para substituir lotes elegíveis após salvar." : "Inativo: só aparece na prévia; não participa da geração.", EditorStyles.wordWrappedMiniLabel);
+            if (GUILayout.Button("Salvar este preset", GUILayout.Height(30))) RunStructureAction(SaveStructurePreset);
+            EditorGUILayout.EndVertical();
             using (var so = new SerializedObject(_structureDraft))
             {
                 so.Update(); var it = so.GetIterator(); bool first = true;
-                while (it.NextVisible(first)) { first = false; if (it.name == "m_Script") continue; EditorGUILayout.PropertyField(it, true); }
+                while (it.NextVisible(first)) { first = false; if (it.name == "m_Script" || it.name == "generate") continue; EditorGUILayout.PropertyField(it, true); }
                 so.ApplyModifiedProperties();
             }
             EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button("Salvar preset")) RunStructureAction(() =>
-            {
-                if (_pieceDraft != null && EditorJsonUtility.ToJson(_pieceDraft) != _pieceBaseline) throw new Exception("Salve ou descarte os ajustes da peça antes de salvar o preset.");
-                if (!_structureDraft.Validate(_structures == null || _structures.allowPlaceholders, out var reason, _structureDraft.generate)) throw new Exception(reason);
-                if (_structureDraft.generate) { RebuildStructurePreview(); ValidateStructureEnvelope(); }
-                Undo.RecordObject(_structureSource, "Salvar preset"); string assetName = _structureSource.name; EditorUtility.CopySerialized(_structureDraft, _structureSource); _structureSource.name = assetName; _structureSource.hideFlags = HideFlags.None; EditorUtility.SetDirty(_structureSource); AssetDatabase.SaveAssets(); _structureBaseline = EditorJsonUtility.ToJson(_structureDraft);
-            });
+            if (GUILayout.Button("Salvar preset")) RunStructureAction(SaveStructurePreset);
             if (GUILayout.Button("Descartar rascunho")) SelectStructure(_structureSource, true);
             if (GUILayout.Button("Atualizar prévia")) RunStructureAction(RebuildStructurePreview);
             EditorGUILayout.EndHorizontal();
@@ -74,6 +75,18 @@ namespace ScaryParty.City.Editor.Modular
             _showReference = EditorGUILayout.ToggleLeft("Mostrar volumes de referência e pessoa de 1,80 m", _showReference);
             _showCollision = EditorGUILayout.ToggleLeft("Mostrar colisores e anchors", _showCollision);
             DrawStructureViewport(GUILayoutUtility.GetRect(100, 380, GUILayout.ExpandWidth(true)));
+        }
+        void SaveStructurePreset()
+        {
+            if (_pieceDraft != null && EditorJsonUtility.ToJson(_pieceDraft) != _pieceBaseline) throw new Exception("Salve ou descarte os ajustes da peça antes de salvar o preset.");
+            if (!_structureDraft.Validate(_structures == null || _structures.allowPlaceholders, out var reason, _structureDraft.generate)) throw new Exception(reason);
+            if (_structureDraft.generate) { RebuildStructurePreview(); ValidateStructureEnvelope(); }
+            Undo.RecordObject(_structureSource, "Salvar preset");
+            string assetName = _structureSource.name;
+            EditorUtility.CopySerialized(_structureDraft, _structureSource);
+            _structureSource.name = assetName; _structureSource.hideFlags = HideFlags.None;
+            EditorUtility.SetDirty(_structureSource); AssetDatabase.SaveAssets();
+            _structureBaseline = EditorJsonUtility.ToJson(_structureDraft);
         }
         private CityStructureCatalog _structures;
         private CityStructurePreset _structureSource, _structureDraft;
