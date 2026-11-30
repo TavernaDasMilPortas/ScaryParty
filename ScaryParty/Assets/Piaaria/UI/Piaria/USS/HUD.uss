@@ -513,3 +513,17 @@
 .layout-wide .hud-bottom-right {
     right: 36px;
 }
+
+/* Gallery V2: illustrated controls, original layout and state classes retained. */
+.night-status-pill, .stat-badge, .backpack-sub-label, .orders-hint-card, .minimap-hint-label, .vital-pill, .hud-contextual-hint-pill, .interaction-prompt-box, .life-spectator-banner { background-image:url("../Resources/NightIntermissionArt/Ticket.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0; color:#35170d; }
+.night-status-text, .badge-text, .orders-hint-text, .interaction-prompt-box, .life-spectator-title { -unity-font-definition:url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); color:#35170d; white-space:normal; }
+.hand-card, .hand-card-active { border-width:0; border-radius:0; background-color:transparent; }
+.hand-card-active { -unity-background-image-tint-color:#ffcb80; }
+.backpack-badge-text { background-image:url("../Resources/NightIntermissionArt/Orange.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0; color:#fff3df; }
+.backpack-sub-label.bag-warning { -unity-background-image-tint-color:#ffce8a; color:#874117; }
+.backpack-sub-label.bag-critical { -unity-background-image-tint-color:#ffa89c; color:#992b1f; }
+.spectator-nav-btn { background-image:url("../Resources/NightIntermissionArt/Blue.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0;-unity-font-definition:url("project://database/Assets/Piaaria/Art/UI/Piaaria/uis giugiu/fonts/castle-chunk/CastleChunk-Regular.otf"); color:#fff3df; white-space:normal; min-height:38px;  }
+.life-progress-bg { background-image:url("project://database/Assets/Piaaria/Art/UI/Piaaria/ui main hud/Asset 40.png"); -unity-background-scale-mode:stretch-to-fill; background-color:transparent; border-width:0; }
+.life-progress-fill { background-image:url("project://database/Assets/Piaaria/Art/UI/Piaaria/ui main hud/Asset 37.png"); -unity-background-scale-mode:stretch-to-fill; background-color:transparent; }
+.hud-bottom-left.minimap-fullscreen .minimap-paper-wrapper { background-image:url("../Resources/NightIntermissionArt/Ticket.png"); -unity-background-scale-mode:stretch-to-fill; -unity-slice-left:18; -unity-slice-right:18; -unity-slice-top:18; -unity-slice-bottom:18; -unity-slice-scale:0.75; background-color:transparent; border-width:0; border-radius:0; padding:12px; }
+.progress-frame, .progress-fill { border-width:0; background-color:transparent; }
