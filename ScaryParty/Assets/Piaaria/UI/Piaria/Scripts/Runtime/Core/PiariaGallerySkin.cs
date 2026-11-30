@@ -74,7 +74,7 @@ namespace ScaryParty.UI.Piaria.Core
         public static void Panel(VisualElement element, bool compact = false)
         {
             if (element == null) return;
-            element.style.backgroundColor = new Color32(249, 210, 176, 255);
+            element.style.backgroundColor = (Color)new Color32(249, 210, 176, 255);
             ArtOn(element, Load("GalleryPanel") ?? Load("Ticket"), 18, Color.white);
             element.style.color = DarkInk;
             Font(element);
@@ -87,7 +87,7 @@ namespace ScaryParty.UI.Piaria.Core
             if (element.ClassListContains(stateClass)) return;
             element.EnableInClassList("gallery-card-selected", selected);
             element.EnableInClassList("gallery-card-normal", !selected);
-            element.style.backgroundColor = new Color32(249, 210, 176, 255);
+            element.style.backgroundColor = (Color)new Color32(249, 210, 176, 255);
             ArtOn(element, Load(selected ? "GallerySelected" : "GalleryCard") ?? Load("Ticket"), 18, Color.white);
             element.style.color = DarkInk;
             Font(element);

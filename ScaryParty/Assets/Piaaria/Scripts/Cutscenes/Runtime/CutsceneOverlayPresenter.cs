@@ -128,9 +128,9 @@ namespace ScaryParty.Cutscenes
             _skipButton.style.paddingBottom = 10;
             _skipButton.style.fontSize = 18;
             _skipButton.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _skipButton.style.color = new Color32(255, 239, 215, 255);
+            _skipButton.style.color = (Color)new Color32(255, 239, 215, 255);
             var skipSprite = Resources.Load<Sprite>("NightIntermissionArt/Orange");
-            _skipButton.style.backgroundColor = new Color32(210, 105, 42, 255);
+            _skipButton.style.backgroundColor = (Color)new Color32(210, 105, 42, 255);
             if (skipSprite != null)
             {
                 _skipButton.style.backgroundImage = new StyleBackground(skipSprite);

@@ -38,6 +38,7 @@
   <Project Path="unity-websocket-sharp.csproj" />
   <Project Path="Unity.Services.Multiplayer.csproj" />
   <Project Path="Unity.Burst.CodeGen.csproj" />
+  <Project Path="ScaryParty.VisualStyles.Runtime.csproj" />
   <Project Path="Unity.Pipeline.Editor.csproj" />
   <Project Path="Unity.Services.Authentication.csproj" />
   <Project Path="Unity.Services.Multiplayer.Editor.Shared.csproj" />
@@ -86,7 +87,6 @@
   <Project Path="Unity.Services.Authentication.PlayerAccounts.Editor.csproj" />
   <Project Path="CoInspector.csproj" />
   <Project Path="Unity.Services.Core.Telemetry.csproj" />
-  <Project Path="ScaryParty.VisualStyles.Runtime.csproj" />
   <Project Path="Unity.Settings.Editor.csproj" />
   <Project Path="Lofelt.NiceVibrations.csproj" />
   <Project Path="Unity.InputSystem.TestFramework.csproj" />

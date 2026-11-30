@@ -2,14 +2,8 @@
     "blocks": [
         {
             "blockIndex": 0,
-            "area": 8682.322265625,
-            "vertexCount": 6,
-            "edges": []
-        },
-        {
-            "blockIndex": 1,
-            "area": 5607.3232421875,
-            "vertexCount": 5,
+            "area": 8129.95068359375,
+            "vertexCount": 4,
             "edges": []
         }
     ]
