@@ -145,8 +145,9 @@ namespace ScaryParty.Player
                 var sharedMats = smr.sharedMaterials;
                 if (sharedMats == null || sharedMats.Length == 0) continue;
 
-                if (_colorOnlyPrimarySlot && sharedMats.Length > 1)
+                if (_colorOnlyPrimarySlot)
                 {
+                    if (smr != _primaryRenderer) continue;
                     int slot = ResolveBodySlot(sharedMats);
                     ApplyColorBlockToSlot(smr, slot, color);
                 }
