@@ -74,6 +74,7 @@ namespace ScaryParty.City.Editor.Modular
             if (!string.IsNullOrEmpty(_structureStatus)) EditorGUILayout.HelpBox(_structureStatus, MessageType.Info);
             _showReference = EditorGUILayout.ToggleLeft("Mostrar volumes de referência e pessoa de 1,80 m", _showReference);
             _showCollision = EditorGUILayout.ToggleLeft("Mostrar colisores e anchors", _showCollision);
+            if (_incomingPreviewActive) RunStructureAction(RebuildStructurePreview);
             DrawStructureViewport(GUILayoutUtility.GetRect(100, 380, GUILayout.ExpandWidth(true)));
         }
         void SaveStructurePreset()
@@ -112,13 +113,13 @@ namespace ScaryParty.City.Editor.Modular
         }
         void RunStructureAction(Action action)
         { try { action(); _structureStatus = "Concluído. Confira a prévia e a auditoria de geração."; } catch (Exception e) { _structureStatus = e.Message; Debug.LogWarning("[City Builder] " + e.Message); } }
-        void DrawStructurePiece()
+        void DrawStructurePiece(bool incoming = false)
         {
             EditorGUILayout.LabelField("Peça — ajustes compartilhados", EditorStyles.boldLabel);
             using (var so = new SerializedObject(_pieceDraft))
             {
                 so.Update(); var it = so.GetIterator(); bool first = true;
-                while (it.NextVisible(first)) { first = false; if (it.name == "m_Script") continue; EditorGUILayout.PropertyField(it, true); }
+                while (it.NextVisible(first)) { first = false; if (it.name == "m_Script") continue; if (incoming && it.name != "rotation" && it.name != "scale" && it.name != "offset" && it.name != "materials") continue; EditorGUILayout.PropertyField(it, true); }
                 so.ApplyModifiedProperties();
             }
             if (_pieceDraft.source != null)
@@ -147,16 +148,27 @@ namespace ScaryParty.City.Editor.Modular
                 CityStructureAuthoring.ScanSlots(_pieceDraft); CityStructureAuthoring.Folder(CityStructureAuthoring.Root + "/Materials");
                 string id = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(_pieceSource)).Substring(0, 10);
                 for (int i = 0; i < _pieceDraft.materials.Count; i++)
-                { var b = _pieceDraft.materials[i]; if (b.source == null) continue; string path = CityStructureAuthoring.Root + "/Materials/" + id + "_" + i + ".mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(path); if (mat == null) { mat = new Material(b.source); AssetDatabase.CreateAsset(mat, path); } b.material = mat; }
+                { var b = _pieceDraft.materials[i]; if (b.source == null) continue; AssetDatabase.TryGetGUIDAndLocalFileIdentifier(b.source, out string sourceGuid, out long sourceLocalId); string key = Hash128.Compute(sourceGuid + ":" + sourceLocalId + ":" + b.rendererPath + ":" + b.slot).ToString().Substring(0, 12); string path = CityStructureAuthoring.Root + "/Materials/" + id + "_" + key + ".mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(path); if (mat == null) { mat = new Material(b.source); AssetDatabase.CreateAsset(mat, path); } b.material = mat; }
                 AssetDatabase.SaveAssets();
             });
-            if (GUILayout.Button("Salvar peça e reconstruir prefab")) RunStructureAction(() => { CityStructureAuthoring.SavePiece(_pieceSource, _pieceDraft); _pieceBaseline=EditorJsonUtility.ToJson(_pieceDraft); RebuildStructurePreview(); });
-            if (GUILayout.Button("Prévia dos ajustes sem salvar")) RunStructureAction(RebuildStructurePreview);
-            if (GUILayout.Button("Descartar ajustes da peça")) SelectPiece(_pieceSource, true);
+            if (incoming)
+            {
+                DrawIncomingMaterialColors();
+                if (GUILayout.Button("Atualizar prévia dos ajustes")) RunStructureAction(RebuildIncomingPreview);
+                if (GUILayout.Button("Descartar ajustes da peça")) { SelectPiece(_pieceSource, true); _incomingPreviewKey = null; }
+            }
+            else
+            {
+                if (GUILayout.Button("Salvar peça e reconstruir prefab")) RunStructureAction(() => { CityStructureAuthoring.SavePiece(_pieceSource, _pieceDraft); _pieceBaseline=EditorJsonUtility.ToJson(_pieceDraft); RebuildStructurePreview(); });
+                if (GUILayout.Button("Prévia dos ajustes sem salvar")) RunStructureAction(RebuildStructurePreview);
+                if (GUILayout.Button("Descartar ajustes da peça")) SelectPiece(_pieceSource, true);
+            }
         }
         void RebuildStructurePreview()
         {
             CleanupStructurePreview(false);
+            _incomingPreviewActive = false;
+            _incomingPreviewKey = null;
             if (_structureDraft == null) return;
             _structurePreview = new PreviewRenderUtility();
             var previewDraft = Instantiate(_structureDraft);
@@ -197,6 +209,10 @@ namespace ScaryParty.City.Editor.Modular
                 if (Event.current.type == EventType.ScrollWheel) { _structureZoom = Mathf.Clamp(_structureZoom + Event.current.delta.y * .05f, .6f, 4); Event.current.Use(); Repaint(); }
             }
             if (!UrbanPrefabRuntimeFactory.TryComputeBoundsInRootSpace(_structureObject.transform, _structureObject, out var bounds)) return;
+            if (_incomingPreviewActive && _pieceDraft != null)
+            {
+                bounds.Encapsulate(new Bounds(Vector3.up * _pieceDraft.referenceSize.y * .5f, _pieceDraft.referenceSize));
+            }
             var cam = _structurePreview.camera; cam.transform.rotation = Quaternion.Euler(_structurePitch, _structureYaw, 0);
             cam.transform.position = bounds.center - cam.transform.forward * Mathf.Max(3, bounds.size.magnitude * _structureZoom);
             cam.nearClipPlane = .01f; cam.farClipPlane = 2000;
@@ -225,7 +241,11 @@ namespace ScaryParty.City.Editor.Modular
             var oldColor = Handles.color;
             try
             {
-                if (_showReference)
+                if (_showReference && _incomingPreviewActive && _pieceDraft != null)
+                {
+                    Box(_structureObject.transform, Vector3.up * _pieceDraft.referenceSize.y * .5f, _pieceDraft.referenceSize, new Color(1,.7f,.15f));
+                }
+                if (_showReference && !_incomingPreviewActive && _structureDraft != null)
                 {
                     Box(_structureObject.transform, new Vector3(0,.02f,-_structureDraft.lotSize.y*.5f),new Vector3(_structureDraft.lotSize.x,.04f,_structureDraft.lotSize.y),Color.cyan);
                     foreach (var part in _structureDraft.parts)
@@ -258,6 +278,253 @@ namespace ScaryParty.City.Editor.Modular
             }
             finally { Handles.color=oldColor; Handles.EndGUI(); }
         }
+
+        // Incoming art uses the same draft, authoring operations and viewport as Structures.
+        private sealed class IncomingEntry
+        {
+            public readonly string id, model, note;
+            public bool selected;
+            public IncomingEntry(string id, string model, string note = "", bool manual = false)
+            { this.id=id; this.model=model; this.note=note; selected=!manual; }
+        }
+        private readonly IncomingEntry[] _incomingEntries = {
+            new IncomingEntry("bilheteria","bilheteria_cinema"), new IncomingEntry("mesas","mesa_padaria","Cadeira é uma peça complementar."),
+            new IncomingEntry("caixote","caixas_mercado"), new IncomingEntry("caixa","pilha_de_caixas","Conferir colisão dinâmica."),
+            new IncomingEntry("cone","cone"), new IncomingEntry("pneus","pneus_empilhados"), new IncomingEntry("vaso","vaso"),
+            new IncomingEntry("relogio","relogio","Conferir altura na praça.",true),
+            new IncomingEntry("antena","torre_radio","Conferir telhado e roofAnchor.",true),
+            new IncomingEntry("poste","poste","Conferir anchor Wire a 5,7 m.",true)
+        };
+        const string IncomingRoot = "Assets/Piaaria/CityArt/Incoming/";
+        private bool _incomingPreviewActive, _incomingBefore, _incomingShowBatch = true;
+        private string _incomingPreviewKey, _incomingReport;
+        private GameObject _incomingModel;
+        private CityPiece _incomingModelFor;
+
+        static CityPiece IncomingPiece(IncomingEntry entry) =>
+            AssetDatabase.LoadAssetAtPath<CityPiece>(CityStructureAuthoring.Root + "/p_" + entry.id + ".asset");
+        static GameObject IncomingModel(IncomingEntry entry) =>
+            AssetDatabase.LoadAssetAtPath<GameObject>(IncomingRoot + entry.model + ".fbx");
+
+        [TabGroup("Tabs", "Arte urbana"), OnInspectorGUI]
+        private void DrawIncomingArt()
+        {
+            EditorGUILayout.HelpBox("Importe, confira e aprove peças urbanas na mesma ferramenta. Dourado = volume original; verde = colisores; magenta = anchors. O encaixe preserva o contrato lógico e não ativa a geração.", MessageType.Info);
+            if (Application.isPlaying) { EditorGUILayout.HelpBox("Saia do Play Mode para editar.", MessageType.Warning); return; }
+            if (_structures == null && activeConfig != null) _structures = activeConfig.structureCatalog;
+            if (_structures == null) _structures = AssetDatabase.LoadAssetAtPath<CityStructureCatalog>(CityStructureAuthoring.Root + "/structures.asset");
+            if (_structures == null && GUILayout.Button("Criar/abrir catálogo inicial")) RunStructureAction(() => _structures = CityStructureAuthoring.Seed());
+            if (_structures != null && activeConfig != null && activeConfig.structureCatalog != _structures && GUILayout.Button("Vincular catálogo ao CityConfig selecionado"))
+            { Undo.RecordObject(activeConfig, "Vincular estruturas"); activeConfig.structureCatalog=_structures; EditorUtility.SetDirty(activeConfig); AssetDatabase.SaveAssets(); }
+            _incomingShowBatch = EditorGUILayout.Foldout(_incomingShowBatch, "Modelos recebidos — seleção e processamento em lote", true);
+            if (_incomingShowBatch)
+            {
+                foreach (var entry in _incomingEntries)
+                {
+                    var p = IncomingPiece(entry); var m = IncomingModel(entry);
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        entry.selected=EditorGUILayout.Toggle(entry.selected,GUILayout.Width(18));
+                        string state=p==null?"sem peça":p.source==null?"Placeholder":p.artState.ToString();
+                        EditorGUILayout.LabelField(entry.id + " — " + state + (m==null?" | FBX ausente":""),GUILayout.ExpandWidth(true));
+                        using(new EditorGUI.DisabledScope(p==null))
+                            if(GUILayout.Button("Revisar",GUILayout.Width(72))) OpenIncomingPiece(p,m);
+                    }
+                    if (!string.IsNullOrEmpty(entry.note) && p == _pieceSource) EditorGUILayout.HelpBox(entry.note,MessageType.Warning);
+                }
+                using(new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("Analisar selecionados")) RunIncomingBatch(false);
+                    if (GUILayout.Button("Preparar selecionados (Adjusting)") && EditorUtility.DisplayDialog("Preparar arte","Gravar encaixes válidos apenas para peças sem modelo? A geração não será ativada.","Preparar","Cancelar")) RunIncomingBatch(true);
+                }
+                if(!string.IsNullOrEmpty(_incomingReport)) EditorGUILayout.HelpBox(_incomingReport,MessageType.Info);
+            }
+            var target=(CityPiece)EditorGUILayout.ObjectField("Peça de destino",_pieceSource,typeof(CityPiece),false);
+            if(target!=_pieceSource) OpenIncomingPiece(target,null);
+            if(_pieceDraft==null) return;
+            if(_incomingModelFor!=_pieceSource) { _incomingModelFor=_pieceSource; _incomingModel=_pieceDraft.source; _incomingPreviewKey=null; }
+            _incomingModel=(GameObject)EditorGUILayout.ObjectField("Modelo FBX / prefab",_incomingModel,typeof(GameObject),false);
+            using(new EditorGUI.DisabledScope(_incomingModel==null || _incomingModel==_pieceDraft.source))
+                if(GUILayout.Button("Vincular modelo e encaixar (rascunho)")) RunStructureAction(StageIncomingModel);
+            EditorGUILayout.LabelField("Estado salvo: "+_pieceSource.artState+" | Rascunho: "+_pieceDraft.artState,EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Referência preservada (m): "+_pieceDraft.referenceSize.ToString("F2"));
+            EditorGUILayout.LabelField("Colisores: "+_pieceDraft.colliders.Count+" | Anchors: "+_pieceDraft.anchors.Count+" | Física: "+_pieceDraft.physics);
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                if(GUILayout.Toggle(!_incomingBefore,"Depois — rascunho",EditorStyles.miniButtonLeft)) _incomingBefore=false;
+                if(GUILayout.Toggle(_incomingBefore,"Antes — placeholder",EditorStyles.miniButtonRight)) _incomingBefore=true;
+            }
+            _showReference=EditorGUILayout.ToggleLeft("Mostrar volume original",_showReference);
+            _showCollision=EditorGUILayout.ToggleLeft("Mostrar colisores e anchors",_showCollision);
+            // Rebuild only when the selected draft or the before/after mode changes.
+            string key=IncomingPreviewKey();
+            if(!_incomingPreviewActive || key!=_incomingPreviewKey) RunStructureAction(RebuildIncomingPreview);
+            DrawStructureViewport(GUILayoutUtility.GetRect(100,340,GUILayout.ExpandWidth(true)));
+            DrawStructurePiece(true);
+            using(new EditorGUILayout.HorizontalScope())
+            {
+                if(GUILayout.Button("Salvar rascunho")) RunStructureAction(() => SaveIncoming(false));
+                using(new EditorGUI.DisabledScope(_pieceDraft.source==null))
+                    if(GUILayout.Button("Salvar e marcar Ready") && EditorUtility.DisplayDialog("Aprovar arte","Você conferiu frente, escala, materiais e colisores? A geração não será ativada automaticamente.","Aprovar","Cancelar"))
+                        RunStructureAction(() => SaveIncoming(true));
+            }
+            if(GUILayout.Button("Salvar Ready e avançar") && _pieceDraft.source!=null &&
+                EditorUtility.DisplayDialog("Aprovar e avançar","Salvar a peça como Ready e abrir a próxima correspondência ainda não aprovada?","Aprovar","Cancelar"))
+                RunStructureAction(() => { SaveIncoming(true); AdvanceIncoming(); });
+            if(GUILayout.Button("Restaurar placeholder (rascunho)") && EditorUtility.DisplayDialog("Restaurar placeholder","Remover a fonte visual do rascunho? Colisores, anchors, IDs e dimensões serão preservados. Salve para confirmar.","Restaurar","Cancelar"))
+                RunStructureAction(() => { CheckIncomingOverrides(_pieceSource); Undo.RecordObject(_pieceDraft,"Restaurar placeholder"); _pieceDraft.source=null; _pieceDraft.rendererPaths.Clear(); _pieceDraft.materials.Clear(); _pieceDraft.artState=CityArtState.Placeholder; _incomingModel=null; _incomingBefore=false; _incomingPreviewKey=null; });
+            if(!string.IsNullOrEmpty(_structureStatus)) EditorGUILayout.HelpBox(_structureStatus,MessageType.Info);
+        }
+
+        string IncomingPreviewKey() => _pieceDraft==null ? "" : _pieceSource.GetInstanceID()+":"+_incomingBefore+":"+EditorJsonUtility.ToJson(_pieceDraft);
+        void OpenIncomingPiece(CityPiece piece, GameObject candidate)
+        {
+            if(piece!=_pieceSource) SelectPiece(piece);
+            if(_pieceSource!=piece) return; // User cancelled discarding unsaved edits.
+            _incomingModelFor=piece;
+            _incomingModel=candidate!=null?candidate:_pieceDraft!=null?_pieceDraft.source:null;
+            _incomingBefore=false; _incomingPreviewKey=null;
+        }
+        static void CheckIncomingOverrides(CityPiece piece)
+        {
+            foreach(var guid in AssetDatabase.FindAssets("t:CityStructurePreset"))
+            {
+                var preset=AssetDatabase.LoadAssetAtPath<CityStructurePreset>(AssetDatabase.GUIDToAssetPath(guid));
+                if(preset!=null && preset.parts!=null && preset.parts.Any(part=>part!=null && part.piece==piece && part.materialOverrides!=null && part.materialOverrides.Count>0))
+                    throw new Exception("A peça possui overrides de materiais em um preset. Remapeie-os na composição antes de trocar o modelo.");
+            }
+        }
+        static void PrepareIncomingDraft(CityPiece draft, GameObject model)
+        {
+            if(model==null || !EditorUtility.IsPersistent(model) || model.GetComponentsInChildren<MeshFilter>(true).Length==0 || model.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length>0)
+                throw new Exception("Escolha um FBX/prefab estático do Project, sem skinned mesh.");
+            draft.source=model; draft.rendererPaths.Clear(); draft.materials.Clear(); draft.artState=CityArtState.Adjusting;
+            CityStructureAuthoring.Fit(draft,-1);
+            CityStructureAuthoring.ScanSlots(draft);
+        }
+        void StageIncomingModel()
+        {
+            if(_pieceDraft.source!=null && !EditorUtility.DisplayDialog("Trocar modelo existente","Substituir somente a fonte do rascunho? Os materiais serão remapeados.","Trocar","Cancelar")) return;
+            CheckIncomingOverrides(_pieceSource);
+            var draft=Instantiate(_pieceDraft);
+            try
+            {
+                PrepareIncomingDraft(draft,_incomingModel);
+                Undo.RecordObject(_pieceDraft,"Vincular arte urbana");
+                EditorUtility.CopySerialized(draft,_pieceDraft); _pieceDraft.hideFlags=HideFlags.HideAndDontSave;
+                _incomingBefore=false; _incomingPreviewKey=null;
+            }
+            finally { DestroyImmediate(draft); }
+        }
+        static Bounds ValidateIncomingFit(CityPiece draft)
+        {
+            var probe=Instantiate(draft); GameObject go=null;
+            try
+            {
+                probe.available=true;
+                if(probe.source==null) probe.artState=CityArtState.Placeholder;
+                go=CityPieceAssembler.Build(probe,null,true);
+                if(!UrbanPrefabRuntimeFactory.TryComputeBoundsInRootSpace(go.transform,go.transform.Find("Visual").gameObject,out var bounds))
+                    throw new Exception("Modelo sem bounds visuais.");
+                var target=draft.referenceSize;
+                if(Mathf.Abs(bounds.center.x)+bounds.extents.x>target.x*.5f+.01f || Mathf.Abs(bounds.center.z)+bounds.extents.z>target.z*.5f+.01f || bounds.min.y<-.01f || bounds.max.y>target.y+.01f)
+                    throw new Exception("Arte ultrapassa volume de referência. Ajuste escala, rotação ou offset antes de salvar.");
+                return bounds;
+            }
+            finally { if(go!=null) DestroyImmediate(go); DestroyImmediate(probe); }
+        }
+        void SaveIncoming(bool ready)
+        {
+            if(ready && _pieceDraft.source==null) throw new Exception("Vincule um modelo antes de aprovar.");
+            if(_pieceSource.source!=_pieceDraft.source) CheckIncomingOverrides(_pieceSource);
+            var draft=Instantiate(_pieceDraft);
+            try
+            {
+                draft.artState=draft.source==null?CityArtState.Placeholder:ready?CityArtState.Ready:CityArtState.Adjusting;
+                ValidateIncomingFit(draft);
+                CityStructureAuthoring.SavePiece(_pieceSource,draft);
+                SelectPiece(_pieceSource,true); _incomingPreviewKey=null;
+            }
+            finally { DestroyImmediate(draft); }
+        }
+        void AdvanceIncoming()
+        {
+            int index=Array.FindIndex(_incomingEntries,e=>IncomingPiece(e)==_pieceSource);
+            for(int n=1;n<=_incomingEntries.Length;n++)
+            {
+                var entry=_incomingEntries[(index+n)%_incomingEntries.Length];
+                var p=IncomingPiece(entry); var m=IncomingModel(entry);
+                if(p!=null && p!=_pieceSource && p.artState!=CityArtState.Ready && (m!=null || p.source!=null))
+                { OpenIncomingPiece(p,m); return; }
+            }
+        }
+        void RunIncomingBatch(bool write)
+        {
+            if(write && _pieceDraft!=null && EditorJsonUtility.ToJson(_pieceDraft)!=_pieceBaseline)
+            { _incomingReport="Salve ou descarte o rascunho atual antes de preparar em lote."; return; }
+            var log=new System.Text.StringBuilder();
+            foreach(var entry in _incomingEntries.Where(e=>e.selected))
+            {
+                CityPiece draft=null;
+                try
+                {
+                    var p=IncomingPiece(entry); var model=IncomingModel(entry);
+                    if(p==null || model==null) throw new Exception("Peça ou FBX ausente.");
+                    if(p.source!=null) throw new Exception("Modelo existente preservado.");
+                    CheckIncomingOverrides(p);
+                    draft=Instantiate(p); PrepareIncomingDraft(draft,model);
+                    var bounds=ValidateIncomingFit(draft);
+                    if(write) CityStructureAuthoring.SavePiece(p,draft);
+                    log.AppendLine(entry.id+": "+(write?"Adjusting salvo":"encaixe válido")+" | "+bounds.size.ToString("F2")+" m");
+                }
+                catch(Exception e) { log.AppendLine(entry.id+": ignorado — "+e.Message); }
+                finally { if(draft!=null) DestroyImmediate(draft); }
+            }
+            if(write && _pieceSource!=null) SelectPiece(_pieceSource,true);
+            _incomingPreviewKey=null; _incomingReport=log.Length==0?"Nenhum item selecionado.":log.ToString();
+        }
+        void RebuildIncomingPreview()
+        {
+            CleanupStructurePreview(false);
+            _incomingPreviewActive=true; _incomingPreviewKey=IncomingPreviewKey();
+            if(_pieceDraft==null) return;
+            var probe=Instantiate(_pieceDraft);
+            try
+            {
+                probe.available=true;
+                if(_incomingBefore || probe.source==null) { probe.source=null; probe.artState=CityArtState.Placeholder; }
+                _structureObject=CityPieceAssembler.Build(probe,null,true);
+                _structurePreview=new PreviewRenderUtility();
+                _structurePreview.AddSingleGO(_structureObject);
+            }
+            catch { CleanupStructurePreview(false); throw; }
+            finally { DestroyImmediate(probe); }
+            Repaint();
+        }
+        void DrawIncomingMaterialColors()
+        {
+            EditorGUILayout.LabelField("Cores dos materiais",EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox("Crie cópias base editáveis antes de mudar cores. A edição dessas cópias grava o asset de material (Undo disponível); converter gera materiais pelo preset ativo. A aprovação da peça é separada.",MessageType.None);
+            foreach(var binding in _pieceDraft.materials)
+            {
+                if(binding==null || binding.material==null) continue;
+                var mat=binding.material;
+                var property=mat.HasProperty("_BaseColor")?"_BaseColor":mat.HasProperty("_Color")?"_Color":null;
+                if(property==null) continue;
+                bool editable=AssetDatabase.GetAssetPath(mat).StartsWith(CityStructureAuthoring.Root+"/Materials/",StringComparison.Ordinal) && mat!=binding.source;
+                using(new EditorGUI.DisabledScope(!editable))
+                {
+                    EditorGUI.BeginChangeCheck();
+                    var color=EditorGUILayout.ColorField(mat.name+" / "+binding.slot,mat.GetColor(property));
+                    if(EditorGUI.EndChangeCheck())
+                    {
+                        Undo.RecordObject(mat,"Cor base urbana"); mat.SetColor(property,color);
+                        EditorUtility.SetDirty(mat); AssetDatabase.SaveAssets(); _incomingPreviewKey=null;
+                    }
+                }
+            }
+        }
+
         void CleanupStructurePreview(bool drafts = true)
         {
             if (_structureObject != null) DestroyImmediate(_structureObject); _structureObject = null;
