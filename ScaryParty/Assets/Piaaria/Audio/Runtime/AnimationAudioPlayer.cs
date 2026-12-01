@@ -77,12 +77,13 @@ namespace ScaryParty.Audio
                 }
                 ResetClock();
             }
-            if (animator.layerCount == 0 || animator.IsInTransition(0))
-            { ResetClock(); return; }
-
-            var state = animator.GetCurrentAnimatorStateInfo(0);
+            if (animator.layerCount == 0) { ResetClock(); return; }
+            // Follow the incoming clip during crossfade so short attacks and frame-zero cues are audible.
+            bool transitioning = animator.IsInTransition(0);
+            var state = transitioning ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
             clips.Clear();
-            animator.GetCurrentAnimatorClipInfo(0, clips);
+            if (transitioning) animator.GetNextAnimatorClipInfo(0, clips);
+            else animator.GetCurrentAnimatorClipInfo(0, clips);
             AnimationClip dominant = null;
             float weight = 0f, priorWeight = 0f;
             foreach (var info in clips)
@@ -94,14 +95,15 @@ namespace ScaryParty.Audio
             // Hysteresis near the Walk/Run boundary. Never fire both clips.
             if (armed && previousState == state.fullPathHash && priorWeight >= 0.4f && weight - priorWeight <= 0.15f)
             { dominant = previousClip; weight = priorWeight; }
-            if (dominant == null || weight < 0.4f) { ResetClock(); return; }
+            if (dominant == null || weight < (transitioning ? 0.01f : 0.4f)) { ResetClock(); return; }
             float phase = state.normalizedTime;
-            if (!armed || previousClip != dominant || previousState != state.fullPathHash)
-            {
-                previousClip = dominant; previousState = state.fullPathHash; previousPhase = phase; armed = true;
-                return;
-            }
             float before = previousPhase;
+            if (!armed || previousClip != dominant || previousState != state.fullPathHash || phase < previousPhase)
+            {
+                previousClip = dominant; previousState = state.fullPathHash; armed = true;
+                // Don't replay stale events when joining a clip halfway through.
+                before = phase >= 0f && phase <= .35f ? -.0001f : phase;
+            }
             previousPhase = phase;
             bool footstepsAllowed = (!hasGrounded || animator.GetBool(Grounded)) &&
                 (!hasSitting || !animator.GetBool(Sitting)) && (!hasSpeed || animator.GetFloat(Speed) > 0.1f);
