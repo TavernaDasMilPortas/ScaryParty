@@ -609,8 +609,7 @@ namespace ScaryParty.VisualStyles.Editor
                 return;
             }
 
-            if (string.IsNullOrEmpty(entry.targetMaterialAssetPath) ||
-                AssetDatabase.LoadAssetAtPath<Material>(entry.targetMaterialAssetPath) == null)
+            if (string.IsNullOrEmpty(VisualStyleMaterialFactory.ResolveManifestMaterialPath(entry)))
             {
                 target.incrementalStatus = VisualAssetSyncStatus.Unprocessed;
                 return;

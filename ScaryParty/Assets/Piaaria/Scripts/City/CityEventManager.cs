@@ -183,37 +183,20 @@ public class CityEventManager : NetworkBehaviour
         visual.transform.SetParent(_eventRoot);
         visual.transform.position = midPoint;
         
-        GameObject model = null;
+        // The network snapshot contains edge IDs, not event types. Use the same
+        // compact, non-physical road-closure marker on host and remote clients.
+        GameObject model = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        model.transform.localScale = new Vector3(2.4f, 0.65f, 0.35f);
+        model.transform.rotation = Quaternion.LookRotation((endPos - startPos).normalized);
         MaterialPropertyBlock mpb = new MaterialPropertyBlock();
-        
-        Color eventColor;
-        switch (eventType)
-        {
-            case "accident":
-                model = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                model.transform.localScale = new Vector3(4f, 2f, 4f);
-                eventColor = Color.yellow;
-                break;
-            case "construction":
-                model = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                model.transform.localScale = new Vector3(3f, 2f, 3f);
-                eventColor = new Color(1f, 0.5f, 0f); // Orange
-                break;
-            case "monster_attack":
-                model = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                model.transform.localScale = new Vector3(5f, 5f, 5f);
-                eventColor = new Color(0.5f, 0f, 0.5f); // Purple
-                break;
-            default:
-                model = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                eventColor = Color.red;
-                break;
-        }
+        Color eventColor = new Color(1f, 0.5f, 0f);
+        var collider = model.GetComponent<Collider>();
+        if (collider != null) collider.enabled = false;
 
         if (model != null)
         {
             model.transform.SetParent(visual.transform);
-            model.transform.localPosition = Vector3.zero;
+            model.transform.localPosition = Vector3.up * 0.325f;
             Renderer rend = model.GetComponent<Renderer>();
             if (rend != null)
             {

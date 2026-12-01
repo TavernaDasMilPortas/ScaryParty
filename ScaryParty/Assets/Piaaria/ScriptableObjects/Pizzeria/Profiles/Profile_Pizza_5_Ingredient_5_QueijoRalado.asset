@@ -16,12 +16,12 @@ MonoBehaviour:
   displayName: Queijo Ralado
   stage: 1
   placementMode: 1
-  unitPrefab: {fileID: 5220987321227752152, guid: fa6c064843c9c48458d742d0a30fe08c, type: 3}
+  unitPrefab: {fileID: 0}
   overrideMaterial: {fileID: 0}
   unitPositionOffset: {x: 0, y: 0, z: 0}
   unitRotationEulerOffset: {x: 0, y: 0, z: 0}
   unitBaseScale: {x: 1, y: 1, z: 1}
-  tintColor: {r: 0.98, g: 0.92, b: 0.65, a: 1}
+  tintColor: {r: 0.8490566, g: 0.7453561, b: 0.2683339, a: 1}
   bakedTintColor: {r: 0.94, g: 0.72, b: 0.22, a: 1}
   burnedTintColor: {r: 0.24, g: 0.16, b: 0.1, a: 1}
   tintOnBake: 1
@@ -33,7 +33,7 @@ MonoBehaviour:
   scaleRange: {x: 0.95, y: 1.05}
   yOffset: 0.015
   layerHeight: 0.004
-  coatingScale: 0.96
+  coatingScale: 1.09
   thickness: 1
   centerOffset: {x: 0, y: 0, z: 0}
   centerScale: {x: 1, y: 1, z: 1}

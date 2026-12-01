@@ -27,7 +27,7 @@ namespace ScaryParty.Pizzeria.Stations
         public bool HasOrder { get; private set; }
 
         private MaterialPropertyBlock _paperMpb;
-        private Color _basePaperColor = new Color(0.96f, 0.94f, 0.88f);
+        private Color _basePaperColor = new Color32(255, 239, 215, 255);
         private Color _focusedColor = new Color(1.0f, 0.98f, 0.75f);
         private Color _urgentPaperColor = new Color(1.0f, 0.82f, 0.74f);
         private bool _isFocused = false;
@@ -50,6 +50,7 @@ namespace ScaryParty.Pizzeria.Stations
             }
 
             _paperMpb = new MaterialPropertyBlock();
+            ApplyIllustratedPaper();
             ApplyPaperTint(_basePaperColor);
             CaptureVisualPivotIfSafe();
 
@@ -351,6 +352,24 @@ namespace ScaryParty.Pizzeria.Stations
             }
 
             ApplyPaperTint(_basePaperColor);
+        }
+
+        // Keep the existing physical mesh, collider and focus/urgency animation.
+        // The shared texture is supplied via a per-renderer property block, not a material clone.
+        public void ApplyIllustratedPaper()
+        {
+            if (paperRenderer == null) return;
+            var sprite = ScaryParty.UI.Piaria.Core.PiariaGallerySkin.Load("GalleryPanel");
+            if (sprite == null) return;
+            var materials = paperRenderer.sharedMaterials;
+            if (materials == null || materials.Length != 1 || materials[0] == null) return;
+            var mat = materials[0];
+            string property = mat.HasProperty("_Texture") ? "_Texture" : mat.HasProperty("_BaseMap") ? "_BaseMap" : mat.HasProperty("_MainTex") ? "_MainTex" : null;
+            if (property == null) return;
+            _paperMpb ??= new MaterialPropertyBlock();
+            paperRenderer.GetPropertyBlock(_paperMpb, 0);
+            _paperMpb.SetTexture(property, sprite.texture);
+            paperRenderer.SetPropertyBlock(_paperMpb, 0);
         }
 
         private void ApplyPaperTint(Color color)

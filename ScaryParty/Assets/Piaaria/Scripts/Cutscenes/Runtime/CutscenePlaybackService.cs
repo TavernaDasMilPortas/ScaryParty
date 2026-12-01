@@ -1,4 +1,5 @@
 using System;
+using ScaryParty.Lighting;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -46,6 +47,7 @@ namespace ScaryParty.Cutscenes
         private string _loadingSceneName;
         private AsyncOperation _pendingLoadOp;
         private RenderTexture _renderTexture;
+        private ProceduralSkyRuntime _cutsceneSky;
         private Coroutine _activeRoutine;
         private bool _completionFired;
         private bool _cleaningUp;
@@ -243,13 +245,21 @@ namespace ScaryParty.Cutscenes
                 }
             }
 
+            ReleaseCutsceneSky();
+            if (def.useProceduralSky)
+            {
+                _cutsceneSky = new ProceduralSkyRuntime(_activeStage.outputCamera);
+                _cutsceneSky.Apply(def.skyProfile, def.skyHour, def.skyNight, 0f);
+            }
+
             AllocateRenderTexture(def);
             // Impede auto-play (PlayOnAwake) e vazamento para tela principal durante preload
             _activeStage.director.Stop();
-            _activeStage.director.timeUpdateMode = def.useUnscaledTime
-                ? DirectorUpdateMode.UnscaledGameTime
-                : DirectorUpdateMode.GameTime;
+            _activeStage.director.timeUpdateMode = def.syncWithDspClock
+                ? DirectorUpdateMode.DSPClock
+                : (def.useUnscaledTime ? DirectorUpdateMode.UnscaledGameTime : DirectorUpdateMode.GameTime);
             _activeStage.director.time = 0.0;
+            _activeStage.ApplyRuntimeVisualOverrides();
             _activeStage.director.Evaluate();
             _activeStage.outputCamera.targetTexture = _renderTexture;
             _activeStage.outputCamera.enabled = false;
@@ -346,6 +356,30 @@ namespace ScaryParty.Cutscenes
             }
         }
 
+        private void LateUpdate()
+        {
+            if (_cutsceneSky != null && _activeDef != null && _activeStage != null &&
+                (_state == CutscenePlaybackState.Ready || _state == CutscenePlaybackState.Playing))
+            {
+                if (_activeDef.useProceduralSky)
+                    _cutsceneSky.Apply(_activeDef.skyProfile, _activeDef.skyHour, _activeDef.skyNight, Time.unscaledDeltaTime);
+                else
+                    _cutsceneSky.Restore();
+            }
+        }
+
+        private void ReleaseCutsceneSky()
+        {
+            _cutsceneSky?.Dispose();
+            _cutsceneSky = null;
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseCutsceneSky();
+            if (Instance == this) Instance = null;
+        }
+
         private void FinishSession(bool skipped)
         {
             if (_cleaningUp || _state == CutscenePlaybackState.Finishing || _state == CutscenePlaybackState.Idle)
@@ -382,6 +416,8 @@ namespace ScaryParty.Cutscenes
                 }
                 _activeStage.gameObject.SetActive(false);
             }
+
+            ReleaseCutsceneSky();
 
             if (_disabledGameplayCam != null)
             {

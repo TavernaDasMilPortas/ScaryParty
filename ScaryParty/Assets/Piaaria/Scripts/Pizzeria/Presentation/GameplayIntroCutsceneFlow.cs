@@ -76,6 +76,10 @@ namespace ScaryParty.Pizzeria.Presentation
                 return existing;
             }
             var go = new GameObject("GameplayIntroCutsceneFlow");
+            // On remote clients NGO can spawn the root before setting the active scene.
+            var root = PizzeriaRoot.Instance;
+            if (root != null && root.gameObject.scene.IsValid() && root.gameObject.scene.isLoaded)
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, root.gameObject.scene);
             return go.AddComponent<GameplayIntroCutsceneFlow>();
         }
 
@@ -430,6 +434,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
         private void OnDestroy()
         {
+            if (Instance != this) return;
             UnbindCutsceneEvents();
             if (CutscenePlaybackService.Instance != null &&
                 CutscenePlaybackService.Instance.State != CutscenePlaybackState.Idle)

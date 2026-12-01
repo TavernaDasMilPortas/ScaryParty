@@ -277,7 +277,11 @@ namespace ScaryParty.Pizzeria.Composition
                 inst.name = "MotorcycleVisual";
                 inst.transform.localPosition = Vector3.zero;
                 inst.transform.localRotation = Quaternion.identity;
-                foreach (var c in inst.GetComponentsInChildren<Collider>(true)) DestroyCollider(c.gameObject);
+                foreach (var visualCollider in inst.GetComponentsInChildren<Collider>(true))
+                {
+                    visualCollider.enabled = false;
+                    Object.Destroy(visualCollider);
+                }
 
                 var prefabRig = inst.GetComponentInChildren<ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig>(true);
                 if (prefabRig != null)
@@ -292,39 +296,7 @@ namespace ScaryParty.Pizzeria.Composition
             }
             else
             {
-                var chassis = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                chassis.name = "Chassis";
-                chassis.transform.SetParent(bike.transform, false);
-                chassis.transform.localPosition = new Vector3(0f, 0.58f, 0f);
-                chassis.transform.localScale = new Vector3(0.45f, 0.42f, 1.65f);
-                DestroyCollider(chassis);
-                TintObject(chassis, new Color(0.82f, 0.14f, 0.14f));
-
-                var wheelFront = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                wheelFront.name = "WheelFront";
-                wheelFront.transform.SetParent(bike.transform, false);
-                wheelFront.transform.localPosition = new Vector3(0f, 0.32f, 0.72f);
-                wheelFront.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                wheelFront.transform.localScale = new Vector3(0.62f, 0.09f, 0.62f);
-                DestroyCollider(wheelFront);
-                TintObject(wheelFront, new Color(0.1f, 0.1f, 0.12f));
-
-                var wheelBack = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                wheelBack.name = "WheelBack";
-                wheelBack.transform.SetParent(bike.transform, false);
-                wheelBack.transform.localPosition = new Vector3(0f, 0.32f, -0.72f);
-                wheelBack.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                wheelBack.transform.localScale = new Vector3(0.62f, 0.11f, 0.62f);
-                DestroyCollider(wheelBack);
-                TintObject(wheelBack, new Color(0.1f, 0.1f, 0.12f));
-
-                var handlebar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                handlebar.name = "Handlebar";
-                handlebar.transform.SetParent(bike.transform, false);
-                handlebar.transform.localPosition = new Vector3(0f, 1.02f, 0.56f);
-                handlebar.transform.localScale = new Vector3(0.75f, 0.08f, 0.1f);
-                DestroyCollider(handlebar);
-                TintObject(handlebar, new Color(0.75f, 0.78f, 0.82f));
+                Debug.LogError("Motorcycle visual prefab missing. Import the final model using the motorcycle setup tool.");
             }
 
             if (seat == null) seat = bikeRig.ResolveAnchor(ref bikeRig.seatAnchor, "RiderSeatAnchor", new Vector3(0f, 0.78f, -0.1f), Vector3.zero);

@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -255,6 +256,17 @@ namespace ScaryParty.Pizzeria.Presentation
             _glossImage.raycastTarget = false;
             glossObj.SetActive(showGlossOverlay);
 
+            // Artwork only: retain the existing fill anchors, interpolation and visibility.
+            var uiCatalog = ScaryParty.UI.Piaria.Core.PiariaUIAssetCatalog.Instance;
+            if (uiCatalog?.progressBarFrame != null)
+            {
+                _borderImage.sprite = uiCatalog.progressBarFrame;
+                _borderImage.type = Image.Type.Simple;
+                _borderImage.color = Color.white;
+                _bgImage.color = Color.clear;
+                _glossImage.color = Color.clear;
+            }
+
             // Texto de Porcentagem
             GameObject textObj = new GameObject("PercentageText");
             textObj.transform.SetParent(transform, false);
@@ -348,7 +360,14 @@ namespace ScaryParty.Pizzeria.Presentation
             if (_fillImage != null)
             {
                 _fillImage.rectTransform.anchorMax = new Vector2(_currentProgress, 1f);
-                _fillImage.color = _targetColor;
+                var galleryFill = GallerySkin.ProgressSprite(_targetColor);
+                if (galleryFill != null)
+                {
+                    if (_fillImage.sprite != galleryFill) _fillImage.sprite = galleryFill;
+                    _fillImage.type = Image.Type.Simple;
+                    _fillImage.color = Color.white;
+                }
+                else _fillImage.color = _targetColor;
             }
 
             // Atualização de texto de porcentagem
@@ -416,7 +435,14 @@ namespace ScaryParty.Pizzeria.Presentation
                 if (_fillImage != null)
                 {
                     _fillImage.rectTransform.anchorMax = new Vector2(_currentProgress, 1f);
-                    _fillImage.color = _targetColor;
+                    var galleryFill = GallerySkin.ProgressSprite(_targetColor);
+                if (galleryFill != null)
+                {
+                    if (_fillImage.sprite != galleryFill) _fillImage.sprite = galleryFill;
+                    _fillImage.type = Image.Type.Simple;
+                    _fillImage.color = Color.white;
+                }
+                else _fillImage.color = _targetColor;
                 }
             }
         }

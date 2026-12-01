@@ -20,4 +20,4 @@ MonoBehaviour:
   preparedIngredientId: 0
   placeholderColor: {r: 1, g: 1, b: 1, a: 1}
   placeholderPrefab: {fileID: 6879411391212354711, guid: 2a3415163de1ba646aa6aa2c4e805240, type: 3}
-  pizzaVisualPrefab: {fileID: 6879411391212354711, guid: 2a3415163de1ba646aa6aa2c4e805240, type: 3}
+  pizzaVisualPrefab: {fileID: 0}

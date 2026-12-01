@@ -67,6 +67,9 @@ namespace ScaryParty.UI.Piaria.Presenters
         private Label _nightBannerLabel;
         private VisualElement _combatStatusBox;
         private Label _healthStatusLabel;
+        private VisualElement _healthFill;
+        private int _lastHealthHud = -1;
+        private int _lastMaxHealthHud = -1;
         private VisualElement _slingPill;
         private Label _slingStatusLabel;
         private Label _bagIntegrityLabel;
@@ -202,6 +205,8 @@ namespace ScaryParty.UI.Piaria.Presenters
             _nightBannerLabel = _root.Q<Label>("NightStatusLabel");
             _combatStatusBox = _root.Q<VisualElement>("CombatBagStatusBox");
             _healthStatusLabel = _root.Q<Label>("HealthStatusLabel");
+            _healthFill = _root.Q<VisualElement>("HealthFill");
+            PiariaGallerySkin.Track(_root.Q<VisualElement>("HealthTrack"));
             _weaponAmmoPill = _root.Q<VisualElement>("WeaponAmmoPill");
             _weaponAmmoLabel = _root.Q<Label>("WeaponAmmoLabel");
             _slingPill = _root.Q<VisualElement>("SlingPill");
@@ -328,6 +333,17 @@ namespace ScaryParty.UI.Piaria.Presenters
         {
             EnsureInitialized();
             if (_healthStatusLabel == null) return;
+
+            if (_healthFill != null)
+            {
+                float healthRatio = isDead || incapacitated ? 0f : (maxHp > 0 ? Mathf.Clamp01((float)currentHp / maxHp) : 1f);
+                _healthFill.style.width = Length.Percent(healthRatio * 100f);
+                PiariaGallerySkin.Fill(_healthFill, healthRatio <= .3f ? Color.red : healthRatio <= .6f ? new Color(1f, .55f, .1f) : Color.green);
+                if (_lastHealthHud >= 0 && _lastMaxHealthHud == maxHp && currentHp != _lastHealthHud && !isDead && !incapacitated)
+                    UIToolkitTweenService.PulseScale(_healthStatusLabel, 1.08f, .09f, .14f);
+                _lastHealthHud = currentHp;
+                _lastMaxHealthHud = maxHp;
+            }
 
             _healthStatusLabel.RemoveFromClassList("status-healthy");
             _healthStatusLabel.RemoveFromClassList("status-warning");

@@ -16,18 +16,18 @@ MonoBehaviour:
   displayName: Cogumelo Fatiado
   stage: 1
   placementMode: 0
-  unitPrefab: {fileID: 5813743470267106932, guid: 8ca9ebc3866c9254db9a7cbc26a0afe5, type: 3}
+  unitPrefab: {fileID: 919132149155446097, guid: 1206f8ede995ac9498f5a9011566305b, type: 3}
   overrideMaterial: {fileID: 0}
   unitPositionOffset: {x: 0, y: 0, z: 0}
   unitRotationEulerOffset: {x: 0, y: 0, z: 0}
-  unitBaseScale: {x: 0.43, y: 0.43, z: 0.43}
+  unitBaseScale: {x: 0.02, y: 0.001, z: 0.02}
   tintColor: {r: 1, g: 1, b: 1, a: 1}
   bakedTintColor: {r: 0.85, g: 0.65, b: 0.4, a: 1}
   burnedTintColor: {r: 0.15, g: 0.12, b: 0.12, a: 1}
-  tintOnBake: 1
-  piecesPerPortion: 4
-  minRadius: 0.035
-  maxRadius: 0.125
+  tintOnBake: 0
+  piecesPerPortion: 8
+  minRadius: 0.0667
+  maxRadius: 0.1505
   occupancyRadius: 0.028
   minDistanceBetweenPieces: 0.055
   scaleRange: {x: 0.95, y: 1.05}

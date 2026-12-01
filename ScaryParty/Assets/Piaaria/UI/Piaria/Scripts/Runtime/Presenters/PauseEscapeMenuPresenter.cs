@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -129,7 +130,7 @@ namespace ScaryParty.UI.Piaria.Presenters
             _card = new VisualElement();
             _card.AddToClassList("pause-card");
             if (catalog != null && catalog.paperPanel1 != null)
-                _card.style.backgroundImage = new StyleBackground(catalog.paperPanel1);
+                GallerySkin.Panel(_card);
 
             var title = new Label("PAUSA — PIZZARIA");
             title.AddToClassList("pause-title");

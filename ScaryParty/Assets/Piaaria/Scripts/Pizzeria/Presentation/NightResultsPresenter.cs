@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Netcode;
@@ -40,6 +41,7 @@ namespace ScaryParty.Pizzeria.Presentation
         private Label _clientWaitLabel;
         private Button _nextNightBtn;
         private Button _retryNightBtn;
+        private Button _menuBtn;
 
         private bool _isOpen = false;
         private bool _hasLock = false;
@@ -104,15 +106,9 @@ namespace ScaryParty.Pizzeria.Presentation
             _card = new VisualElement();
             _card.name = "NightResultsCard";
             _card.style.width = 580;
-            _card.style.backgroundColor = new Color(0.11f, 0.11f, 0.14f, 0.98f);
-            _card.style.borderTopWidth = 3;
-            _card.style.borderBottomWidth = 3;
-            _card.style.borderLeftWidth = 3;
-            _card.style.borderRightWidth = 3;
-            _card.style.borderTopLeftRadius = 14;
-            _card.style.borderTopRightRadius = 14;
-            _card.style.borderBottomLeftRadius = 14;
-            _card.style.borderBottomRightRadius = 14;
+            GallerySkin.Panel(_card);
+            // Gallery V2: borderTopWidth is supplied by the shared art.
+            GallerySkin.Font(_card);
             _card.style.paddingLeft = 28;
             _card.style.paddingRight = 28;
             _card.style.paddingTop = 26;
@@ -127,20 +123,20 @@ namespace ScaryParty.Pizzeria.Presentation
 
             _subtitleLabel = new Label("");
             _subtitleLabel.style.fontSize = 17;
-            _subtitleLabel.style.color = new Color(0.9f, 0.88f, 0.84f);
+            GallerySkin.Text(_subtitleLabel, new Color(0.9f, 0.88f, 0.84f), true);
             _subtitleLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
             _subtitleLabel.style.marginBottom = 16;
             _card.Add(_subtitleLabel);
 
             _statsLabel = new Label("");
             _statsLabel.style.fontSize = 18;
-            _statsLabel.style.color = new Color(0.95f, 0.95f, 0.98f);
-            _statsLabel.style.backgroundColor = new Color(0.06f, 0.06f, 0.08f, 0.9f);
-            _statsLabel.style.borderTopLeftRadius = 8;
+            GallerySkin.Text(_statsLabel, new Color(0.95f, 0.95f, 0.98f));
+            GallerySkin.Card(_statsLabel);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(_statsLabel);
             _card.Add(_statsLabel);
-            _statsLabel.style.borderTopRightRadius = 8;
-            _statsLabel.style.borderBottomLeftRadius = 8;
-            _statsLabel.style.borderBottomRightRadius = 8;
+            // Gallery V2: borderTopRightRadius is supplied by the shared art.
+            GallerySkin.Font(_statsLabel);
             _statsLabel.style.paddingLeft = 16;
             _statsLabel.style.paddingRight = 16;
             _statsLabel.style.paddingTop = 14;
@@ -149,7 +145,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
             _clientWaitLabel = new Label("Aguardando decisão do Host...");
             _clientWaitLabel.style.fontSize = 16;
-            _clientWaitLabel.style.color = new Color(0.9f, 0.78f, 0.4f);
+            GallerySkin.Text(_clientWaitLabel, new Color(0.9f, 0.78f, 0.4f));
             _clientWaitLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
             _clientWaitLabel.style.marginBottom = 12;
             _clientWaitLabel.style.display = DisplayStyle.None;
@@ -173,8 +169,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _retryNightBtn.style.marginRight = 8;
             _retryNightBtn.style.fontSize = 17;
             _retryNightBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _retryNightBtn.style.backgroundColor = new Color(0.72f, 0.35f, 0.18f);
-            _retryNightBtn.style.color = Color.white;
+            GallerySkin.Button(_retryNightBtn, new Color(0.72f, 0.35f, 0.18f));
+            GallerySkin.Text(_retryNightBtn, Color.white, true);
             btnRow.Add(_retryNightBtn);
 
             _nextNightBtn = new Button(() =>
@@ -191,11 +187,11 @@ namespace ScaryParty.Pizzeria.Presentation
             _nextNightBtn.style.marginLeft = 8;
             _nextNightBtn.style.fontSize = 17;
             _nextNightBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _nextNightBtn.style.backgroundColor = new Color(0.18f, 0.58f, 0.32f);
-            _nextNightBtn.style.color = Color.white;
+            GallerySkin.Button(_nextNightBtn, new Color(0.18f, 0.58f, 0.32f));
+            GallerySkin.Text(_nextNightBtn, Color.white, true);
             btnRow.Add(_nextNightBtn);
 
-            var menuBtn = new Button(ReturnToMainMenu)
+            var menuBtn = _menuBtn = new Button(ReturnToMainMenu)
             {
                 text = "Voltar ao Menu"
             };
@@ -204,8 +200,8 @@ namespace ScaryParty.Pizzeria.Presentation
             menuBtn.style.marginLeft = 8;
             menuBtn.style.fontSize = 15;
             menuBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
-            menuBtn.style.backgroundColor = new Color(0.32f, 0.34f, 0.42f);
-            menuBtn.style.color = Color.white;
+            GallerySkin.Button(menuBtn, new Color(0.32f, 0.34f, 0.42f));
+            GallerySkin.Text(menuBtn, Color.white, true);
             btnRow.Add(menuBtn);
 
             _card.Add(btnRow);
@@ -256,6 +252,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
             _isOpen = true;
             _overlay.style.display = DisplayStyle.Flex;
+            GallerySkin.Open(_card);
             if (!_hasLock)
             {
                 GameplayInputGate.PushLock();
@@ -277,10 +274,8 @@ namespace ScaryParty.Pizzeria.Presentation
 
             if (_card != null)
             {
-                _card.style.borderTopColor = accent;
-                _card.style.borderBottomColor = accent;
-                _card.style.borderLeftColor = accent;
-                _card.style.borderRightColor = accent;
+                // Gallery V2: borderTopColor is supplied by the shared art.
+                GallerySkin.Font(_card);
             }
 
             if (_titleLabel != null)
@@ -295,7 +290,7 @@ namespace ScaryParty.Pizzeria.Presentation
                     _titleLabel.text = $"DERROTA OPERACIONAL — NOITE {dto.NightNumber}";
                 if (dto.IsForcedDebugOutcome)
                     _titleLabel.text += " [DEBUG FORÇADO]";
-                _titleLabel.style.color = accent;
+                GallerySkin.Text(_titleLabel, accent, true);
             }
 
             if (_subtitleLabel != null)
@@ -337,6 +332,11 @@ namespace ScaryParty.Pizzeria.Presentation
             bool isHost = NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening || NetworkManager.Singleton.IsServer;
             if (_clientWaitLabel != null)
                 _clientWaitLabel.style.display = isHost ? DisplayStyle.None : DisplayStyle.Flex;
+            if (_menuBtn != null)
+            {
+                bool networked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+                _menuBtn.text = networked ? (isHost ? "Voltar à Sala" : "Sair da Partida") : "Voltar ao Menu";
+            }
 
             if (_retryNightBtn != null)
             {
@@ -377,6 +377,14 @@ namespace ScaryParty.Pizzeria.Presentation
 
         private void ReturnToMainMenu()
         {
+            var nm = NetworkManager.Singleton;
+            if (nm != null && nm.IsListening && nm.IsServer)
+            {
+                // Returning from results is a network scene transition, not a session shutdown.
+                var status = PizzeriaSceneLoadingCoordinator.EnsureInstance().BeginNetworkedTransition("ReadyScene");
+                if (status == SceneEventProgressStatus.Started) Close();
+                return;
+            }
             Close();
             if (RoomDiscoveryService.Instance != null)
                 RoomDiscoveryService.Instance.StopHosting();

@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using System.Collections;
 using UnityEngine;
@@ -383,33 +384,33 @@ namespace ScaryParty.Pizzeria.Presentation
                 _card.style.paddingRight = 32;
                 _card.style.paddingTop = 28;
                 _card.style.paddingBottom = 28;
-                _card.style.backgroundColor = new Color(0.11f, 0.09f, 0.14f, 0.96f);
-                _card.style.borderTopWidth = 2;
-                _card.style.borderBottomWidth = 2;
-                _card.style.borderLeftWidth = 2;
-                _card.style.borderRightWidth = 2;
+                GallerySkin.Panel(_card);
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
                 var borderCol = new Color(0.95f, 0.48f, 0.16f, 0.85f);
-                _card.style.borderTopColor = borderCol;
-                _card.style.borderBottomColor = borderCol;
-                _card.style.borderLeftColor = borderCol;
-                _card.style.borderRightColor = borderCol;
-                _card.style.borderTopLeftRadius = 14;
-                _card.style.borderTopRightRadius = 14;
-                _card.style.borderBottomLeftRadius = 14;
-                _card.style.borderBottomRightRadius = 14;
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
+                GallerySkin.Font(_card);
                 _card.style.alignItems = Align.Center;
 
                 var title = new Label("P.I.A.R.I.A. — TURNO NOTURNO");
                 title.style.fontSize = 30;
                 title.style.unityFontStyleAndWeight = FontStyle.Bold;
-                title.style.color = new Color(0.98f, 0.78f, 0.28f);
+                GallerySkin.Text(title, new Color(0.98f, 0.78f, 0.28f), true);
                 title.style.marginBottom = 6;
                 _card.Add(title);
 
                 _nightBannerLabel = new Label();
                 _nightBannerLabel.style.fontSize = 18;
                 _nightBannerLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-                _nightBannerLabel.style.color = new Color(1f, 0.56f, 0.24f);
+                GallerySkin.Text(_nightBannerLabel, new Color(1f, 0.56f, 0.24f));
                 _nightBannerLabel.style.marginBottom = 20;
                 RefreshNightBannerText();
                 _card.Add(_nightBannerLabel);
@@ -435,13 +436,13 @@ namespace ScaryParty.Pizzeria.Presentation
                 _stageTagLabel = new Label("Preparando conexão");
                 _stageTagLabel.style.fontSize = 12;
                 _stageTagLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-                _stageTagLabel.style.color = new Color(0.84f, 0.80f, 0.90f);
+                GallerySkin.Text(_stageTagLabel, new Color(0.84f, 0.80f, 0.90f));
                 _stageTagLabel.style.marginBottom = 4;
                 _card.Add(_stageTagLabel);
 
                 _statusLabel = new Label("Preparando turno...");
                 _statusLabel.style.fontSize = 16;
-                _statusLabel.style.color = Color.white;
+                GallerySkin.Text(_statusLabel, Color.white);
                 _statusLabel.style.marginBottom = 10;
                 _card.Add(_statusLabel);
 
@@ -461,14 +462,14 @@ namespace ScaryParty.Pizzeria.Presentation
                 _percentLabel.style.width = 52;
                 _percentLabel.style.fontSize = 15;
                 _percentLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-                _percentLabel.style.color = new Color(0.98f, 0.78f, 0.28f);
+                GallerySkin.Text(_percentLabel, new Color(0.98f, 0.78f, 0.28f));
                 _percentLabel.style.unityTextAlign = TextAnchor.MiddleRight;
                 progressRow.Add(_percentLabel);
                 _card.Add(progressRow);
 
                 _hintLabel = new Label(GameplayHints[0]);
                 _hintLabel.style.fontSize = 12;
-                _hintLabel.style.color = new Color(0.72f, 0.72f, 0.78f);
+                GallerySkin.Text(_hintLabel, new Color(0.72f, 0.72f, 0.78f));
                 _hintLabel.style.whiteSpace = WhiteSpace.Normal;
                 _hintLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
                 _card.Add(_hintLabel);
@@ -478,8 +479,8 @@ namespace ScaryParty.Pizzeria.Presentation
                 _cancelBtn.style.height = 32;
                 _cancelBtn.style.paddingLeft = 14;
                 _cancelBtn.style.paddingRight = 14;
-                _cancelBtn.style.backgroundColor = new Color(0.32f, 0.28f, 0.36f);
-                _cancelBtn.style.color = Color.white;
+                GallerySkin.Button(_cancelBtn, new Color(0.32f, 0.28f, 0.36f));
+                GallerySkin.Text(_cancelBtn, Color.white, true);
                 _cancelBtn.style.display = DisplayStyle.None;
                 _card.Add(_cancelBtn);
 
@@ -490,17 +491,17 @@ namespace ScaryParty.Pizzeria.Presentation
                 _errorBox.style.paddingBottom = 10;
                 _errorBox.style.paddingLeft = 12;
                 _errorBox.style.paddingRight = 12;
-                _errorBox.style.backgroundColor = new Color(0.28f, 0.08f, 0.09f, 0.96f);
-                _errorBox.style.borderTopLeftRadius = 8;
-                _errorBox.style.borderTopRightRadius = 8;
-                _errorBox.style.borderBottomLeftRadius = 8;
-                _errorBox.style.borderBottomRightRadius = 8;
+                GallerySkin.Card(_errorBox);
+                GallerySkin.Font(_errorBox);
+                GallerySkin.Font(_errorBox);
+                GallerySkin.Font(_errorBox);
+                GallerySkin.Font(_errorBox);
                 _errorBox.style.alignItems = Align.Center;
                 _errorBox.style.display = DisplayStyle.None;
 
                 _errorReasonLabel = new Label();
                 _errorReasonLabel.style.fontSize = 14;
-                _errorReasonLabel.style.color = new Color(1f, 0.72f, 0.72f);
+                GallerySkin.Text(_errorReasonLabel, new Color(1f, 0.72f, 0.72f));
                 _errorReasonLabel.style.whiteSpace = WhiteSpace.Normal;
                 _errorReasonLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
                 _errorReasonLabel.style.marginBottom = 10;
@@ -515,8 +516,8 @@ namespace ScaryParty.Pizzeria.Presentation
                 _errorRetryBtn.style.paddingLeft = 14;
                 _errorRetryBtn.style.paddingRight = 14;
                 _errorRetryBtn.style.marginRight = 8;
-                _errorRetryBtn.style.backgroundColor = new Color(0.85f, 0.45f, 0.16f);
-                _errorRetryBtn.style.color = Color.white;
+                GallerySkin.Button(_errorRetryBtn, new Color(0.85f, 0.45f, 0.16f));
+                GallerySkin.Text(_errorRetryBtn, Color.white, true);
                 _errorRetryBtn.style.display = DisplayStyle.None;
                 errBtnRow.Add(_errorRetryBtn);
 
@@ -524,8 +525,8 @@ namespace ScaryParty.Pizzeria.Presentation
                 _errorMenuBtn.style.height = 34;
                 _errorMenuBtn.style.paddingLeft = 14;
                 _errorMenuBtn.style.paddingRight = 14;
-                _errorMenuBtn.style.backgroundColor = new Color(0.72f, 0.22f, 0.22f);
-                _errorMenuBtn.style.color = Color.white;
+                GallerySkin.Button(_errorMenuBtn, new Color(0.72f, 0.22f, 0.22f));
+                GallerySkin.Text(_errorMenuBtn, Color.white, true);
                 errBtnRow.Add(_errorMenuBtn);
 
                 _errorBox.Add(errBtnRow);
@@ -1329,6 +1330,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 // Mantém overlay 100% opaco até a apresentação (cutscene/briefing) concluir preload e liberar explicitamente
                 _waitingForPresentationHandoff = true;
                 HoldForPresentation(myTransitionId);
+                GameplayIntroCutsceneFlow.EnsureInstance();
                 Debug.Log($"[LoadingCoordinator] Gameplay pronto — aguardando ReleaseToCutscene (token={myTransitionId}).");
                 onReadyCallback?.Invoke();
 

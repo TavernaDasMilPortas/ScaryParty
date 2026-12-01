@@ -1,3 +1,4 @@
+using GallerySkin = ScaryParty.UI.Piaria.Core.PiariaGallerySkin;
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -117,23 +118,14 @@ namespace ScaryParty.Pizzeria.Presentation
             _sheetBox = new VisualElement();
             _sheetBox.name = "TicketSheetCard";
             _sheetBox.style.width = 600;
-            _sheetBox.style.backgroundColor = new Color(0.96f, 0.94f, 0.88f, 1f);
+            GallerySkin.Panel(_sheetBox);
             if (ScaryParty.UI.Piaria.Core.PiariaUIAssetCatalog.Instance?.paperPanel1 != null)
             {
-                _sheetBox.style.backgroundImage = new StyleBackground(ScaryParty.UI.Piaria.Core.PiariaUIAssetCatalog.Instance.paperPanel1);
+                // Gallery V2: backgroundImage is supplied by the shared art.
+                GallerySkin.Font(_sheetBox);
             }
-            _sheetBox.style.borderTopWidth = 3;
-            _sheetBox.style.borderBottomWidth = 3;
-            _sheetBox.style.borderLeftWidth = 3;
-            _sheetBox.style.borderRightWidth = 3;
-            _sheetBox.style.borderTopColor = new Color(0.35f, 0.25f, 0.15f);
-            _sheetBox.style.borderBottomColor = new Color(0.35f, 0.25f, 0.15f);
-            _sheetBox.style.borderLeftColor = new Color(0.35f, 0.25f, 0.15f);
-            _sheetBox.style.borderRightColor = new Color(0.35f, 0.25f, 0.15f);
-            _sheetBox.style.borderTopLeftRadius = 10;
-            _sheetBox.style.borderTopRightRadius = 10;
-            _sheetBox.style.borderBottomLeftRadius = 10;
-            _sheetBox.style.borderBottomRightRadius = 10;
+            // Gallery V2: borderTopWidth is supplied by the shared art.
+            GallerySkin.Font(_sheetBox);
             _sheetBox.style.paddingLeft = 28;
             _sheetBox.style.paddingRight = 28;
             _sheetBox.style.paddingTop = 24;
@@ -148,7 +140,7 @@ namespace ScaryParty.Pizzeria.Presentation
             _titleLabel = new Label("COMANDA #0");
             _titleLabel.style.fontSize = 28;
             _titleLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _titleLabel.style.color = new Color(0.2f, 0.15f, 0.1f);
+            GallerySkin.Text(_titleLabel, new Color(0.2f, 0.15f, 0.1f), true);
             header.Add(_titleLabel);
 
             var closeBtn = new Button(Close);
@@ -156,8 +148,8 @@ namespace ScaryParty.Pizzeria.Presentation
             closeBtn.style.fontSize = 22;
             closeBtn.style.width = 38;
             closeBtn.style.height = 38;
-            closeBtn.style.backgroundColor = new Color(0.85f, 0.3f, 0.25f);
-            closeBtn.style.color = Color.white;
+            GallerySkin.Button(closeBtn, new Color(0.85f, 0.3f, 0.25f));
+            GallerySkin.Text(closeBtn, Color.white, true);
             header.Add(closeBtn);
 
             _sheetBox.Add(header);
@@ -165,14 +157,14 @@ namespace ScaryParty.Pizzeria.Presentation
             _addressLabel = new Label("DESTINO: Endereço 1");
             _addressLabel.style.fontSize = 24;
             _addressLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _addressLabel.style.color = new Color(0.7f, 0.1f, 0.1f);
+            GallerySkin.Text(_addressLabel, new Color(0.7f, 0.1f, 0.1f));
             _addressLabel.style.marginBottom = 6;
             _sheetBox.Add(_addressLabel);
 
             _teamStatusLabel = new Label("ETAPA: NOVO | Responsável: Livre");
             _teamStatusLabel.style.fontSize = 16;
             _teamStatusLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _teamStatusLabel.style.color = new Color(0.25f, 0.25f, 0.3f);
+            GallerySkin.Text(_teamStatusLabel, new Color(0.25f, 0.25f, 0.3f));
             _teamStatusLabel.style.marginBottom = 10;
             _sheetBox.Add(_teamStatusLabel);
 
@@ -185,7 +177,7 @@ namespace ScaryParty.Pizzeria.Presentation
             var itemsHeader = new Label("COMPOSIÇÃO DO PEDIDO (INGREDIENTES):");
             itemsHeader.style.fontSize = 18;
             itemsHeader.style.unityFontStyleAndWeight = FontStyle.Bold;
-            itemsHeader.style.color = new Color(0.3f, 0.25f, 0.2f);
+            GallerySkin.Text(itemsHeader, new Color(0.3f, 0.25f, 0.2f), true);
             itemsHeader.style.marginBottom = 8;
             _sheetBox.Add(itemsHeader);
 
@@ -202,19 +194,19 @@ namespace ScaryParty.Pizzeria.Presentation
             _timerLabel = new Label("TEMPO RESTANTE: 05:00");
             _timerLabel.style.fontSize = 22;
             _timerLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _timerLabel.style.color = new Color(0.1f, 0.5f, 0.1f);
+            GallerySkin.Text(_timerLabel, new Color(0.1f, 0.5f, 0.1f));
             _timerLabel.style.marginBottom = 18;
             _sheetBox.Add(_timerLabel);
 
             _archiveHintLabel = new Label("[Segurar F] para arquivar comanda");
             _archiveHintLabel.style.fontSize = 17;
-            _archiveHintLabel.style.color = new Color(0.4f, 0.35f, 0.3f);
+            GallerySkin.Text(_archiveHintLabel, new Color(0.4f, 0.35f, 0.3f));
             _archiveHintLabel.style.marginBottom = 6;
             _sheetBox.Add(_archiveHintLabel);
 
             var barBg = new VisualElement();
             barBg.style.height = 12;
-            barBg.style.backgroundColor = new Color(0.8f, 0.75f, 0.7f);
+            GallerySkin.Track(barBg);
             barBg.style.borderTopLeftRadius = 6;
             barBg.style.borderTopRightRadius = 6;
             barBg.style.borderBottomLeftRadius = 6;
@@ -224,7 +216,7 @@ namespace ScaryParty.Pizzeria.Presentation
             _archiveBar = new VisualElement();
             _archiveBar.style.height = 12;
             _archiveBar.style.width = 0;
-            _archiveBar.style.backgroundColor = new Color(0.2f, 0.6f, 0.9f);
+            GallerySkin.Fill(_archiveBar, new Color(0.2f, 0.6f, 0.9f));
             _archiveBar.style.borderTopLeftRadius = 6;
             _archiveBar.style.borderTopRightRadius = 6;
             _archiveBar.style.borderBottomLeftRadius = 6;
@@ -240,8 +232,8 @@ namespace ScaryParty.Pizzeria.Presentation
             _claimToggleBtn.text = "Assumir Pedido [C]";
             _claimToggleBtn.style.fontSize = 17;
             _claimToggleBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _claimToggleBtn.style.backgroundColor = new Color(0.18f, 0.45f, 0.72f);
-            _claimToggleBtn.style.color = Color.white;
+            GallerySkin.Button(_claimToggleBtn, new Color(0.18f, 0.45f, 0.72f));
+            GallerySkin.Text(_claimToggleBtn, Color.white, true);
             _claimToggleBtn.style.paddingLeft = 18;
             _claimToggleBtn.style.paddingRight = 18;
             _claimToggleBtn.style.paddingTop = 10;
@@ -255,6 +247,7 @@ namespace ScaryParty.Pizzeria.Presentation
             closeButtonFooter.style.paddingRight = 20;
             closeButtonFooter.style.paddingTop = 10;
             closeButtonFooter.style.paddingBottom = 10;
+            GallerySkin.Button(closeButtonFooter, new Color(0.72f, 0.35f, 0.18f));
             footer.Add(closeButtonFooter);
 
             _sheetBox.Add(footer);
@@ -273,6 +266,7 @@ namespace ScaryParty.Pizzeria.Presentation
             _openedFrame = Time.frameCount;
             _archiveHoldTimer = 0f;
             _modalOverlay.style.display = DisplayStyle.Flex;
+            GallerySkin.Open(_sheetBox);
 
             if (!_hasModalLock)
             {
@@ -311,9 +305,9 @@ namespace ScaryParty.Pizzeria.Presentation
             if (_addressLabel != null)
             {
                 _addressLabel.text = $"DESTINO: {TicketSheetView.FormatOrderDestinationHeader(_currentOrder)}";
-                _addressLabel.style.color = _currentOrder.IsDineIn
+                GallerySkin.Text(_addressLabel, _currentOrder.IsDineIn
                     ? new Color(0.1f, 0.35f, 0.65f)
-                    : new Color(0.7f, 0.1f, 0.1f);
+                    : new Color(0.7f, 0.1f, 0.1f));
             }
 
             RefreshTeamClaimUi();
@@ -354,21 +348,19 @@ namespace ScaryParty.Pizzeria.Presentation
             itemBox.style.paddingBottom = 6;
             itemBox.style.paddingLeft = 10;
             itemBox.style.paddingRight = 10;
-            itemBox.style.backgroundColor = new Color(0.90f, 0.87f, 0.78f, 0.75f);
-            itemBox.style.borderTopLeftRadius = 6;
-            itemBox.style.borderTopRightRadius = 6;
-            itemBox.style.borderBottomLeftRadius = 6;
-            itemBox.style.borderBottomRightRadius = 6;
+            GallerySkin.Card(itemBox);
+            // Gallery V2: borderTopLeftRadius is supplied by the shared art.
+            GallerySkin.Font(itemBox);
 
             var nameLbl = new Label($"• {qty}x {shortTitle}");
             nameLbl.style.fontSize = 20;
             nameLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
-            nameLbl.style.color = new Color(0.2f, 0.15f, 0.1f);
+            GallerySkin.Text(nameLbl, new Color(0.2f, 0.15f, 0.1f));
             itemBox.Add(nameLbl);
 
             var detailLbl = new Label($"   Ingredientes: {detailLine}");
             detailLbl.style.fontSize = 15;
-            detailLbl.style.color = new Color(0.35f, 0.28f, 0.2f);
+            GallerySkin.Text(detailLbl, new Color(0.35f, 0.28f, 0.2f));
             itemBox.Add(detailLbl);
 
             string packNote = _currentOrder.IsDineIn
@@ -376,7 +368,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 : "   Serviço: Embalar na CAIXA e etiquetar endereço";
             var packLbl = new Label(packNote);
             packLbl.style.fontSize = 14;
-            packLbl.style.color = _currentOrder.IsDineIn ? new Color(0.1f, 0.4f, 0.65f) : new Color(0.55f, 0.25f, 0.1f);
+            GallerySkin.Text(packLbl, _currentOrder.IsDineIn ? new Color(0.1f, 0.4f, 0.65f) : new Color(0.55f, 0.25f, 0.1f));
             itemBox.Add(packLbl);
 
             _linesContainer.Add(itemBox);
@@ -389,14 +381,14 @@ namespace ScaryParty.Pizzeria.Presentation
             if (_currentOrder.Lifecycle == (byte)OrderLifecycle.Delivered)
             {
                 _timerLabel.text = "STATUS: PEDIDO CONCLUÍDO ✅";
-                _timerLabel.style.color = new Color(0.1f, 0.6f, 0.1f);
+                GallerySkin.Text(_timerLabel, new Color(0.1f, 0.6f, 0.1f));
                 return;
             }
 
             if (_currentOrder.Lifecycle == (byte)OrderLifecycle.Cancelled)
             {
                 _timerLabel.text = "STATUS: PEDIDO CANCELADO ❌";
-                _timerLabel.style.color = new Color(0.7f, 0.1f, 0.1f);
+                GallerySkin.Text(_timerLabel, new Color(0.7f, 0.1f, 0.1f));
                 return;
             }
 
@@ -412,16 +404,16 @@ namespace ScaryParty.Pizzeria.Presentation
                 _timerLabel.text = $"TEMPO RESTANTE: {mins:00}:{secs:00}";
 
                 if (remaining > 120)
-                    _timerLabel.style.color = new Color(0.1f, 0.6f, 0.1f);
+                    GallerySkin.Text(_timerLabel, new Color(0.1f, 0.6f, 0.1f));
                 else if (remaining > 45)
-                    _timerLabel.style.color = new Color(0.8f, 0.5f, 0.0f);
+                    GallerySkin.Text(_timerLabel, new Color(0.8f, 0.5f, 0.0f));
                 else
-                    _timerLabel.style.color = new Color(0.8f, 0.1f, 0.1f);
+                    GallerySkin.Text(_timerLabel, new Color(0.8f, 0.1f, 0.1f));
             }
             else
             {
                 _timerLabel.text = "TEMPO ESGOTADO! (EXPIRADO)";
-                _timerLabel.style.color = new Color(0.8f, 0.1f, 0.1f);
+                GallerySkin.Text(_timerLabel, new Color(0.8f, 0.1f, 0.1f));
             }
         }
 
@@ -514,9 +506,9 @@ namespace ScaryParty.Pizzeria.Presentation
                 ulong localId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0UL;
                 bool claimedByMe = _currentOrder.ClaimedByClientId == localId;
                 _claimToggleBtn.text = claimedByMe ? "Liberar Pedido [C]" : "Assumir Pedido [C]";
-                _claimToggleBtn.style.backgroundColor = claimedByMe
+                GallerySkin.Button(_claimToggleBtn, claimedByMe
                     ? new Color(0.65f, 0.42f, 0.16f)
-                    : new Color(0.18f, 0.45f, 0.72f);
+                    : new Color(0.18f, 0.45f, 0.72f));
             }
         }
 

@@ -46,6 +46,7 @@ namespace ScaryParty.City
         private bool _wasLocalDriver;
         private ThirdPersonController _lockedLocalTpc;
         private Transform _riderRootTransform;
+        private MotorcycleRiderPose _mountedPresentation;
         private CharacterController _disabledSeatedCc;
         private ulong _disabledSeatedRiderClientId = ulong.MaxValue;
         private uint _impactReportedForMountRevision;
@@ -400,7 +401,7 @@ namespace ScaryParty.City
             }
             if (po == null) return;
 
-            if (_disabledSeatedRiderClientId != clientId)
+            if (_riderRootTransform != null && _riderRootTransform != po)
                 ReleaseSeatedRiderAvatar();
 
             var no = po.GetComponent<NetworkObject>();
@@ -425,10 +426,13 @@ namespace ScaryParty.City
 
             Vector3 seatPos = _riderSeatAnchor != null ? _riderSeatAnchor.position : transform.position + Vector3.up * 0.55f;
             po.SetPositionAndRotation(seatPos, transform.rotation);
+            if (_mountedPresentation == null) _mountedPresentation = GetComponentInChildren<MotorcycleRiderPose>(true);
+            if (_mountedPresentation != null) _mountedPresentation.Mount(po);
         }
 
         private void ReleaseSeatedRiderAvatar()
         {
+            if (_mountedPresentation != null) _mountedPresentation.Release();
             if (_disabledSeatedCc != null)
             {
                 if (!_disabledSeatedCc.enabled) _disabledSeatedCc.enabled = true;

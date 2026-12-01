@@ -44604,7 +44604,7 @@ MonoBehaviour:
     sourceShaderName: Distant Lands/Illustrate/Opaque
     sourceDependencyHash: 0479d365cb87fc2c2b9425a3a905151f:Distant Lands/Illustrate/Opaque|0,231,0,314,0,329,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Props/Mat_VS_flat_graphic_PizzeriaProp_Mat_Toon_CaixaRegistradora_Mat_Gen_CaixaRegistradoraUnnamed_7c407f87.mat
+    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Props/Mat_VS_n_CaixaRegistradoraUnnamed_7c407f87.mat
     targetMaterialGuid: e70f136119628a34d914cc35332db01a
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Props
@@ -44629,7 +44629,7 @@ MonoBehaviour:
     sourceShaderName: Distant Lands/Illustrate/Opaque
     sourceDependencyHash: 42d5dee88ace853e9130f7d78d45067e:Distant Lands/Illustrate/Opaque|0,541,0,376,0,243,1,000||||1,00,1,00|0,00,0,00|2000
     sourceTextureGuid: 
-    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Props/Mat_VS_flat_graphic_PizzeriaProp_Mat_Toon_CardapioPrancheta_Mat_Gen_CardapioPranchetaUnnamed_c1bfa9e3.mat
+    targetMaterialAssetPath: Assets/Piaaria/Art/VisualStyles/Generated/flat_graphic/Materials/Props/Mat_VS_n_CardapioPranchetaUnnamed_c1bfa9e3.mat
     targetMaterialGuid: ccf8091e95b1ccb428bb19e0c2fe5888
     targetShaderName: ScaryParty/Illustrate Stylized/Opaque
     categoryId: Props

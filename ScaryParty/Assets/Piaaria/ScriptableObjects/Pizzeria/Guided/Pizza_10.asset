@@ -25,10 +25,10 @@ MonoBehaviour:
   bakedTintColor: {r: 0.85, g: 0.65, b: 0.4, a: 1}
   burnedTintColor: {r: 0.15, g: 0.12, b: 0.12, a: 1}
   tintOnBake: 1
-  piecesPerPortion: 4
+  piecesPerPortion: 1
   minRadius: 0.035
   maxRadius: 0.125
-  occupancyRadius: 0.028
+  occupancyRadius: 0.12
   minDistanceBetweenPieces: 0.055
   scaleRange: {x: 0.95, y: 1.05}
   yOffset: 0.015

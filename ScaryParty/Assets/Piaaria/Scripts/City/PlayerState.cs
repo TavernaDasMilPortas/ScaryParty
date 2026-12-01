@@ -92,20 +92,25 @@ public class PlayerState : NetworkBehaviour
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
+        ScaryParty.VisualStyles.VisualStyleGameplayBootstrap.OnSceneLightingBootstrapped += OnStyleBootstrapped;
     }
 
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        ScaryParty.VisualStyles.VisualStyleGameplayBootstrap.OnSceneLightingBootstrapped -= OnStyleBootstrapped;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // Local presentation scenes must not restart gameplay or teleport players.
+        if (mode == LoadSceneMode.Additive || !IsSpawned) return;
         bool isGameplayScene = (scene.name == "GameScene" || (scene.name != "ReadyScene" && scene.name != "LobbyScene"));
 
         if (IsServer)
         {
             IsGameStarted.Value = isGameplayScene;
+            if (scene.name == "ReadyScene") IsReady.Value = false;
         }
 
         if (isGameplayScene)
@@ -534,10 +539,19 @@ public class PlayerState : NetworkBehaviour
         }
     }
 
+    private void OnStyleBootstrapped(Scene scene, ScaryParty.VisualStyles.VisualStyleManager manager, ScaryParty.VisualStyles.VisualStyleRuntimeConfig config)
+    {
+        if (IsSpawned && scene.name != "ReadyScene" && scene.name != "LobbyScene")
+            ApplyActiveVisualStyleAndColor();
+    }
+
     private void ApplyActiveVisualStyleAndColor()
     {
+        if (_visualController == null)
+            _visualController = GetComponentInChildren<ScaryParty.Player.CharacterVisualController>(true);
+        var visualRoot = _visualController != null ? _visualController.gameObject : gameObject;
         ScaryParty.VisualStyles.VisualStyleManager.ApplyHierarchyOrFallback(
-            gameObject,
+            visualRoot,
             ScaryParty.VisualStyles.VisualSemanticRole.PlayerBody,
             ScaryParty.VisualStyles.VisualCategoryIds.Characters,
             "character_visual");
@@ -549,9 +563,12 @@ public class PlayerState : NetworkBehaviour
         if (_appearance == null)
             _appearance = GetComponentInChildren<ScaryParty.Player.CharacterAppearance>(true);
 
+        if (_appearance == null && _visualController != null)
+            _appearance = _visualController.Appearance;
+
         if (_appearance != null)
         {
-            _appearance.ApplyPrimaryColor(c);
+            _appearance.ApplyPrimaryTint(c);
             return;
         }
 
@@ -563,14 +580,14 @@ public class PlayerState : NetworkBehaviour
         foreach (var smr in _meshRenderers)
         {
             if (smr == null || smr.sharedMaterials == null) continue;
-            for (int i = 0; i < smr.sharedMaterials.Length; i++)
-            {
-                smr.GetPropertyBlock(mpb, i);
-                mpb.SetColor("_BaseColor", c);
-                mpb.SetColor("_Color", c);
-                mpb.SetColor("_MainColor", c);
-                smr.SetPropertyBlock(mpb, i);
-            }
+            // Legacy fallback: never tint every slot (apron, pupils, sclera).
+            var materials = smr.sharedMaterials;
+            int bodySlot = System.Array.FindIndex(materials, m => m != null &&
+                (m.name.IndexOf("Body", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 m.name.IndexOf("Corpo", System.StringComparison.OrdinalIgnoreCase) >= 0));
+            if (bodySlot < 0 && materials.Length == 4) bodySlot = 3;
+            if (bodySlot < 0) continue;
+            ScaryParty.VisualStyles.VisualStyleShaderUtility.ApplyColorBlockToSlot(smr, bodySlot, c, mpb);
         }
     }
 
