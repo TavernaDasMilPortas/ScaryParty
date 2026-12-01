@@ -202,12 +202,29 @@ namespace ScaryParty.City.Editor.Modular
         }
         void DrawStructureViewport(Rect rect)
         {
+            // PreviewRenderUtility and Handles share IMGUI state with the surrounding inspector.
+            // Never let the viewport disable or tint subsequent edit/save controls.
+            bool enabled = GUI.enabled;
+            Color color = GUI.color, contentColor = GUI.contentColor, backgroundColor = GUI.backgroundColor;
+            Matrix4x4 matrix = GUI.matrix;
+            try { DrawStructureViewportCore(rect); }
+            finally
+            {
+                GUI.enabled = enabled;
+                GUI.color = color; GUI.contentColor = contentColor; GUI.backgroundColor = backgroundColor;
+                GUI.matrix = matrix;
+            }
+        }
+        void DrawStructureViewportCore(Rect rect)
+        {
             if (_structurePreview == null || _structureObject == null) { EditorGUI.DrawRect(rect, new Color(.12f, .15f, .19f)); return; }
             if (rect.Contains(Event.current.mousePosition))
             {
                 if (Event.current.type == EventType.MouseDrag) { _structureYaw += Event.current.delta.x; _structurePitch = Mathf.Clamp(_structurePitch + Event.current.delta.y, 5, 80); Event.current.Use(); Repaint(); }
                 if (Event.current.type == EventType.ScrollWheel) { _structureZoom = Mathf.Clamp(_structureZoom + Event.current.delta.y * .05f, .6f, 4); Event.current.Use(); Repaint(); }
             }
+            // Only render during Repaint. Layout and mouse events must remain available for IMGUI controls.
+            if (Event.current.type != EventType.Repaint || rect.width <= 1f || rect.height <= 1f) return;
             if (!UrbanPrefabRuntimeFactory.TryComputeBoundsInRootSpace(_structureObject.transform, _structureObject, out var bounds)) return;
             if (_incomingPreviewActive && _pieceDraft != null)
             {
@@ -217,7 +234,11 @@ namespace ScaryParty.City.Editor.Modular
             cam.transform.position = bounds.center - cam.transform.forward * Mathf.Max(3, bounds.size.magnitude * _structureZoom);
             cam.nearClipPlane = .01f; cam.farClipPlane = 2000;
             _structurePreview.lights[0].intensity = 1.2f; _structurePreview.lights[0].transform.rotation = Quaternion.Euler(45, 30, 0);
-            _structurePreview.BeginPreview(rect, GUIStyle.none); _structurePreview.Render(true); GUI.DrawTexture(rect, _structurePreview.EndPreview());
+            Texture texture = null;
+            _structurePreview.BeginPreview(rect, GUIStyle.none);
+            try { _structurePreview.Render(true); }
+            finally { texture = _structurePreview.EndPreview(); }
+            if (texture != null) GUI.DrawTexture(rect, texture);
             DrawStructureOverlays(rect, cam);
             GUI.Label(new Rect(rect.x + 8, rect.y + 8, rect.width - 16, 25), "Arraste para orbitar • Scroll para zoom • " + bounds.size.ToString("F2") + " m");
         }
@@ -309,6 +330,23 @@ namespace ScaryParty.City.Editor.Modular
         [TabGroup("Tabs", "Arte urbana"), OnInspectorGUI]
         private void DrawIncomingArt()
         {
+            // This tab owns its editing controls. Odin may inherit a disabled GUI state
+            // from another drawer; protect the local state without enabling other tabs.
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                EditorGUILayout.HelpBox("Saia do Play Mode e aguarde a compilação/importação terminar para editar.", MessageType.Warning);
+                return;
+            }
+            bool previousEnabled = GUI.enabled;
+            try
+            {
+                GUI.enabled = true;
+                DrawIncomingArtControls();
+            }
+            finally { GUI.enabled = previousEnabled; }
+        }
+        private void DrawIncomingArtControls()
+        {
             EditorGUILayout.HelpBox("Importe, confira e aprove peças urbanas na mesma ferramenta. Dourado = volume original; verde = colisores; magenta = anchors. O encaixe preserva o contrato lógico e não ativa a geração.", MessageType.Info);
             if (Application.isPlaying) { EditorGUILayout.HelpBox("Saia do Play Mode para editar.", MessageType.Warning); return; }
             if (_structures == null && activeConfig != null) _structures = activeConfig.structureCatalog;
@@ -330,7 +368,7 @@ namespace ScaryParty.City.Editor.Modular
                         using(new EditorGUI.DisabledScope(p==null))
                             if(GUILayout.Button("Revisar",GUILayout.Width(72))) OpenIncomingPiece(p,m);
                     }
-                    if (!string.IsNullOrEmpty(entry.note) && p == _pieceSource) EditorGUILayout.HelpBox(entry.note,MessageType.Warning);
+                    if (!string.IsNullOrEmpty(entry.note) && p != null && p == _pieceSource) EditorGUILayout.HelpBox(entry.note,MessageType.Warning);
                 }
                 using(new EditorGUILayout.HorizontalScope())
                 {
@@ -360,8 +398,12 @@ namespace ScaryParty.City.Editor.Modular
             // Rebuild only when the selected draft or the before/after mode changes.
             string key=IncomingPreviewKey();
             if(!_incomingPreviewActive || key!=_incomingPreviewKey) { try { RebuildIncomingPreview(); } catch(Exception ex) { _structureStatus="Prévia: "+ex.Message; } }
-            DrawStructureViewport(GUILayoutUtility.GetRect(100,340,GUILayout.ExpandWidth(true)));
+            try { DrawStructureViewport(GUILayoutUtility.GetRect(100,340,GUILayout.ExpandWidth(true))); }
+            catch (Exception ex) { _structureStatus = "Prévia: " + ex.Message; }
+            // Even when a preview fails, transformations and saving remain available.
+            GUI.enabled = true;
             DrawStructurePiece(true);
+            GUI.enabled = true;
             using(new EditorGUILayout.HorizontalScope())
             {
                 if(GUILayout.Button("Salvar rascunho")) RunStructureAction(() => SaveIncoming(false));
