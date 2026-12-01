@@ -43,7 +43,7 @@ namespace ScaryParty.Combat.Monsters
         public Transform Player => network != null && network.LocalClient != null && network.LocalClient.PlayerObject != null ? network.LocalClient.PlayerObject.transform : null;
         private IEnumerable<string> VariantNames() => catalog != null ? catalog.entries.Select(e => e.id) : new string[0];
         private static IEnumerable<string> ClipNames() => new[] { "Idle", "Walk", "Run", "Attack", "Hit", "Death", "LungePrep", "Lunge", "Recover", "BlinkOut", "BlinkIn", "RoofPrep", "Land", "SitIdle", "SitDown", "StandUp" };
-        private void Awake() { Instance = this; }
+        private void Awake() { Instance = this; catalog = EnemyArenaCatalog.LoadShared() ?? catalog; }
         private IEnumerator Start()
         {
             if (network == null || surface == null || catalog == null) { Status = "Referências ausentes. Recrie a arena pelo menu."; yield break; }
@@ -85,10 +85,7 @@ namespace ScaryParty.Combat.Monsters
             go.transform.position = position;
             var col = go.AddComponent<CapsuleCollider>(); col.center = Vector3.up * .9f; col.height = 1.8f; col.radius = .36f;
             var visual = new GameObject("VisualRoot"); visual.transform.SetParent(go.transform, false);
-            var model = Instantiate(entry.model, visual.transform, false);
-            model.transform.localPosition = entry.modelOffset; model.transform.localScale = entry.modelScale;
-            var animator = model.GetComponentInChildren<Animator>(true);
-            if (animator != null) animator.runtimeAnimatorController = entry.controller;
+            var animator = EnemyArenaCatalog.InstantiateVisual(entry, visual.transform);
             var agent = go.AddComponent<NavMeshAgent>(); agent.height = 1.8f; agent.radius = .36f; agent.stoppingDistance = 1.25f;
             agent.speed = entry.species == NpcSpecies.Werewolf ? 4.8f : entry.species == NpcSpecies.Zombie ? 2.4f : 3.6f;
             if (perched) agent.enabled = false;
@@ -98,7 +95,7 @@ namespace ScaryParty.Combat.Monsters
             monster.UseAuthoredAnimations = true;
             monster.SuppressAutomaticAggression = !spawnAggressive;
             monster.ConfigureServer(_nextId++, entry.species, _profiles.GetProfile(entry.species), perched, null);
-            var driver = go.AddComponent<MonsterAnimationDriver>(); driver.animator = animator;
+            EnemyArenaCatalog.AttachPresentation(monster, animator, entry);
             _monsters.Add(monster);
             return monster;
         }
