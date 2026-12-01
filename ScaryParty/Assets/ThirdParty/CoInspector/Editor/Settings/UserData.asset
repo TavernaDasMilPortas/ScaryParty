@@ -28,7 +28,7 @@ MonoBehaviour:
   showFilterBar: 1
   hideEmptyComponents: 0
   showInstallMessage: 0
-  showSceneToolsMessage: 1
+  showSceneToolsMessage: 0
   softSelection: 1
   showCollapseTool: 1
   showHierarchyButton: 1
@@ -54,7 +54,7 @@ MonoBehaviour:
   assetInspection: 1
   componentCulling: 1
   reuseTabs: 0
-  overrideSceneTools: 0
+  overrideSceneTools: 1
   sessionsMode: 0
   tabCompactMode: 1
   doubleClickMode: 1
@@ -1816,7 +1816,7 @@ MonoBehaviour:
       - paths:
         - "{\"sceneGUID\":\"4214b196d475a744391866e5f47b62f5\",\"path\":\"Arena \u2014
           controles no Inspector[0]\"}"
-        count: 20
+        count: 23
         gameObjects:
         - {fileID: 0}
       recentlyClicked:
@@ -1836,7 +1836,7 @@ MonoBehaviour:
       recentlyClickedContents: []
     sceneGUID: 4214b196d475a744391866e5f47b62f5
     sceneName: EnemyArena
-    lastSaveTimePrint: 11:52 PM (November 29, 2026)
+    lastSaveTimePrint: 01:01 AM (December 1, 2026)
     gracePeriod: 3
     activeIndex: 0
     checkingToLoad: 0
@@ -1850,7 +1850,7 @@ MonoBehaviour:
     scrollPosition: {x: 0, y: 0}
     toolbarScrollPosition: {x: 0, y: 0}
     rawUserHeight: 0
-    lastValidTabWidth: 194
+    lastValidTabWidth: 167
     alreadyCalculatedHeight: 0
     lastKnownHeight: 0
     tabs:
@@ -1968,6 +1968,6 @@ MonoBehaviour:
     lastSelectedAsset: Assets/Piaaria/EnemyArena/Generated/EnemyArenaPlayer.prefab
     lastClickedTab: -1
     previousTab: 3
-  tipsShown: 01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000000000000100000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000100000000000000000000000100000001000000010000000000000001000000000000000100000001000000
+  tipsShown: 01000000000000000000000000000000000000000000000001000000000000000000000000000000010000000100000001000000000000000100000000000000000000000000000001000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000100000000000000000000000100000001000000010000000000000001000000000000000100000001000000
   playModeStartScene: {}
   enteringPlayMode: 0

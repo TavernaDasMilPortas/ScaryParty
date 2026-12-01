@@ -1,0 +1,38 @@
+﻿Asset;Arquivo original;Duracao_s;Edicao
+BatSwarm_01;snd_batwings.wav + bat_01.ogg;1.489;mix wings and screech
+BatSwarm_02;snd_batwings.wav + bat_02.ogg;1.807;mix wings and screech
+BatSwarm_03;snd_batwings.wav + bat_03.ogg;1.421;mix wings and screech
+Snarl_01;monster-snarl-attack.ogg;1.24;cut 0-1.24s
+Snarl_02;monster-snarl-attack.ogg;1.39;cut 1.55-2.94s
+Snarl_03;monster-snarl-attack.ogg;0.98;cut 3.25-4.23s
+Snarl_04;monster-snarl-attack.ogg;1.18;cut 6.69-7.87s
+Snarl_05;monster-snarl-attack.ogg;1.12;cut 8.74-9.86s
+Snarl_06;monster-snarl-attack.ogg;1.32;cut 10.5-11.82s
+Swish_03;swish-3.wav;0.146;
+Swish_07;swish-7.wav;0.187;
+Swish_09;swish-9.wav;0.197;
+Undead_01;undead-1.ogg;2.276;
+Undead_02;undead-2.ogg;1.869;
+Undead_03;undead-3.ogg;2.09;
+Undead_04;undead-4.ogg;1.513;
+Pain_01;Painsounds v2 - Track 1 - Arrrch.ogg;0.5;
+Pain_02;Painsounds v2 - Track 2 - Hurgh.ogg;0.57;
+Pain_03;Painsounds v2 - Track 3 - Huuurh.ogg;0.69;
+Pain_04;Painsounds v2 - Track 4 - Arrggh .ogg;0.63;
+Pain_05;Painsounds v2 - Track 5 - Urggh.ogg;0.57;
+Pain_06;Painsounds v2 - Track 6 - hyyrdhh.ogg;0.812;
+Death_05;enemy_dead_05.wav;0.796;
+Death_23;enemy_dead_23.wav;0.722;
+Death_33;enemy_dead_33.wav;0.956;
+Death_50;enemy_dead_50.wav;0.731;
+Impact_01;thwack-01.wav;0.313;
+Impact_04;thwack-04.wav;0.608;
+Impact_07;thwack-07.wav;0.41;
+Impact_09;thwack-09.wav;0.467;
+Reload_Pistol;gunreload1.wav;1.579;
+Reload_Long;assaultriflereload1.wav;1.556;long-gun foley, provisional shotgun
+Land;jumpland.wav;0.408;
+Ghost_Out;teleport.wav;1.625;
+Ghost_In;teleport.wav;1.625;reversed
+Ghost_Breath;ghostbreath.flac;2.9;trim silence
+Ghost_Attack;ghostbreath.flac;0.9;short excerpt
