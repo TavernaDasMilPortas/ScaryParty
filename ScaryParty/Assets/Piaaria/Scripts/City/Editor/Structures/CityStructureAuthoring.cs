@@ -64,14 +64,14 @@ namespace ScaryParty.City.Editor
                 if (b.material != null && library != null && library.TryGetMappedMaterial(b.material, out var mapped) && mapped.targetMaterial != null) b.material = mapped.targetMaterial;
             return "Materiais convertidos para " + profile.styleId;
         }
-        public static void SavePiece(CityPiece source, CityPiece draft)
+        public static void SavePiece(CityPiece source, CityPiece draft, bool allowExceedBounds = false)
         {
             if (Application.isPlaying) throw new Exception("Salve fora do Play Mode.");
             GameObject go = null; var preview = UnityEngine.Object.Instantiate(draft); preview.available = true; if (preview.source == null) preview.artState = CityArtState.Placeholder;
             try
             {
                 go = CityPieceAssembler.Build(preview, null, true);
-                ValidateSharedUsage(source, go);
+                ValidateSharedUsage(source, go, allowExceedBounds);
                 Folder(Root + "/Prefabs");
                 string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(source));
                 string path = Root + "/Prefabs/p_" + guid.Substring(0, 12) + ".prefab";
@@ -84,7 +84,7 @@ namespace ScaryParty.City.Editor
             }
             finally { if (go != null) UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(preview); }
         }
-        static void ValidateSharedUsage(CityPiece source, GameObject built)
+        static void ValidateSharedUsage(CityPiece source, GameObject built, bool allowExceedBounds = false)
         {
             if (!UrbanPrefabRuntimeFactory.TryComputeBoundsInRootSpace(built.transform, built, out var bounds)) return;
             foreach (var guid in AssetDatabase.FindAssets("t:CityStructurePreset"))
@@ -98,11 +98,200 @@ namespace ScaryParty.City.Editor
                     {
                         var point = matrix.MultiplyPoint3x4(bounds.center + Vector3.Scale(bounds.extents, new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1)));
                         if (Mathf.Abs(point.x)>preset.lotSize.x*.5f+.05f || point.z> .05f || point.z< -preset.lotSize.y-.05f)
-                            throw new Exception("A peça sai do lote em " + preset.displayName + "/" + part.id + ". Ajuste escala/offset antes de salvar.");
+                        {
+                            string message = "A peça sai do lote em " + preset.displayName + "/" + part.id + ".";
+                            if (allowExceedBounds)
+                            {
+                                Debug.LogWarning("[City Builder] " + message + " (salvamento permitido mesmo fora do volume).");
+                                break;
+                            }
+                            throw new Exception(message + " Ajuste escala/offset antes de salvar.");
+                        }
                     }
                 }
             }
         }
+        [MenuItem("Tools/Scary Party/Uso Comum/Cidade/Aplicar Reformulação das Estruturas", false, 172)]
+        public static void ApplyReformulatedStructuresMenu()
+        {
+            var catalog = ApplyReformulatedStructures();
+            Selection.activeObject = catalog;
+            EditorUtility.DisplayDialog(
+                "Estruturas Reformuladas",
+                "Presets e props atualizados:\n" +
+                "• Ativos (prédios com vitrine + toldo + props repetíveis): cinema, padaria, floricultura, mercadinho, oficina, hotel, obra\n" +
+                "• Cinema: bilheteria colada em parede lisa herdando as cores do prédio\n" +
+                "• Estacionamento: ativo com seus placeholders (allowOwnPlaceholders=true)\n" +
+                "• Parquinho e prop 'carrinho': desativados (ainda placeholders)\n" +
+                "• Props Ready no catálogo: ativados (generate=true)",
+                "OK");
+        }
+
+        public static CityStructureCatalog ApplyReformulatedStructures()
+        {
+            var catalog = Seed();
+            Undo.RecordObject(catalog, "Reformular estruturas da cidade");
+            catalog.allowPlaceholders = false;
+
+            CityPiece LoadPiece(string id) => AssetDatabase.LoadAssetAtPath<CityPiece>(Root + "/p_" + id + ".asset");
+            CityStructurePreset FindPreset(string id) => catalog.presets.Find(p => p != null && p.id == id);
+
+            static CityStructurePart Repeatable(string id, CityPiece piece, int minCount, int maxCount, float spacing, bool required = true, float yawJitter = 14f)
+            {
+                return new CityStructurePart
+                {
+                    id = id,
+                    piece = piece,
+                    required = required,
+                    placementMode = CityStructurePartPlacementMode.FrontStripRepeatable,
+                    minCount = minCount,
+                    maxCount = maxCount,
+                    repeatSpacing = spacing,
+                    positionJitter = 0.14f,
+                    yawJitter = yawJitter,
+                    position = Vector3.zero,
+                    rotation = Vector3.zero,
+                    scale = 1f
+                };
+            }
+
+            void ConfigureBuildingPreset(
+                string id,
+                Vector2 minLot,
+                float recess,
+                int defaultFloors,
+                int minFloors,
+                int maxFloors,
+                bool requireShopfront,
+                CityStructureAwningMode awningMode,
+                bool reserveSolidWall,
+                bool preferGarage,
+                bool preferDoubleDoor,
+                params CityStructurePart[] parts)
+            {
+                var p = FindPreset(id);
+                if (p == null) return;
+                Undo.RecordObject(p, "Reformular preset " + id);
+                p.kind = CityStructureKind.Building;
+                p.assembly = CityStructureAssembly.Hybrid;
+                p.adaptToLot = true;
+                p.allowOwnPlaceholders = false;
+                p.lotSize = minLot;
+                p.frontRecess = recess;
+                p.floors = defaultFloors;
+                p.minFloors = minFloors;
+                p.maxFloors = maxFloors;
+                p.requireShopfront = requireShopfront;
+                p.awningMode = awningMode;
+                p.reserveSolidWallForAttachment = reserveSolidWall;
+                p.preferGarage = preferGarage;
+                p.preferDoubleDoor = preferDoubleDoor;
+                p.deliveries = true;
+                p.parts.Clear();
+                foreach (var part in parts)
+                {
+                    if (part != null && part.piece != null && part.piece.CanUse(false))
+                        p.parts.Add(part);
+                }
+                p.generate = p.Validate(false, out _);
+                EditorUtility.SetDirty(p);
+            }
+
+            var bilheteria = LoadPiece("bilheteria");
+            var mesas = LoadPiece("mesas");
+            var vaso = LoadPiece("vaso");
+            var caixote = LoadPiece("caixote");
+            var caixa = LoadPiece("caixa");
+            var pneus = LoadPiece("pneus");
+            var cone = LoadPiece("cone");
+
+            ConfigureBuildingPreset("cinema", new Vector2(8, 8), 2.0f, 2, 1, 3, true, CityStructureAwningMode.OverShopfronts, true, false, true,
+                new CityStructurePart
+                {
+                    id = "bilheteria",
+                    piece = bilheteria,
+                    required = true,
+                    placementMode = CityStructurePartPlacementMode.SnapToFrontSolidWall,
+                    inheritBuildingPalette = true,
+                    position = Vector3.zero,
+                    rotation = Vector3.zero,
+                    scale = 1f
+                });
+
+            ConfigureBuildingPreset("padaria", new Vector2(6, 8), 2.2f, 2, 1, 3, true, CityStructureAwningMode.OverShopfronts, false, false, false,
+                Repeatable("mesas", mesas, 1, 2, 2.3f, required: true, yawJitter: 6f),
+                Repeatable("vaso", vaso, 1, 2, 1.6f, required: false, yawJitter: 18f));
+
+            ConfigureBuildingPreset("floricultura", new Vector2(6, 8), 2.0f, 1, 1, 2, true, CityStructureAwningMode.OverShopfronts, false, false, false,
+                Repeatable("vaso", vaso, 2, 4, 1.3f, required: true, yawJitter: 25f));
+
+            ConfigureBuildingPreset("mercadinho", new Vector2(6, 8), 2.0f, 2, 1, 3, true, CityStructureAwningMode.OverShopfronts, false, false, false,
+                Repeatable("caixote", caixote, 2, 3, 1.4f, required: true, yawJitter: 12f),
+                Repeatable("caixa", caixa, 1, 2, 1.5f, required: false, yawJitter: 18f));
+
+            ConfigureBuildingPreset("oficina", new Vector2(8, 8), 2.2f, 1, 1, 2, true, CityStructureAwningMode.OverShopfronts, false, true, false,
+                Repeatable("pneus", pneus, 1, 3, 1.6f, required: true, yawJitter: 20f),
+                Repeatable("cone", cone, 1, 2, 1.2f, required: false, yawJitter: 15f));
+
+            ConfigureBuildingPreset("hotel", new Vector2(8, 8), 1.8f, 3, 2, 5, true, CityStructureAwningMode.OverShopfronts, false, false, true,
+                Repeatable("vaso", vaso, 2, 2, 2.0f, required: true, yawJitter: 10f));
+
+            ConfigureBuildingPreset("obra", new Vector2(6, 8), 2.2f, 2, 1, 4, false, CityStructureAwningMode.None, false, false, false,
+                Repeatable("cone", cone, 2, 4, 1.1f, required: true, yawJitter: 15f),
+                Repeatable("caixa", caixa, 1, 2, 1.6f, required: false, yawJitter: 20f));
+
+            // Estacionamento: autorizado a gerar com seus placeholders
+            var parking = FindPreset("estacionamento");
+            if (parking != null)
+            {
+                Undo.RecordObject(parking, "Configurar estacionamento");
+                parking.kind = CityStructureKind.Parking;
+                parking.assembly = CityStructureAssembly.Composition;
+                parking.adaptToLot = false;
+                parking.allowOwnPlaceholders = true;
+                parking.generate = true;
+                if (cone != null && cone.CanUse(false) && !parking.parts.Exists(x => x != null && x.id == "cone"))
+                    parking.parts.Add(Repeatable("cone", cone, 1, 2, 2.2f, required: false, yawJitter: 12f));
+                EditorUtility.SetDirty(parking);
+            }
+
+            // Parquinho: desligado enquanto só tiver placeholder
+            var playground = FindPreset("parquinho");
+            if (playground != null)
+            {
+                Undo.RecordObject(playground, "Desligar parquinho placeholder");
+                playground.allowOwnPlaceholders = false;
+                playground.generate = false;
+                EditorUtility.SetDirty(playground);
+            }
+
+            // Props de rua/praça/telhado: ativa apenas os Ready (desliga placeholders como carrinho)
+            foreach (var rule in catalog.props)
+            {
+                if (rule == null) continue;
+                bool canUse = rule.piece != null && rule.piece.CanUse(false);
+                rule.generate = canUse;
+                if (rule.id == "poste")
+                {
+                    rule.location = CityPropLocation.Sidewalk;
+                    rule.spacing = 14f;
+                    rule.maxCount = 36;
+                    rule.connectWires = true;
+                    rule.maxWireSpan = 30f;
+                }
+                else if (rule.id == "antena")
+                {
+                    rule.location = CityPropLocation.Roof;
+                    rule.spacing = 18f;
+                    rule.maxCount = 10;
+                }
+            }
+
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
+            return catalog;
+        }
+
         [MenuItem("Tools/Scary Party/Setup e Uso Único/Cidade Modular/Criar Catálogo de Estruturas", false, 278)]
         public static void SeedMenu() { Selection.activeObject = Seed(); }
         public static CityStructureCatalog Seed()

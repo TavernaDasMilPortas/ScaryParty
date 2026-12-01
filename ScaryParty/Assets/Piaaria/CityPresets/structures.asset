@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7400ab6ad370428aacdd021d50e8557b, type: 3}
+  m_Name: structures
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.Structures.CityStructureCatalog
+  dynamicNetworkPrefab: {fileID: 3811911690442358392, guid: 2c17951a8f159764eb547330db9a7cd9, type: 3}
+  allowPlaceholders: 0
+  parcelProbability: 0.3
+  presets:
+  - {fileID: 11400000, guid: eeebcca790565674eb8fd73a122bd9e7, type: 2}
+  - {fileID: 11400000, guid: 344b996221b1eb84884fdae897572a0a, type: 2}
+  - {fileID: 11400000, guid: 56e30cc0caca1d0458161093d3263d17, type: 2}
+  - {fileID: 11400000, guid: 16c8b5bfd41192d4b8eea2915d2505d5, type: 2}
+  - {fileID: 11400000, guid: 251a68cd5ae436246bf0e97f497418b8, type: 2}
+  - {fileID: 11400000, guid: 0c6b730f245adb548b7910c002b91eea, type: 2}
+  - {fileID: 11400000, guid: 16c5dd0f3ef560d498115a64ac364e3b, type: 2}
+  - {fileID: 11400000, guid: 989f95d2ba289f1479aae03578e25280, type: 2}
+  - {fileID: 11400000, guid: a9b5935604da55943ba3dfc961e8a9ec, type: 2}
+  props:
+  - id: poste
+    generate: 1
+    piece: {fileID: 11400000, guid: 7382ccfb10f2d1e429f810e39a998a60, type: 2}
+    location: 0
+    footprint: {x: 0.3, y: 0.3}
+    spacing: 14
+    maxCount: 36
+    connectWires: 1
+    wireAnchor: Wire
+    maxWireSpan: 30
+  - id: carrinho
+    generate: 0
+    piece: {fileID: 11400000, guid: dedc9e92adf11b44ca077675fae11f87, type: 2}
+    location: 0
+    footprint: {x: 1, y: 1}
+    spacing: 12
+    maxCount: 8
+    connectWires: 0
+    wireAnchor: Wire
+    maxWireSpan: 30
+  - id: cone
+    generate: 1
+    piece: {fileID: 11400000, guid: 48b72b0365bfaea449df1a494a029330, type: 2}
+    location: 0
+    footprint: {x: 0.4, y: 0.4}
+    spacing: 12
+    maxCount: 8
+    connectWires: 0
+    wireAnchor: Wire
+    maxWireSpan: 30
+  - id: caixa
+    generate: 1
+    piece: {fileID: 11400000, guid: f7783b96df8f6e54baf9a710c138c7f9, type: 2}
+    location: 0
+    footprint: {x: 1, y: 1}
+    spacing: 12
+    maxCount: 8
+    connectWires: 0
+    wireAnchor: Wire
+    maxWireSpan: 30
+  - id: pneus
+    generate: 1
+    piece: {fileID: 11400000, guid: 9b40db57a5845fa4d8f0f829fa5707fe, type: 2}
+    location: 0
+    footprint: {x: 1, y: 1}
+    spacing: 12
+    maxCount: 8
+    connectWires: 0
+    wireAnchor: Wire
+    maxWireSpan: 30
+  - id: relogio
+    generate: 1
+    piece: {fileID: 11400000, guid: 7002606930c563f4b935819e63f99fc6, type: 2}
+    location: 1
+    footprint: {x: 1, y: 1}
+    spacing: 12
+    maxCount: 8
+    connectWires: 0
+    wireAnchor: Wire
+    maxWireSpan: 30
+  - id: antena
+    generate: 1
+    piece: {fileID: 11400000, guid: d909f0bd962da1d4ab3b1c097180bcbb, type: 2}
+    location: 2
+    footprint: {x: 1, y: 1}
+    spacing: 18
+    maxCount: 10
+    connectWires: 0
+    wireAnchor: Wire
+    maxWireSpan: 30
+  - id: vaso
+    generate: 1
+    piece: {fileID: 11400000, guid: 838f3e5c41dd95c42892f5ad3f21c2fe, type: 2}
+    location: 0
+    footprint: {x: 1, y: 1}
+    spacing: 12
+    maxCount: 8
+    connectWires: 0
+    wireAnchor: Wire
+    maxWireSpan: 30
+  - id: caixote
+    generate: 1
+    piece: {fileID: 11400000, guid: 1b50181248343d2418ebc1c4b59e1031, type: 2}
+    location: 0
+    footprint: {x: 1, y: 1}
+    spacing: 12
+    maxCount: 8
+    connectWires: 0
+    wireAnchor: Wire
+    maxWireSpan: 30

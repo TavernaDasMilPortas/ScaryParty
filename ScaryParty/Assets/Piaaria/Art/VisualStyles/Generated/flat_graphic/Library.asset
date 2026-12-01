@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ScaryParty.VisualStyles.Runtime::ScaryParty.VisualStyles.VisualMaterialLibrary
   styleId: flat_graphic
   profileVersion: 2
-  profileContentHash: 3aa5790e
-  generationTimestampUtc: 2026-11-29T19:49:44.2009366Z
+  profileContentHash: 8a228d8b
+  generationTimestampUtc: 2026-12-01T08:11:27.3935658Z
   profile: {fileID: 11400000, guid: b7801c213a0f6024e98766921cecb400, type: 2}
   ruleSet: {fileID: 11400000, guid: b6f4d93708197754488dbbbe0f17e42e, type: 2}
   renderPipelineAsset: {fileID: 11400000, guid: 697e5e3003022424cbbcc675efd5646d, type: 2}
@@ -1636,7 +1636,7 @@ MonoBehaviour:
     shaderFamily: 0
     action: 0
     confidence: 0.96
-    classificationReason: ItemCatalog:Pizza
+    classificationReason: Ingredient:Mussarela de bufala / Item e bancada
     targetMaterial: {fileID: 2100000, guid: af30865962bc41d43a12aee230d2f9c7, type: 2}
     targetMaterialGuid: af30865962bc41d43a12aee230d2f9c7
     allowsDynamicTint: 1
@@ -1653,7 +1653,7 @@ MonoBehaviour:
     shaderFamily: 0
     action: 0
     confidence: 0.96
-    classificationReason: Ingredient:Calabresa Inteira / Item e bancada
+    classificationReason: "Ingredient:Ingredient_6 / M\xE3o e bancada"
     targetMaterial: {fileID: 2100000, guid: beee6c2d64a79704186afa75f7904590, type: 2}
     targetMaterialGuid: beee6c2d64a79704186afa75f7904590
     allowsDynamicTint: 1
@@ -1670,7 +1670,7 @@ MonoBehaviour:
     shaderFamily: 0
     action: 0
     confidence: 0.96
-    classificationReason: Ingredient:Queijo Inteiro / Item e bancada
+    classificationReason: "Ingredient:Ingredient_4 / M\xE3o e bancada"
     targetMaterial: {fileID: 2100000, guid: 81be0e7210db8804eb948c5f3022d054, type: 2}
     targetMaterialGuid: 81be0e7210db8804eb948c5f3022d054
     allowsDynamicTint: 1
@@ -1687,7 +1687,7 @@ MonoBehaviour:
     shaderFamily: 0
     action: 0
     confidence: 0.96
-    classificationReason: Ingredient:Queijo Ralado / Item e bancada
+    classificationReason: "Ingredient:Ingredient_5 / M\xE3o e bancada"
     targetMaterial: {fileID: 2100000, guid: bc6067815a48f594fbe6bb002f747bae, type: 2}
     targetMaterialGuid: bc6067815a48f594fbe6bb002f747bae
     allowsDynamicTint: 1
@@ -1806,7 +1806,7 @@ MonoBehaviour:
     shaderFamily: 0
     action: 0
     confidence: 0.96
-    classificationReason: "Ingredient:Ingredient_GratedCheese / M\xE3o e bancada"
+    classificationReason: "Ingredient:Ingredient_5 / M\xE3o e bancada"
     targetMaterial: {fileID: 2100000, guid: 9a0ed85db6a2bbe40bbab91db0270ca7, type: 2}
     targetMaterialGuid: 9a0ed85db6a2bbe40bbab91db0270ca7
     allowsDynamicTint: 1
@@ -1823,7 +1823,7 @@ MonoBehaviour:
     shaderFamily: 0
     action: 0
     confidence: 0.96
-    classificationReason: "Ingredient:Ingredient_Mushroom / M\xE3o e bancada"
+    classificationReason: "Ingredient:Ingredient_8 / M\xE3o e bancada"
     targetMaterial: {fileID: 2100000, guid: 7e4003cf459f21244bc0c08aaa250fc3, type: 2}
     targetMaterialGuid: 7e4003cf459f21244bc0c08aaa250fc3
     allowsDynamicTint: 1
@@ -1857,7 +1857,7 @@ MonoBehaviour:
     shaderFamily: 0
     action: 0
     confidence: 0.96
-    classificationReason: "Ingredient:Ingredient_Sauce / M\xE3o e bancada"
+    classificationReason: "Ingredient:Ingredient_3 / M\xE3o e bancada"
     targetMaterial: {fileID: 2100000, guid: 80cfb97e72822194f9385150f84e449f, type: 2}
     targetMaterialGuid: 80cfb97e72822194f9385150f84e449f
     allowsDynamicTint: 1
@@ -11622,5 +11622,862 @@ MonoBehaviour:
     targetMaterial: {fileID: 2100000, guid: a8e7d933ebed49a4daf5bd1936c5e0a9, type: 2}
     targetMaterialGuid: a8e7d933ebed49a4daf5bd1936c5e0a9
     allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_34791f15b643c704d8c5140b7dc5289b_-876546973899608171_4dbd0488
+    sourceMaterialGuid: 34791f15b643c704d8c5140b7dc5289b
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: 34791f15b643c704d8c5140b7dc5289b, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Calabresa Inteira / Pizza
+    targetMaterial: {fileID: 2100000, guid: 385d3570f678f7b4bad7d86365d456b9, type: 2}
+    targetMaterialGuid: 385d3570f678f7b4bad7d86365d456b9
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_1755fb3adb01fec419e8734cc1df0bda_-876546973899608171_fbaa6166
+    sourceMaterialGuid: 1755fb3adb01fec419e8734cc1df0bda
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: 1755fb3adb01fec419e8734cc1df0bda, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Calabresa Inteira / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 2b474937aa0c3cd47ad7e1519ba0c311, type: 2}
+    targetMaterialGuid: 2b474937aa0c3cd47ad7e1519ba0c311
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_2adb863e5ea122545adafadc6f0b84c0_-876546973899608171_54a6c1ac
+    sourceMaterialGuid: 2adb863e5ea122545adafadc6f0b84c0
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: 2adb863e5ea122545adafadc6f0b84c0, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Tomate / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 100e324bcd9ac6c43bad31b9e3a1e045, type: 2}
+    targetMaterialGuid: 100e324bcd9ac6c43bad31b9e3a1e045
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_81d53daef71c5f540996f21f7ab1e428_-876546973899608171_431fe1cf
+    sourceMaterialGuid: 81d53daef71c5f540996f21f7ab1e428
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: 81d53daef71c5f540996f21f7ab1e428, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Molho / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: df22cf9fdea35d24496069b7a627692b, type: 2}
+    targetMaterialGuid: df22cf9fdea35d24496069b7a627692b
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_6796340d0eefaff4d8f1fb63bcdf2459_-876546973899608171_2b7251b7
+    sourceMaterialGuid: 6796340d0eefaff4d8f1fb63bcdf2459
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: 6796340d0eefaff4d8f1fb63bcdf2459, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Tomate / Pizza
+    targetMaterial: {fileID: 2100000, guid: 6d996ec9948d2a849b207f389a714d76, type: 2}
+    targetMaterialGuid: 6d996ec9948d2a849b207f389a714d76
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_2adb863e5ea122545adafadc6f0b84c0_-6478536213147159724_39932d29
+    sourceMaterialGuid: 2adb863e5ea122545adafadc6f0b84c0
+    sourceLocalFileId: -6478536213147159724
+    sourceMaterialName: Material.001
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6478536213147159724, guid: 2adb863e5ea122545adafadc6f0b84c0, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Tomate / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: d2d6655a6aac03f4aa3a63a9efc76509, type: 2}
+    targetMaterialGuid: d2d6655a6aac03f4aa3a63a9efc76509
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_b1e4c5acfb2f59b4690c8a6d74556144_-6478536213147159724_9593de78
+    sourceMaterialGuid: b1e4c5acfb2f59b4690c8a6d74556144
+    sourceLocalFileId: -6478536213147159724
+    sourceMaterialName: Material.001
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6478536213147159724, guid: b1e4c5acfb2f59b4690c8a6d74556144, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Abobrinha / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 2d8ba8d7c0a70384dac961f80a5925bc, type: 2}
+    targetMaterialGuid: 2d8ba8d7c0a70384dac961f80a5925bc
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_a649633e637a08249a81d926c4004e66_-6478536213147159724_ed8035c5
+    sourceMaterialGuid: a649633e637a08249a81d926c4004e66
+    sourceLocalFileId: -6478536213147159724
+    sourceMaterialName: Material.001
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6478536213147159724, guid: a649633e637a08249a81d926c4004e66, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Abobrinha cortada / Pizza
+    targetMaterial: {fileID: 2100000, guid: a2f6b480f9ad7c64bbb1a355539e92a3, type: 2}
+    targetMaterialGuid: a2f6b480f9ad7c64bbb1a355539e92a3
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_9f64bd0ad9a1c10419bb6c2483aecb71_-3846018093981099296_2e4addd9
+    sourceMaterialGuid: 9f64bd0ad9a1c10419bb6c2483aecb71
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: 9f64bd0ad9a1c10419bb6c2483aecb71, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Ralado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 90620af788abb8d47b3231e45aee6b53, type: 2}
+    targetMaterialGuid: 90620af788abb8d47b3231e45aee6b53
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_ab4e800e6ca8f2a42aa7c2defa5bf1fe_-3846018093981099296_a8952e80
+    sourceMaterialGuid: ab4e800e6ca8f2a42aa7c2defa5bf1fe
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: ab4e800e6ca8f2a42aa7c2defa5bf1fe, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Mussarela de bufala cortada / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 2794bc1380d1fe24e8eebf1a30e52315, type: 2}
+    targetMaterialGuid: 2794bc1380d1fe24e8eebf1a30e52315
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_81d53daef71c5f540996f21f7ab1e428_-3846018093981099296_74181f90
+    sourceMaterialGuid: 81d53daef71c5f540996f21f7ab1e428
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: 81d53daef71c5f540996f21f7ab1e428, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Molho / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: ddffc384a0f75d047964c4be5dd97c70, type: 2}
+    targetMaterialGuid: ddffc384a0f75d047964c4be5dd97c70
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_f802d3a07518a2741aaf5fdc167a08eb_-3846018093981099296_d2f3817f
+    sourceMaterialGuid: f802d3a07518a2741aaf5fdc167a08eb
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: f802d3a07518a2741aaf5fdc167a08eb, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Cogumelo Fatiado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 2fc6d3c082775bd4abbbb606790cb0f9, type: 2}
+    targetMaterialGuid: 2fc6d3c082775bd4abbbb606790cb0f9
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_c08cd02cb36f6204c89aa99075386d56_-3846018093981099296_7cdf9eef
+    sourceMaterialGuid: c08cd02cb36f6204c89aa99075386d56
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: c08cd02cb36f6204c89aa99075386d56, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Abobrinha cortada / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 04094906af09cb54698913ecec464ec0, type: 2}
+    targetMaterialGuid: 04094906af09cb54698913ecec464ec0
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_81d53daef71c5f540996f21f7ab1e428_4874126678125670354_5c5609f0
+    sourceMaterialGuid: 81d53daef71c5f540996f21f7ab1e428
+    sourceLocalFileId: 4874126678125670354
+    sourceMaterialName: Material.003
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 4874126678125670354, guid: 81d53daef71c5f540996f21f7ab1e428, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Molho / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 302fc133e308b8a4089505f9bd1be1ba, type: 2}
+    targetMaterialGuid: 302fc133e308b8a4089505f9bd1be1ba
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_c08cd02cb36f6204c89aa99075386d56_-6922793697723135513_8d716a9c
+    sourceMaterialGuid: c08cd02cb36f6204c89aa99075386d56
+    sourceLocalFileId: -6922793697723135513
+    sourceMaterialName: Material.004
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6922793697723135513, guid: c08cd02cb36f6204c89aa99075386d56, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Abobrinha cortada / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: cf1fd07ae2cdb094198da478e705638c, type: 2}
+    targetMaterialGuid: cf1fd07ae2cdb094198da478e705638c
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_f802d3a07518a2741aaf5fdc167a08eb_-6629797300637803691_02934a3a
+    sourceMaterialGuid: f802d3a07518a2741aaf5fdc167a08eb
+    sourceLocalFileId: -6629797300637803691
+    sourceMaterialName: Material.005
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6629797300637803691, guid: f802d3a07518a2741aaf5fdc167a08eb, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Cogumelo Fatiado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 8dd174f69eba08b42894b39368965743, type: 2}
+    targetMaterialGuid: 8dd174f69eba08b42894b39368965743
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_1206f8ede995ac9498f5a9011566305b_-2813467912831258332_cc38dc72
+    sourceMaterialGuid: 1206f8ede995ac9498f5a9011566305b
+    sourceLocalFileId: -2813467912831258332
+    sourceMaterialName: Material.006
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -2813467912831258332, guid: 1206f8ede995ac9498f5a9011566305b, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Cogumelo Fatiado / Pizza
+    targetMaterial: {fileID: 2100000, guid: 890d57c4ce1f01e458c59155a86e078b, type: 2}
+    targetMaterialGuid: 890d57c4ce1f01e458c59155a86e078b
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_283aca4edc013054f89c88aad6acf51d_-2813467912831258332_e1c01c09
+    sourceMaterialGuid: 283aca4edc013054f89c88aad6acf51d
+    sourceLocalFileId: -2813467912831258332
+    sourceMaterialName: Material.006
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -2813467912831258332, guid: 283aca4edc013054f89c88aad6acf51d, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Cogumelo Inteiro / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 2c81cf24ef117c542b638ec256dd8546, type: 2}
+    targetMaterialGuid: 2c81cf24ef117c542b638ec256dd8546
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_39d669b24f38d2646a0ee9723e9caeac_-8274133419916619345_78b35251
+    sourceMaterialGuid: 39d669b24f38d2646a0ee9723e9caeac
+    sourceLocalFileId: -8274133419916619345
+    sourceMaterialName: Material.007
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -8274133419916619345, guid: 39d669b24f38d2646a0ee9723e9caeac, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Inteiro / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 871bd3df7b8f96a4dba98ba290e3cd52, type: 2}
+    targetMaterialGuid: 871bd3df7b8f96a4dba98ba290e3cd52
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_9f64bd0ad9a1c10419bb6c2483aecb71_9185737683893222716_98e9478c
+    sourceMaterialGuid: 9f64bd0ad9a1c10419bb6c2483aecb71
+    sourceLocalFileId: 9185737683893222716
+    sourceMaterialName: Material.009
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 9185737683893222716, guid: 9f64bd0ad9a1c10419bb6c2483aecb71, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Ralado / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 84f9c2af730af9441b9ca754d9458c2a, type: 2}
+    targetMaterialGuid: 84f9c2af730af9441b9ca754d9458c2a
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_39d669b24f38d2646a0ee9723e9caeac_9185737683893222716_c95109b7
+    sourceMaterialGuid: 39d669b24f38d2646a0ee9723e9caeac
+    sourceLocalFileId: 9185737683893222716
+    sourceMaterialName: Material.009
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 9185737683893222716, guid: 39d669b24f38d2646a0ee9723e9caeac, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Queijo Inteiro / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 892937240e9e41a4bb1f111ed26b5a81, type: 2}
+    targetMaterialGuid: 892937240e9e41a4bb1f111ed26b5a81
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_ab4e800e6ca8f2a42aa7c2defa5bf1fe_6699446615349125189_3bb3ae20
+    sourceMaterialGuid: ab4e800e6ca8f2a42aa7c2defa5bf1fe
+    sourceLocalFileId: 6699446615349125189
+    sourceMaterialName: Material.011
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 6699446615349125189, guid: ab4e800e6ca8f2a42aa7c2defa5bf1fe, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Mussarela de bufala cortada / Item e bancada
+    targetMaterial: {fileID: 2100000, guid: 5d8eb75f2904dd34ea5988d1caccd854, type: 2}
+    targetMaterialGuid: 5d8eb75f2904dd34ea5988d1caccd854
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_fc74fe740f877f140ab08638b7ec46e8_880774007180850119_f8e97f08
+    sourceMaterialGuid: fc74fe740f877f140ab08638b7ec46e8
+    sourceLocalFileId: 880774007180850119
+    sourceMaterialName: Material.012
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 880774007180850119, guid: fc74fe740f877f140ab08638b7ec46e8, type: 3}
+    categoryId: Food
+    semanticRole: 110
+    shaderFamily: 0
+    action: 0
+    confidence: 0.96
+    classificationReason: Ingredient:Presunto Fatiado / Pizza
+    targetMaterial: {fileID: 2100000, guid: c57b818d423d4f8489814c209d03a90d, type: 2}
+    targetMaterialGuid: c57b818d423d4f8489814c209d03a90d
+    allowsDynamicTint: 1
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_a79624e35fa7502419534d7faa19da9c_2100000_85268db2
+    sourceMaterialGuid: a79624e35fa7502419534d7faa19da9c
+    sourceLocalFileId: 2100000
+    sourceMaterialName: Bichin 1
+    sourceShaderName: Distant Lands/Illustrate/Opaque
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 2100000, guid: a79624e35fa7502419534d7faa19da9c, type: 2}
+    categoryId: Props
+    semanticRole: 21
+    shaderFamily: 0
+    action: 0
+    confidence: 0.85
+    classificationReason: Pizzeria props converted with Opaque shader.
+    targetMaterial: {fileID: 2100000, guid: 7652c5234f9a2624685be1d48806fe14, type: 2}
+    targetMaterialGuid: 7652c5234f9a2624685be1d48806fe14
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_53c74cd96406e884e9e1d6394798c2b2_2100000_c2ea63ed
+    sourceMaterialGuid: 53c74cd96406e884e9e1d6394798c2b2
+    sourceLocalFileId: 2100000
+    sourceMaterialName: Bichin 2
+    sourceShaderName: Distant Lands/Illustrate/Opaque
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 2100000, guid: 53c74cd96406e884e9e1d6394798c2b2, type: 2}
+    categoryId: Props
+    semanticRole: 21
+    shaderFamily: 0
+    action: 0
+    confidence: 0.85
+    classificationReason: Pizzeria props converted with Opaque shader.
+    targetMaterial: {fileID: 2100000, guid: e865d8a078ba468419b3f92b77b7b125, type: 2}
+    targetMaterialGuid: e865d8a078ba468419b3f92b77b7b125
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_cfbcbcf8da1e96b44a3a86e87d82b64a_-876546973899608171_8a2fb225
+    sourceMaterialGuid: cfbcbcf8da1e96b44a3a86e87d82b64a
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: cfbcbcf8da1e96b44a3a86e87d82b64a, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 05d4705ab8adf4d4c999c99db643ae5d, type: 2}
+    targetMaterialGuid: 05d4705ab8adf4d4c999c99db643ae5d
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_cfbcbcf8da1e96b44a3a86e87d82b64a_-6629797300637803691_344122ff
+    sourceMaterialGuid: cfbcbcf8da1e96b44a3a86e87d82b64a
+    sourceLocalFileId: -6629797300637803691
+    sourceMaterialName: Material.005
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6629797300637803691, guid: cfbcbcf8da1e96b44a3a86e87d82b64a, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 98cccc1e19d7518469139c3236082a51, type: 2}
+    targetMaterialGuid: 98cccc1e19d7518469139c3236082a51
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_cfbcbcf8da1e96b44a3a86e87d82b64a_-2813467912831258332_56f5bcd1
+    sourceMaterialGuid: cfbcbcf8da1e96b44a3a86e87d82b64a
+    sourceLocalFileId: -2813467912831258332
+    sourceMaterialName: Material.006
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -2813467912831258332, guid: cfbcbcf8da1e96b44a3a86e87d82b64a, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 8f1d413b90268ce408e1fabcbf16c1ff, type: 2}
+    targetMaterialGuid: 8f1d413b90268ce408e1fabcbf16c1ff
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_cfbcbcf8da1e96b44a3a86e87d82b64a_-8274133419916619345_6b682ab3
+    sourceMaterialGuid: cfbcbcf8da1e96b44a3a86e87d82b64a
+    sourceLocalFileId: -8274133419916619345
+    sourceMaterialName: Material.007
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -8274133419916619345, guid: cfbcbcf8da1e96b44a3a86e87d82b64a, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: d349fecd036e4154e9cfd6740503f257, type: 2}
+    targetMaterialGuid: d349fecd036e4154e9cfd6740503f257
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_7a8afbf97f9caba4a96e64b114558237_637949407474519127_bb4f789c
+    sourceMaterialGuid: 7a8afbf97f9caba4a96e64b114558237
+    sourceLocalFileId: 637949407474519127
+    sourceMaterialName: Material.016
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 637949407474519127, guid: 7a8afbf97f9caba4a96e64b114558237, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 45e514196762a1c45b5231e14787c37a, type: 2}
+    targetMaterialGuid: 45e514196762a1c45b5231e14787c37a
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_b3bdb3d5593a50848a068aa90eaad8a9_3780671244086486322_c2ef5173
+    sourceMaterialGuid: b3bdb3d5593a50848a068aa90eaad8a9
+    sourceLocalFileId: 3780671244086486322
+    sourceMaterialName: Material.014
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 3780671244086486322, guid: b3bdb3d5593a50848a068aa90eaad8a9, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 6e9dd75c4a93f4b42a5d69a77a0b2082, type: 2}
+    targetMaterialGuid: 6e9dd75c4a93f4b42a5d69a77a0b2082
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_afa9fe5d618e7d6468ff462bbb96998c_3780671244086486322_defe66b6
+    sourceMaterialGuid: afa9fe5d618e7d6468ff462bbb96998c
+    sourceLocalFileId: 3780671244086486322
+    sourceMaterialName: Material.014
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 3780671244086486322, guid: afa9fe5d618e7d6468ff462bbb96998c, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: dd1c17fea207aa84089959be82e35b03, type: 2}
+    targetMaterialGuid: dd1c17fea207aa84089959be82e35b03
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_78005254c5daee24fb9834fe7e6d94e3_-3846018093981099296_d84cd0ed
+    sourceMaterialGuid: 78005254c5daee24fb9834fe7e6d94e3
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: 78005254c5daee24fb9834fe7e6d94e3, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 9307d9bb9c5b9a341bca9e33b5145a67, type: 2}
+    targetMaterialGuid: 9307d9bb9c5b9a341bca9e33b5145a67
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_78005254c5daee24fb9834fe7e6d94e3_725804396391725484_a397799e
+    sourceMaterialGuid: 78005254c5daee24fb9834fe7e6d94e3
+    sourceLocalFileId: 725804396391725484
+    sourceMaterialName: Material.022
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 725804396391725484, guid: 78005254c5daee24fb9834fe7e6d94e3, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: cc4d3214de42d894ab74b084d4171ba6, type: 2}
+    targetMaterialGuid: cc4d3214de42d894ab74b084d4171ba6
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_818b95f633fe0514abdfccb6ae2afa28_-2813467912831258332_1c3fb711
+    sourceMaterialGuid: 818b95f633fe0514abdfccb6ae2afa28
+    sourceLocalFileId: -2813467912831258332
+    sourceMaterialName: Material.006
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -2813467912831258332, guid: 818b95f633fe0514abdfccb6ae2afa28, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: a40debd4c35a3be4e8c1b41de4ee285b, type: 2}
+    targetMaterialGuid: a40debd4c35a3be4e8c1b41de4ee285b
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_261685ca622effb479ecd795d4aa3ac9_3780671244086486322_130e85fa
+    sourceMaterialGuid: 261685ca622effb479ecd795d4aa3ac9
+    sourceLocalFileId: 3780671244086486322
+    sourceMaterialName: Material.014
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 3780671244086486322, guid: 261685ca622effb479ecd795d4aa3ac9, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: cf4485eea74d6d346827afab259d1809, type: 2}
+    targetMaterialGuid: cf4485eea74d6d346827afab259d1809
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_261685ca622effb479ecd795d4aa3ac9_3016479151454471876_0025e3d6
+    sourceMaterialGuid: 261685ca622effb479ecd795d4aa3ac9
+    sourceLocalFileId: 3016479151454471876
+    sourceMaterialName: Material.015
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 3016479151454471876, guid: 261685ca622effb479ecd795d4aa3ac9, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 083d6a603a37e354d9f3639109416f7f, type: 2}
+    targetMaterialGuid: 083d6a603a37e354d9f3639109416f7f
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_992d653a7c7f6754985b37e40df77ecc_-6478536213147159724_f4a5d237
+    sourceMaterialGuid: 992d653a7c7f6754985b37e40df77ecc
+    sourceLocalFileId: -6478536213147159724
+    sourceMaterialName: Material.001
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -6478536213147159724, guid: 992d653a7c7f6754985b37e40df77ecc, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 0a59a4124b33d4749903f4e4f436096c, type: 2}
+    targetMaterialGuid: 0a59a4124b33d4749903f4e4f436096c
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_992d653a7c7f6754985b37e40df77ecc_-3846018093981099296_54771f83
+    sourceMaterialGuid: 992d653a7c7f6754985b37e40df77ecc
+    sourceLocalFileId: -3846018093981099296
+    sourceMaterialName: Material.002
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -3846018093981099296, guid: 992d653a7c7f6754985b37e40df77ecc, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 8b19c0a01e978c24da6e6b8df78987d0, type: 2}
+    targetMaterialGuid: 8b19c0a01e978c24da6e6b8df78987d0
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_992d653a7c7f6754985b37e40df77ecc_-2813467912831258332_1502d034
+    sourceMaterialGuid: 992d653a7c7f6754985b37e40df77ecc
+    sourceLocalFileId: -2813467912831258332
+    sourceMaterialName: Material.006
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -2813467912831258332, guid: 992d653a7c7f6754985b37e40df77ecc, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 2e1876f57c55f4a429419cea148753e5, type: 2}
+    targetMaterialGuid: 2e1876f57c55f4a429419cea148753e5
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_992d653a7c7f6754985b37e40df77ecc_-8274133419916619345_c35205aa
+    sourceMaterialGuid: 992d653a7c7f6754985b37e40df77ecc
+    sourceLocalFileId: -8274133419916619345
+    sourceMaterialName: Material.007
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -8274133419916619345, guid: 992d653a7c7f6754985b37e40df77ecc, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 245fd6174cb5393428c0cfa0997b66aa, type: 2}
+    targetMaterialGuid: 245fd6174cb5393428c0cfa0997b66aa
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_992d653a7c7f6754985b37e40df77ecc_6699446615349125189_009ca70d
+    sourceMaterialGuid: 992d653a7c7f6754985b37e40df77ecc
+    sourceLocalFileId: 6699446615349125189
+    sourceMaterialName: Material.011
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 6699446615349125189, guid: 992d653a7c7f6754985b37e40df77ecc, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: a7402f555b67ade45b723040bac509bd, type: 2}
+    targetMaterialGuid: a7402f555b67ade45b723040bac509bd
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_992d653a7c7f6754985b37e40df77ecc_-2813337366143557646_4d81625b
+    sourceMaterialGuid: 992d653a7c7f6754985b37e40df77ecc
+    sourceLocalFileId: -2813337366143557646
+    sourceMaterialName: Material.023
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -2813337366143557646, guid: 992d653a7c7f6754985b37e40df77ecc, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 172a46f67e50ceb4290a9c2d92b30ae2, type: 2}
+    targetMaterialGuid: 172a46f67e50ceb4290a9c2d92b30ae2
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_a235c00be1cb58e4998e00085c4ca6e8_-876546973899608171_6656cf17
+    sourceMaterialGuid: a235c00be1cb58e4998e00085c4ca6e8
+    sourceLocalFileId: -876546973899608171
+    sourceMaterialName: Material
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -876546973899608171, guid: a235c00be1cb58e4998e00085c4ca6e8, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 234f82c9f57c66448bb10ad07c086e85, type: 2}
+    targetMaterialGuid: 234f82c9f57c66448bb10ad07c086e85
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_a235c00be1cb58e4998e00085c4ca6e8_-8274133419916619345_24b6fec9
+    sourceMaterialGuid: a235c00be1cb58e4998e00085c4ca6e8
+    sourceLocalFileId: -8274133419916619345
+    sourceMaterialName: Material.007
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -8274133419916619345, guid: a235c00be1cb58e4998e00085c4ca6e8, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 10cc3c9db8affc84894044bd485e907c, type: 2}
+    targetMaterialGuid: 10cc3c9db8affc84894044bd485e907c
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_a235c00be1cb58e4998e00085c4ca6e8_6699446615349125189_e9d291e4
+    sourceMaterialGuid: a235c00be1cb58e4998e00085c4ca6e8
+    sourceLocalFileId: 6699446615349125189
+    sourceMaterialName: Material.011
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 6699446615349125189, guid: a235c00be1cb58e4998e00085c4ca6e8, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: d541faf841a799440bf03b457dd290f5, type: 2}
+    targetMaterialGuid: d541faf841a799440bf03b457dd290f5
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_a235c00be1cb58e4998e00085c4ca6e8_99656467281103303_08506fc7
+    sourceMaterialGuid: a235c00be1cb58e4998e00085c4ca6e8
+    sourceLocalFileId: 99656467281103303
+    sourceMaterialName: Material.017
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 99656467281103303, guid: a235c00be1cb58e4998e00085c4ca6e8, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 72aaca51e03c45e40b653e8f17c55b46, type: 2}
+    targetMaterialGuid: 72aaca51e03c45e40b653e8f17c55b46
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_1eb8cb0df90db8447b7129d4f3aa88ef_-8274133419916619345_567dc56a
+    sourceMaterialGuid: 1eb8cb0df90db8447b7129d4f3aa88ef
+    sourceLocalFileId: -8274133419916619345
+    sourceMaterialName: Material.007
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: -8274133419916619345, guid: 1eb8cb0df90db8447b7129d4f3aa88ef, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: 2cca865059e88d946a7df59a4c1b0cf4, type: 2}
+    targetMaterialGuid: 2cca865059e88d946a7df59a4c1b0cf4
+    allowsDynamicTint: 0
+    preservedOriginal: 0
+  - conversionKey: flat_graphic_1eb8cb0df90db8447b7129d4f3aa88ef_99656467281103303_b21ba702
+    sourceMaterialGuid: 1eb8cb0df90db8447b7129d4f3aa88ef
+    sourceLocalFileId: 99656467281103303
+    sourceMaterialName: Material.017
+    sourceShaderName: Universal Render Pipeline/Lit
+    sourceTextureGuid: 
+    sourceMaterial: {fileID: 99656467281103303, guid: 1eb8cb0df90db8447b7129d4f3aa88ef, type: 3}
+    categoryId: Props
+    semanticRole: 130
+    shaderFamily: 0
+    action: 0
+    confidence: 0.62
+    classificationReason: Convertible URP/Lit or Standard opaque material -> Illustrate
+      Opaque (review recommended).
+    targetMaterial: {fileID: 2100000, guid: a6a09f08f48ff5045be12edc59ab88d6, type: 2}
+    targetMaterialGuid: a6a09f08f48ff5045be12edc59ab88d6
+    allowsDynamicTint: 0
     preservedOriginal: 0
   contextSlotBindings: []

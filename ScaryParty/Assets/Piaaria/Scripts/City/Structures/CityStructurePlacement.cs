@@ -35,7 +35,7 @@ namespace ScaryParty.City.Structures
                 pick -= p.weight; if (pick > 0) continue;
                 try
                 {
-                    var go = CityStructureAssembler.Build(p, config.modularCatalog, parent, layout.worldPosition, layout.worldRotation, layout.localSeed, layout.buildingId, layout.blockId, catalog.allowPlaceholders);
+                    var go = CityStructureAssembler.Build(p, config.modularCatalog, parent, layout.worldPosition, layout.worldRotation, layout.localSeed, layout.buildingId, layout.blockId, catalog.allowPlaceholders, layout);
                     var cb = go.GetComponentInChildren<CityBuilding>(); if (cb != null) cb.zone = layout.zone;
                     counts[p.id] = counts.TryGetValue(p.id, out int n) ? n + 1 : 1;
                     return true;

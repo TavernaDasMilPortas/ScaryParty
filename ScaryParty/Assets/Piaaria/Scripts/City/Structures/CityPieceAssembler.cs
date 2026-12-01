@@ -98,14 +98,36 @@ namespace ScaryParty.City.Structures
                 if (!found.Add(path)) throw new ArgumentException("Caminho de mesh ambíguo: " + path);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
                 var target = go.AddComponent<MeshRenderer>(); var mats = renderer.sharedMaterials;
+                var activeLib = VisualStyleManager.HasActiveStyle ? VisualStyleManager.Active.activeLibrary : null;
+                Color?[] fallbackTints = null;
                 for (int i = 0; i < mats.Length; i++)
                 {
                     var binding = Find(overrides, path, i) ?? Find(piece.materials, path, i);
                     if (binding != null && binding.source != null && binding.source != mats[i]) throw new ArgumentException("Material fonte mudou em " + path + "/" + i + ". Remapeie os slots antes de salvar.");
                     var source = binding != null && binding.material != null ? binding.material : mats[i];
-                    mats[i] = VisualStyleManager.ResolveMaterialOrFallback(source, binding != null ? binding.role : VisualSemanticRole.GenericOpaque, VisualCategoryIds.City);
+                    var resolved = VisualStyleManager.ResolveMaterialOrFallback(source, binding != null ? binding.role : VisualSemanticRole.GenericOpaque, VisualCategoryIds.City);
+                    if (resolved != null && source != null && resolved != source &&
+                        activeLib != null && !activeLib.ContainsTargetMaterial(source) &&
+                        !activeLib.TryGetMappedMaterial(source, out _))
+                    {
+                        if (source.HasProperty("_BaseColor") || source.HasProperty("_Color"))
+                        {
+                            if (fallbackTints == null) fallbackTints = new Color?[mats.Length];
+                            fallbackTints[i] = source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") : source.GetColor("_Color");
+                        }
+                    }
+                    mats[i] = resolved;
                 }
                 target.sharedMaterials = mats;
+                if (fallbackTints != null)
+                {
+                    var propBlock = new MaterialPropertyBlock();
+                    for (int i = 0; i < fallbackTints.Length; i++)
+                    {
+                        if (fallbackTints[i].HasValue)
+                            VisualStyleShaderUtility.ApplyColorBlockToSlot(target, i, fallbackTints[i].Value, propBlock);
+                    }
+                }
             }
             foreach (Transform child in src) CopyMeshes(child, go.transform, sourceRoot, selected, found, piece, overrides);
         }

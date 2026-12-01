@@ -549,6 +549,10 @@ public partial class CityGenerator : NetworkBehaviour
 
     private void GenerateLocally(int seed)
     {
+        if (Application.isPlaying && !ScaryParty.VisualStyles.VisualStyleManager.HasActiveStyle)
+        {
+            ScaryParty.VisualStyles.VisualStyleGameplayBootstrap.EvaluateActiveScene();
+        }
         if (CityData != null) ClearLocalCity();
         _awaitingSnapshot = IsSpawned && !IsServer;
         _snapshotEdges = null;

@@ -49,7 +49,10 @@ namespace ScaryParty.City.Structures
                     catch (Exception e) { Debug.LogWarning("[City Props] " + rule.id + ": " + e.Message); break; }
                     if (UrbanPrefabRuntimeFactory.TryComputeBoundsInRootSpace(go.transform, go, out var visualBounds) &&
                         (visualBounds.min.x < -rule.footprint.x*.5f-.05f || visualBounds.max.x > rule.footprint.x*.5f+.05f || visualBounds.min.z < -rule.footprint.y*.5f-.05f || visualBounds.max.z > rule.footprint.y*.5f+.05f))
-                    { CityPieceAssembler.Remove(go); Debug.LogWarning("[City Props] Ajuste a arte ao footprint: " + rule.id); break; }
+                    {
+                        if (count == 0)
+                            Debug.LogWarning("[City Props] Arte ultrapassa footprint da base (permitido): " + rule.id);
+                    }
                     go.name = id; go.transform.SetPositionAndRotation(pos,rot);
                     occupancy.RegisterOBB(id,UrbanRegionTag.PlacedProp,box);
                     if (rule.piece.physics == CityPiecePhysics.Dynamic) { var dynamic = go.GetComponent<CityDynamicProp>(); dynamic.stableId = id; dynamic.mass = rule.piece.mass; }
@@ -57,7 +60,13 @@ namespace ScaryParty.City.Structures
                     if (rule.connectWires && anchor != null)
                     {
                         if (previous.TryGetValue(candidate.chain, out var prev) && Vector3.Distance(prev.position,anchor.position) <= rule.maxWireSpan)
-                            Wire(prev.position,anchor.position,parent,rule.piece.placeholderMaterial);
+                        {
+                            var wireMat = ScaryParty.VisualStyles.VisualStyleManager.ResolveMaterialOrFallback(
+                                rule.piece.placeholderMaterial,
+                                ScaryParty.VisualStyles.VisualSemanticRole.Metal,
+                                ScaryParty.VisualStyles.VisualCategoryIds.Streets);
+                            Wire(prev.position, anchor.position, parent, wireMat);
+                        }
                         previous[candidate.chain] = anchor;
                     }
                     count++;
@@ -69,14 +78,44 @@ namespace ScaryParty.City.Structures
             float y = gen.config.sidewalkHeight + .04f;
             if (rule.location == CityPropLocation.Roof)
             {
-                var buildings = new List<CityBuilding>(gen.GeneratedRoot.GetComponentsInChildren<CityBuilding>()); buildings.Sort((a,b)=>string.CompareOrdinal(a.buildingId,b.buildingId));
+                var buildings = new List<CityBuilding>(gen.GeneratedRoot.GetComponentsInChildren<CityBuilding>());
+                buildings.Sort((a, b) => string.CompareOrdinal(a.buildingId, b.buildingId));
+                var rng = new System.Random(CityStructurePlacement.StableSeed(rule.id + "_roof", gen.CurrentSeed));
+                for (int i = buildings.Count - 1; i > 0; i--)
+                {
+                    int j = rng.Next(i + 1);
+                    var tmp = buildings[i];
+                    buildings[i] = buildings[j];
+                    buildings[j] = tmp;
+                }
+                var usedRoofPoints = new List<Vector3>();
+                float minRoofSpacing = Mathf.Max(4f, rule.spacing);
                 foreach (var b in buildings)
                 {
                     if (b.footprint.x < rule.footprint.x + 1 || b.footprint.y < rule.footprint.y + 1) continue;
                     var structure = b.GetComponent<CityStructureInstance>();
-                    var point = structure != null && structure.preset != null
-                        ? b.transform.TransformPoint(structure.preset.roofAnchor)
-                        : b.transform.position - b.transform.forward * b.footprint.y * .5f + Vector3.up * (b.floorCount * 3f + .25f);
+                    float roofY = Mathf.Max(1, b.floorCount) * 3f + 0.25f;
+                    Vector3 point;
+                    if (structure != null && structure.preset != null && !structure.preset.adaptToLot)
+                    {
+                        var localAnchor = structure.preset.roofAnchor;
+                        localAnchor.y = Mathf.Max(localAnchor.y, roofY);
+                        point = b.transform.TransformPoint(localAnchor);
+                    }
+                    else
+                    {
+                        float backOffset = structure != null && structure.preset != null
+                            ? (structure.preset.frontRecess + b.footprint.y) * 0.5f
+                            : b.footprint.y * 0.5f;
+                        point = b.transform.position - b.transform.forward * backOffset + Vector3.up * roofY;
+                    }
+                    bool tooClose = false;
+                    foreach (var prev in usedRoofPoints)
+                    {
+                        if (Vector3.Distance(prev, point) < minRoofSpacing) { tooClose = true; break; }
+                    }
+                    if (tooClose) continue;
+                    usedRoofPoints.Add(point);
                     yield return (point, b.transform.rotation, b.buildingId);
                 }
                 yield break;

@@ -24,9 +24,9 @@ namespace ScaryParty.City.Structures
             var presets=new List<CityStructurePreset>(catalog.presets);presets.RemoveAll(p=>p==null || !p.generate);presets.Sort((a,b)=>string.CompareOrdinal(a.id,b.id));
             foreach(var p in presets)
             {
-                Text(p.id);Value((int)p.kind);Value((int)p.assembly);Value(p.lotSize.x);Value(p.lotSize.y);Value(p.frontRecess);Value(p.floors);Value(p.weight);Value(p.maxPerCity);Value(p.deliveries?1:0);Vector(p.entrance);Vector(p.delivery);Vector(p.roofAnchor);
+                Text(p.id);Value((int)p.kind);Value((int)p.assembly);Value(p.allowOwnPlaceholders?1:0);Value(p.adaptToLot?1:0);Value(p.lotSize.x);Value(p.lotSize.y);Value(p.frontRecess);Value(p.floors);Value(p.minFloors);Value(p.maxFloors);Value(p.requireShopfront?1:0);Value((int)p.awningMode);Value(p.reserveSolidWallForAttachment?1:0);Value(p.preferGarage?1:0);Value(p.preferDoubleDoor?1:0);Value(p.weight);Value(p.maxPerCity);Value(p.deliveries?1:0);Vector(p.entrance);Vector(p.delivery);Vector(p.roofAnchor);
                 if(p.zones!=null)foreach(var z in p.zones)Value((int)z);
-                foreach(var part in p.parts){Text(part.id);Value(part.required?1:0);Vector(part.position);Vector(part.rotation);Value(part.scale);Piece(part.piece);}
+                foreach(var part in p.parts){Text(part.id);Value(part.required?1:0);Value((int)part.placementMode);Value(part.inheritBuildingPalette?1:0);Value(part.minCount);Value(part.maxCount);Value(part.repeatSpacing);Value(part.positionJitter);Value(part.yawJitter);Vector(part.position);Vector(part.rotation);Value(part.scale);Piece(part.piece);}
                 if(p.modularProfile!=null)Text(JsonUtility.ToJson(p.modularProfile));
             }
             var rules=new List<CityPropRule>(catalog.props);rules.RemoveAll(r=>r==null || !r.generate);rules.Sort((a,b)=>string.CompareOrdinal(a.id,b.id));

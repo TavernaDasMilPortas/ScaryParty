@@ -5,6 +5,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using UnityEngine.Timeline;
+#endif
 
 namespace ScaryParty.Cutscenes
 {
@@ -51,6 +54,7 @@ namespace ScaryParty.Cutscenes
         private Coroutine _activeRoutine;
         private bool _completionFired;
         private bool _cleaningUp;
+        private bool _isEditorRecordingActive;
 
         // Saved gameplay state
         private Camera _disabledGameplayCam;
@@ -253,14 +257,24 @@ namespace ScaryParty.Cutscenes
             }
 
             AllocateRenderTexture(def);
+            _isEditorRecordingActive = HasActiveEditorRecorderTrack(_activeStage.director);
             // Impede auto-play (PlayOnAwake) e vazamento para tela principal durante preload
             _activeStage.director.Stop();
-            _activeStage.director.timeUpdateMode = def.syncWithDspClock
-                ? DirectorUpdateMode.DSPClock
-                : (def.useUnscaledTime ? DirectorUpdateMode.UnscaledGameTime : DirectorUpdateMode.GameTime);
+            _activeStage.director.timeUpdateMode = _isEditorRecordingActive
+                ? DirectorUpdateMode.GameTime
+                : (def.syncWithDspClock
+                    ? DirectorUpdateMode.DSPClock
+                    : (def.useUnscaledTime ? DirectorUpdateMode.UnscaledGameTime : DirectorUpdateMode.GameTime));
             _activeStage.director.time = 0.0;
             _activeStage.ApplyRuntimeVisualOverrides();
-            _activeStage.director.Evaluate();
+            if (!_isEditorRecordingActive)
+            {
+                _activeStage.director.Evaluate();
+            }
+            else
+            {
+                Debug.Log($"[CutscenePlaybackService] Active RecorderTrack detected on '{def.cutsceneId}' — using GameTime, skipping preload Evaluate(), and hiding skip UI/cursor for clean capture.");
+            }
             _activeStage.outputCamera.targetTexture = _renderTexture;
             _activeStage.outputCamera.enabled = false;
             _activeStage.outputCamera.Render();
@@ -286,10 +300,17 @@ namespace ScaryParty.Cutscenes
                 _activeStage.outputCamera.enabled = true;
             }
 
+            _isEditorRecordingActive = HasActiveEditorRecorderTrack(_activeStage.director);
+            if (_isEditorRecordingActive)
+            {
+                _activeStage.director.timeUpdateMode = DirectorUpdateMode.GameTime;
+            }
+
+            bool showSkipUi = def.allowSkip && !_isEditorRecordingActive;
             _savedCursorVisible = Cursor.visible;
             _savedCursorLock = Cursor.lockState;
-            Cursor.visible = def.allowSkip;
-            Cursor.lockState = def.allowSkip ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = showSkipUi;
+            Cursor.lockState = showSkipUi ? CursorLockMode.None : CursorLockMode.Locked;
 
             // Ensure single AudioListener
             if (_activeStage != null && _activeStage.cutsceneAudioListener != null && _activeStage.cutsceneAudioListener.enabled)
@@ -306,7 +327,7 @@ namespace ScaryParty.Cutscenes
             }
 
             float aspect = (float)def.referenceWidth / Mathf.Max(1, def.referenceHeight);
-            overlayPresenter.Show(_renderTexture, aspect, def.allowSkip);
+            overlayPresenter.Show(_renderTexture, aspect, showSkipUi);
             overlayPresenter.SetAlpha(1f);
 
             if (_activeStage == null || _activeStage.director == null)
@@ -345,7 +366,7 @@ namespace ScaryParty.Cutscenes
                 if (elapsedPlayTime > 0.25 && _activeStage.director.state != PlayState.Playing)
                     break;
 
-                elapsedPlayTime += Time.unscaledDeltaTime;
+                elapsedPlayTime += _isEditorRecordingActive ? Time.deltaTime : Time.unscaledDeltaTime;
                 yield return null;
             }
 
@@ -486,6 +507,7 @@ namespace ScaryParty.Cutscenes
             _loadedScene = default;
             _activeStage = null;
             _activeDef = null;
+            _isEditorRecordingActive = false;
             _cleaningUp = false;
             _state = CutscenePlaybackState.Idle;
 
@@ -566,6 +588,27 @@ namespace ScaryParty.Cutscenes
                 if (stage != null) return stage;
             }
             return null;
+        }
+
+        private static bool HasActiveEditorRecorderTrack(PlayableDirector director)
+        {
+#if UNITY_EDITOR
+            if (director == null || !(director.playableAsset is TimelineAsset timeline))
+                return false;
+
+            foreach (var track in timeline.GetOutputTracks())
+            {
+                if (track == null || track.muted)
+                    continue;
+
+                if (string.Equals(track.GetType().FullName, "UnityEditor.Recorder.Timeline.RecorderTrack", StringComparison.Ordinal))
+                {
+                    foreach (var _ in track.GetClips())
+                        return true;
+                }
+            }
+#endif
+            return false;
         }
     }
 }

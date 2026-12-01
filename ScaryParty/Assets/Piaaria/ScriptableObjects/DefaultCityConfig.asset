@@ -12,17 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: feac8bcb4368c4f4aa9d4af8784768cc, type: 3}
   m_Name: DefaultCityConfig
   m_EditorClassIdentifier: Assembly-CSharp::CityConfig
+  structureCatalog: {fileID: 11400000, guid: cd95ec886c32424489e82def2b1b57ba, type: 2}
   gerarEmTempoReal: 1
   generateBorderWalls: 1
   generateSolidCore: 0
   fillBlockGroundInRoadMesh: 1
-  seed: 126643621
+  seed: 904664649
   gridWidth: 3
   gridHeight: 3
   minStreetBranchLength: 30
   maxStreetBranchLength: 80
-  streetWidth: 6
-  sidewalkWidth: 3
+  streetWidth: 7
+  sidewalkWidth: 5
   sidewalkHeight: 0.5
   buildingGenerationMode: 1
   modularCatalog: {fileID: 11400000, guid: f9d163b1b949dc740a3e48fe85fe7ce1, type: 2}
@@ -57,12 +58,12 @@ MonoBehaviour:
   maxActivePedestrians: 40
   pedestrianCrossingTime: 8
   pedestrianWaitTrafficLight: 1
-  maxTrafficVehicles: 10
+  maxTrafficVehicles: 0
   trafficBaseSpeed: 8
   trafficLightProbability: 0.5
-  minEventInterval: 30
-  maxEventInterval: 90
-  blockadeDuration: 45
+  minEventInterval: 99999
+  maxEventInterval: 99999
+  blockadeDuration: 5
   enableUrbanExpansion: 1
   urbanCatalog: {fileID: 11400000, guid: fd965cce5ac52b2046291c6b82d33770, type: 2}
   urbanPropProfile: {fileID: 11400000, guid: 2beca49ccc91de62293e2a4b4f37ad88, type: 2}
