@@ -109,7 +109,7 @@ namespace ScaryParty.Audio
                 (!hasSitting || !animator.GetBool(Sitting)) && (!hasSpeed || animator.GetFloat(Speed) > 0.1f);
             // The project's base locomotion tree uses aligned, looping clips with
             // timeScale=1. State normalizedTime is a phase approximation for blends.
-            // On state changes/transitions we intentionally skip rather than guess.
+            // Incoming-state cues are bounded to the first 35% to avoid stale events.
             int emitted = 0;
             foreach (var cue in profile.cues)
             {

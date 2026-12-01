@@ -3728,9 +3728,12 @@ namespace ScaryParty.Pizzeria.Network
             NotifySuccessClientRpc(msg, targetParams);
         }
 
+        private uint _localWeaponAudioSequence;
+
         [ClientRpc]
         private void PlayWeaponFireEffectsClientRpc(ulong shooterClientId, byte weaponType, Vector3 origin, Vector3 hitPoint, bool didHit)
         {
+            uint shotSequence = ++_localWeaponAudioSequence;
             Transform shooterTf = null;
             if (PlayerState.TryGetByClientId(shooterClientId, out var shooterPs) && shooterPs != null)
             {
@@ -3755,7 +3758,7 @@ namespace ScaryParty.Pizzeria.Network
                     shooterTf,
                     shooterClientId,
                     0,
-                    0,
+                    shotSequence,
                     Presentation.Feedback.GameFeelMaterialFamily.RigidMetal,
                     weaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun ? 1.2f : 0.85f,
                     isLocalShooter);
@@ -3767,7 +3770,7 @@ namespace ScaryParty.Pizzeria.Network
                         null,
                         shooterClientId,
                         0,
-                        0,
+                        shotSequence,
                         Presentation.Feedback.GameFeelMaterialFamily.Default,
                         0.9f,
                         isLocalShooter);
