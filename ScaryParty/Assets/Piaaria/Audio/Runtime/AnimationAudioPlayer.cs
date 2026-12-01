@@ -36,6 +36,16 @@ namespace ScaryParty.Audio
             if (profile == null) profile = Resources.Load<AnimationAudioProfile>(AnimationAudioProfile.PlayerResource);
         }
 
+        public void Configure(AnimationAudioProfile newProfile, Animator newAnimator)
+        {
+            StopVoices();
+            profile = newProfile;
+            fallbackAnimator = newAnimator;
+            animator = null;
+            lastPlayed.Clear();
+            ResetClock();
+        }
+
         private void LateUpdate()
         {
             if (profile == null || !profile.playbackEnabled || profile.cues == null || profile.cues.Count == 0 ||
