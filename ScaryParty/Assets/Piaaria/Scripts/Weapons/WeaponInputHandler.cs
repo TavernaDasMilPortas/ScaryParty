@@ -20,12 +20,18 @@ public class WeaponInputHandler : MonoBehaviour
     private bool _wasFirePressed = false;
     private bool _requireFireRelease = false;
     private float _queuedUntil = -1f;
+#if ENABLE_INPUT_SYSTEM
+    private PlayerInput _playerInput;
+#endif
 
     private void Start()
     {
         weaponController = GetComponent<WeaponController>();
         starterAssetsInputs = GetComponent<StarterAssetsInputs>();
         netObj = GetComponent<Unity.Netcode.NetworkObject>();
+#if ENABLE_INPUT_SYSTEM
+        _playerInput = GetComponent<PlayerInput>();
+#endif
     }
 
     private void Update()
@@ -76,8 +82,16 @@ public class WeaponInputHandler : MonoBehaviour
             starterAssetsInputs.scrollWeapon = 0; // reset para não acumular
         }
 
-        // Aim
-        if (starterAssetsInputs.aim)
+        // Read the real action state, not the booleans cleared by UI gates.
+        bool aimPressed = starterAssetsInputs.aim;
+        bool firePressed = starterAssetsInputs.fire;
+#if ENABLE_INPUT_SYSTEM
+        var fireAction = _playerInput != null && _playerInput.actions != null ? _playerInput.actions.FindAction("Fire", false) : null;
+        var aimAction = _playerInput != null && _playerInput.actions != null ? _playerInput.actions.FindAction("Aim", false) : null;
+        if (fireAction != null) firePressed = fireAction.IsPressed();
+        if (aimAction != null) aimPressed = aimAction.IsPressed();
+#endif
+        if (aimPressed)
         {
             weaponController.StartAim();
         }
@@ -87,7 +101,6 @@ public class WeaponInputHandler : MonoBehaviour
         }
 
         // Fire: semiautomático por borda de pressionamento; automático apenas se configurado na arma
-        bool firePressed = starterAssetsInputs.fire;
         if (_requireFireRelease)
         {
             if (!firePressed)
@@ -118,8 +131,9 @@ public class WeaponInputHandler : MonoBehaviour
             starterAssetsInputs.fire = false;
             if (weaponController != null)
             {
-                weaponController.SetWeaponMode(WeaponMode.Unarmed);
                 weaponController.StopAim();
+                _requireFireRelease = true;
+                _queuedUntil = -1f;
             }
         }
     }

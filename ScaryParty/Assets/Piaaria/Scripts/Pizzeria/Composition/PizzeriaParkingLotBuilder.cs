@@ -48,6 +48,13 @@ namespace ScaryParty.Pizzeria.Composition
                     anchors.HasCompleteExteriorAnchors() && anchors.HasCompleteSpawnAnchors() &&
                     variantMatches && centerMatches)
                 {
+                    if (existingRack.GetComponentsInChildren<WeaponRackSlotInteractable>(true).Length != 4 || (Resources.Load<GameObject>("CombatAssets/Armory") != null && existingRack.transform.Find("Armory_Mesh") == null))
+                    {
+                        Vector3 rackPosition = existing.InverseTransformPoint(existingRack.transform.position);
+                        existingRack.gameObject.SetActive(false);
+                        if (Application.isPlaying) Object.Destroy(existingRack.gameObject); else Object.DestroyImmediate(existingRack.gameObject);
+                        BuildWeaponRack(existing, rackPosition);
+                    }
                     return;
                 }
 
@@ -332,6 +339,8 @@ namespace ScaryParty.Pizzeria.Composition
             rackGo.transform.SetParent(parent, false);
             rackGo.transform.localPosition = localPos;
             var rack = rackGo.AddComponent<WeaponRackStation>();
+            var solid = new GameObject("RackBodyCollider"); solid.transform.SetParent(rackGo.transform, false);
+            var bodyCollider = solid.AddComponent<BoxCollider>(); bodyCollider.center = new Vector3(0f,.9f,-.08f); bodyCollider.size = new Vector3(1.45f,1.8f,.14f);
             var rackRig = rackGo.AddComponent<ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig>();
             rackRig.rigRole = ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig.RigRole.Station;
             rackRig.placeholderId = "weapon_rack";

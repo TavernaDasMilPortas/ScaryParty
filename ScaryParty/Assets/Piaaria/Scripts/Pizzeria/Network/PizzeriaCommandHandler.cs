@@ -3505,12 +3505,12 @@ namespace ScaryParty.Pizzeria.Network
         }
 
         [ServerRpc(RequireOwnership = false)]
-        public void FireWeaponServerRpc(Vector3 rayOrigin, Vector3 rayDir, ServerRpcParams rpcParams = default)
+        public void FireWeaponServerRpc(Vector3 rayOrigin, Vector3 rayDir, uint expectedWeaponId, ServerRpcParams rpcParams = default)
         {
             ulong senderId = rpcParams.Receive.SenderClientId;
             if (!IsServer) return;
-            if (!IsFiniteVec3(rayOrigin) || !IsFiniteVec3(rayDir) || rayDir.sqrMagnitude < 0.001f) return;
-            if (!CanPlayerPerformGameplayActionServer(senderId, out _)) return;
+            if (!IsFiniteVec3(rayOrigin) || !IsFiniteVec3(rayDir) || rayDir.sqrMagnitude < 0.001f) { RejectWeaponShot(senderId, "Invalid input"); return; }
+            if (!CanPlayerPerformGameplayActionServer(senderId, out _)) { RejectWeaponShot(senderId, "Health blocked"); return; }
 
             var netState = PizzeriaNetworkState.Instance;
             if (netState == null || netState.Weapons == null) return;
@@ -3524,19 +3524,20 @@ namespace ScaryParty.Pizzeria.Network
                     break;
                 }
             }
-            if (weaponIdx < 0) return;
+            if (weaponIdx < 0) { RejectWeaponShot(senderId, "No equipped weapon"); return; }
 
             var weapon = netState.Weapons[weaponIdx];
+            if (weapon.WeaponId != expectedWeaponId) { RejectWeaponShot(senderId, "Weapon changed"); return; }
             bool melee = ScaryParty.Combat.WeaponRules.IsMelee(weapon.WeaponType);
-            if (!ScaryParty.Combat.WeaponRules.IsValid(weapon.WeaponType) || weapon.ReloadEndsAt > 0 || (!melee && weapon.CurrentMagAmmo <= 0)) return;
+            if (!ScaryParty.Combat.WeaponRules.IsValid(weapon.WeaponType) || weapon.ReloadEndsAt > 0 || (!melee && weapon.CurrentMagAmmo <= 0)) { RejectWeaponShot(senderId, "Invalid weapon, reloading or empty"); return; }
             var moto = netState.MotorcycleState.Value;
-            if (moto.IsActive && moto.IsMounted && moto.RiderClientId == senderId && !ScaryParty.Combat.WeaponRules.CanUseOnBike(weapon.WeaponType)) return;
+            if (moto.IsActive && moto.IsMounted && moto.RiderClientId == senderId && !ScaryParty.Combat.WeaponRules.CanUseOnBike(weapon.WeaponType)) { RejectWeaponShot(senderId, "Motorcycle blocked"); return; }
 
             double now = NetworkManager.Singleton != null ? NetworkManager.Singleton.ServerTime.Time : Time.timeAsDouble;
             float minCooldown = ScaryParty.Combat.WeaponRules.Cadence(weapon.WeaponType) - .025f;
             uint weaponKey = weapon.WeaponId > 0 ? weapon.WeaponId : (uint)(weaponIdx + 1);
             if (_lastWeaponFireServerTime.TryGetValue(weaponKey, out double lastTime) && now - lastTime < minCooldown)
-                return;
+            { RejectWeaponShot(senderId, "Server cooldown"); return; }
 
             Transform shooterRoot = null;
             if (NetworkManager.Singleton != null && NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out var client) && client.PlayerObject != null)
@@ -3544,7 +3545,7 @@ namespace ScaryParty.Pizzeria.Network
                 shooterRoot = client.PlayerObject.transform;
             }
 
-            if (shooterRoot == null) return;
+            if (shooterRoot == null) { RejectWeaponShot(senderId, "Missing player object"); return; }
             Vector3 dir = rayDir.normalized;
             if (melee) rayOrigin = shooterRoot.position + Vector3.up * 1.3f;
             if (shooterRoot != null)
@@ -3554,7 +3555,7 @@ namespace ScaryParty.Pizzeria.Network
                 float originDistSq = originDelta.sqrMagnitude;
                 if (originDistSq > 4.0f * 4.0f)
                 {
-                    return; // Origem fisicamente impossível; rejeita antes de debitar munição
+                    RejectWeaponShot(senderId, "Camera origin out of range"); return; // reject before debiting ammo
                 }
                 if (originDistSq > 1.6f * 1.6f)
                 {
@@ -3576,11 +3577,13 @@ namespace ScaryParty.Pizzeria.Network
                 {
                     Vector3 muzzleDir = muzzleVec / muzzleDist;
                     int muzzleHits = Physics.RaycastNonAlloc(chestOrigin, muzzleDir, _sharedWeaponHits, muzzleDist, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    var muzzleBuffer = _sharedWeaponHits;
+                    if (muzzleHits >= _sharedWeaponHits.Length) { muzzleBuffer = Physics.RaycastAll(chestOrigin, muzzleDir, muzzleDist, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore); muzzleHits = muzzleBuffer.Length; }
                     float nearestWallDist = float.MaxValue;
                     Vector3 nearestWallPt = rayOrigin;
                     for (int m = 0; m < muzzleHits; m++)
                     {
-                        var mh = _sharedWeaponHits[m];
+                        var mh = muzzleBuffer[m];
                         if (mh.collider == null || mh.collider.transform.IsChildOf(shooterRoot)) continue;
                         if (mh.distance < nearestWallDist)
                         {
@@ -3679,10 +3682,23 @@ namespace ScaryParty.Pizzeria.Network
             PlayWeaponFireEffectsClientRpc(senderId, weapon.WeaponType, rayOrigin, fxEndPoint, anyFxHit);
         }
 
+        private void RejectWeaponShot(ulong sender, string reason)
+        {
+            if (!Debug.isDebugBuild && !Application.isEditor) return;
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.ConnectedClients.ContainsKey(sender))
+                WeaponShotRejectedClientRpc(reason, TargetSender(sender));
+        }
+        [ClientRpc]
+        private void WeaponShotRejectedClientRpc(string reason, ClientRpcParams rpcParams = default)
+        {
+            var player = NetworkManager.Singleton?.SpawnManager?.GetLocalPlayerObject();
+            player?.GetComponent<WeaponController>()?.SetFireResult(reason);
+        }
+
         private double WeaponServerNow => NetworkManager.Singleton != null ? NetworkManager.Singleton.ServerTime.Time : Time.timeAsDouble;
 
         [ServerRpc(RequireOwnership = false)]
-        public void ReloadWeaponServerRpc(ServerRpcParams rpcParams = default)
+        public void ReloadWeaponServerRpc(uint expectedWeaponId, ServerRpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
             var net = PizzeriaNetworkState.Instance;
@@ -3690,7 +3706,7 @@ namespace ScaryParty.Pizzeria.Network
             for (int i = 0; i < net.Weapons.Count; i++)
             {
                 var w = net.Weapons[i];
-                if (w.IsAvailableOnRack || w.IsSlinged || w.OwnerClientId != sender || w.ReloadEndsAt > 0 || w.WeaponType == 3) continue;
+                if (w.IsAvailableOnRack || w.IsSlinged || w.OwnerClientId != sender || w.WeaponId != expectedWeaponId || w.ReloadEndsAt > 0 || w.WeaponType == 3) continue;
                 var moto = net.MotorcycleState.Value;
                 if (moto.IsMounted && moto.RiderClientId == sender && w.WeaponType != 1) return;
                 var rack = ScaryParty.Pizzeria.Stations.WeaponRackStation.Instance;
@@ -3703,6 +3719,18 @@ namespace ScaryParty.Pizzeria.Network
             }
         }
 
+        [ServerRpc(RequireOwnership = false)]
+        public void CancelWeaponReloadServerRpc(uint expectedWeaponId, ServerRpcParams rpcParams = default)
+        {
+            var net = PizzeriaNetworkState.Instance;
+            if (!IsServer || net == null || net.Weapons == null) return;
+            for (int i = 0; i < net.Weapons.Count; i++)
+            {
+                var w = net.Weapons[i];
+                if (w.WeaponId != expectedWeaponId || w.OwnerClientId != rpcParams.Receive.SenderClientId || w.IsAvailableOnRack || w.ReloadEndsAt <= 0) continue;
+                w.ReloadEndsAt = 0; w.Revision++; net.Weapons[i] = w; return;
+            }
+        }
         private void TickWeaponReloadsServer()
         {
             var net = PizzeriaNetworkState.Instance;
@@ -3766,12 +3794,10 @@ namespace ScaryParty.Pizzeria.Network
             {
                 shooterTf = shooterPs.transform;
             }
-            else if (NetworkManager.Singleton != null &&
-                     NetworkManager.Singleton.IsServer &&
-                     NetworkManager.Singleton.ConnectedClients.TryGetValue(shooterClientId, out var client) &&
-                     client.PlayerObject != null)
+            else if (NetworkManager.Singleton != null && NetworkManager.Singleton.SpawnManager != null)
             {
-                shooterTf = client.PlayerObject.transform;
+                foreach (var obj in NetworkManager.Singleton.SpawnManager.SpawnedObjectsList)
+                    if (obj != null && obj.IsPlayerObject && obj.OwnerClientId == shooterClientId) { shooterTf = obj.transform; break; }
             }
 
             if (shooterTf != null)
@@ -3780,7 +3806,7 @@ namespace ScaryParty.Pizzeria.Network
                 wc?.PlayRemoteOrLocalFireVisual(origin, hitPoint, didHit, weaponType);
 
                 bool isLocalShooter = NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClientId == shooterClientId;
-                Presentation.Feedback.GameFeelPresenter.Instance?.TriggerSimple(
+                if (weaponType != 3) Presentation.Feedback.GameFeelPresenter.Instance?.TriggerSimple(
                     Presentation.Feedback.GameFeelEventId.WeaponFire,
                     shooterTf,
                     shooterClientId,

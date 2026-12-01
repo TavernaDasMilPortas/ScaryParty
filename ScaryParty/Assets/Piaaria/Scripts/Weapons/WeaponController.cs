@@ -29,7 +29,11 @@ public class WeaponController : MonoBehaviour
     private ClubWeapon clubInstance;
     private uint _equippedId;
     private float _reloadRequestedUntil;
+    private bool _cancelReloadSent;
     private Material _tracerMaterial;
+    private bool _debugCombat;
+    public string LastFireResult { get; private set; } = "No shot requested";
+    public void SetFireResult(string reason) { LastFireResult = reason; if (Debug.isDebugBuild || Application.isEditor) Debug.Log("[Weapon] " + reason); }
     private GameObject slungShotgunVisual;
     private Transform slingBackAttachment;
     private NetworkObject _netObj;
@@ -162,8 +166,10 @@ public class WeaponController : MonoBehaviour
         wrapper.BindVisual(profile, Instantiate(profile.visualPrefab));
         var pose = local ? profile.fpRightHandPose : profile.remoteRightHandPose;
         if (!local) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.remoteRightAttachment, ref pose);
-        wrapper.AttachTo(socket, pose, weapon.gameObject.layer);
-        wrapper.transform.SetParent(weapon.transform, true);
+        weapon.transform.SetParent(socket, false);
+        weapon.transform.localPosition = Vector3.zero;
+        weapon.transform.localRotation = Quaternion.identity;
+        wrapper.AttachTo(weapon.transform, pose, weapon.gameObject.layer);
     }
 
     private void EnsureSlingVisualInitialized(ScaryParty.Player.CharacterVisualController visualCtrl, bool isLocal)
@@ -189,6 +195,15 @@ public class WeaponController : MonoBehaviour
             slingRig.placeholderId = "weapon_shotgun_sling";
             slingRig.ResolveAnchor(ref slingRig.slingAnchor, "SlingAnchor", Vector3.zero, Vector3.zero);
 
+            var slungProfile = CombatVisuals.LoadProfile(2);
+            if (slungProfile != null && slungProfile.visualPrefab != null)
+            {
+                var slingWrapper = new GameObject("ShotgunVisual").AddComponent<ItemVisualWrapper>();
+                slingWrapper.BindVisual(slungProfile, Instantiate(slungProfile.visualPrefab));
+                slingWrapper.AttachTo(slungShotgunVisual.transform, ItemPoseOffset.Identity, gameObject.layer);
+            }
+            else
+            {
             var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
             body.name = "Mesh";
             Destroy(body.GetComponent<Collider>());
@@ -201,6 +216,7 @@ public class WeaponController : MonoBehaviour
                 if (urp != null && (renderer.sharedMaterial == null || renderer.sharedMaterial.shader.name == "Standard"))
                     renderer.sharedMaterial = new Material(urp);
                 if (renderer.material != null) renderer.material.color = new Color(0.28f, 0.22f, 0.18f);
+            }
             }
         }
 
@@ -249,6 +265,16 @@ public class WeaponController : MonoBehaviour
             return;
         }
 
+        var fp = ScaryParty.Player.FirstPersonCameraController.LocalInstance;
+        if (fp != null && fp.RightHandAnchor != null)
+        {
+            ReparentLocalWeapon(pistolInstance, fp.RightHandAnchor);
+            ReparentLocalWeapon(shotgunInstance, fp.RightHandAnchor);
+            ReparentLocalWeapon(clubInstance, fp.RightHandAnchor);
+        }
+#if ENABLE_INPUT_SYSTEM
+        if ((Debug.isDebugBuild || Application.isEditor) && Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame) _debugCombat = !_debugCombat;
+#endif
         bool lifeBlocked = _health != null && (_health.IsIncapacitated || _health.IsDead);
         bool controlsAllowed = currentMode != WeaponMode.Unarmed && !lifeBlocked && (!LocalDrivingMotorcycle || currentMode == WeaponMode.Pistol);
         if (_inputHandler != null && _inputHandler.enableWeaponControls != controlsAllowed)
@@ -257,13 +283,20 @@ public class WeaponController : MonoBehaviour
             if (!controlsAllowed) StopAim();
         }
 
-        if (!lifeBlocked && !GameplayInputGate.IsLocked && IsSlingPressed())
+        bool inputBlocked = GameplayInputGate.IsLocked || GameplayInputGate.IsAnyMenuOrModalOpen() || Cursor.lockState != CursorLockMode.Locked || Cursor.visible;
+        if (inputBlocked && hasRepWeapon && repWeapon.ReloadEndsAt > 0 && !_cancelReloadSent)
+        {
+            PizzeriaCommandHandler.Instance?.CancelWeaponReloadServerRpc(repWeapon.WeaponId);
+            _cancelReloadSent = true;
+        }
+        if (!inputBlocked || !hasRepWeapon || repWeapon.ReloadEndsAt <= 0) _cancelReloadSent = false;
+        if (!lifeBlocked && !inputBlocked && IsSlingPressed())
         {
             PizzeriaCommandHandler.Instance?.ToggleSlingShotgunServerRpc();
         }
 
         _isReloading = hasRepWeapon && (repWeapon.ReloadEndsAt > 0 || Time.unscaledTime < _reloadRequestedUntil);
-        if (!_isReloading && currentMode != WeaponMode.Club && controlsAllowed && !GameplayInputGate.IsLocked && IsReloadPressed())
+        if (!_isReloading && currentMode != WeaponMode.Club && controlsAllowed && !inputBlocked && IsReloadPressed())
         {
             if (hasRepWeapon)
             {
@@ -301,7 +334,7 @@ public class WeaponController : MonoBehaviour
     {
         _isReloading = true;
         _reloadRequestedUntil = Time.unscaledTime + .5f;
-        PizzeriaCommandHandler.Instance?.ReloadWeaponServerRpc();
+        PizzeriaCommandHandler.Instance?.ReloadWeaponServerRpc(_equippedId);
         StopAim();
         ScaryParty.Pizzeria.Presentation.Feedback.GameFeelPresenter.Instance?.TriggerSimple(
             ScaryParty.Pizzeria.Presentation.Feedback.GameFeelEventId.WeaponReload,
@@ -453,13 +486,15 @@ public class WeaponController : MonoBehaviour
         Camera cam = ScaryParty.Player.FirstPersonCameraController.LocalInstance != null ? ScaryParty.Player.FirstPersonCameraController.LocalInstance.PlayerCamera : Camera.main;
         Vector3 origin = cam != null ? cam.transform.position : transform.position + Vector3.up * 1.55f;
         Vector3 dir = cam != null ? cam.transform.forward : transform.forward;
-        PizzeriaCommandHandler.Instance?.FireWeaponServerRpc(origin, dir);
+        LastFireResult = "Pending server";
+        PizzeriaCommandHandler.Instance?.FireWeaponServerRpc(origin, dir, _equippedId);
         return true;
     }
 
     public void PlayRemoteOrLocalFireVisual(Vector3 origin, Vector3 hitPoint, bool didHit, byte weaponType)
     {
-        if (animator != null && animator.runtimeAnimatorController != null) animator.SetTrigger(AnimFire);
+        if (_netObj != null && _netObj.IsOwner) LastFireResult = "Accepted";
+        if (animator != null && animator.runtimeAnimatorController != null && (byte)currentMode == weaponType) { animator.ResetTrigger(AnimFire); animator.SetTrigger(AnimFire); }
         if (weaponType == 3) return;
         currentWeaponInstance?.Shoot();
         var muzzle = currentWeaponInstance != null ? ItemVisualWrapper.FindDeepChild(currentWeaponInstance.transform, "MuzzleAnchor") : null;
@@ -518,6 +553,26 @@ public class WeaponController : MonoBehaviour
         }
 
         return root.AddComponent<T>();
+    }
+
+    private void ReparentLocalWeapon(WeaponBase weapon, Transform socket)
+    {
+        if (weapon == null || weapon.transform.parent == socket) return;
+        weapon.transform.SetParent(socket, false);
+        weapon.transform.localPosition = Vector3.zero;
+        weapon.transform.localRotation = Quaternion.identity;
+        int layer = LayerMask.NameToLayer("FirstPersonOnly");
+        if (layer >= 0) SetLayerRecursively(weapon.gameObject, layer);
+    }
+
+    private void OnGUI()
+    {
+        if (!_debugCombat || _netObj == null || !_netObj.IsOwner) return;
+        var net = PizzeriaNetworkState.Instance;
+        string ammo = "No weapon";
+        if (net != null && net.TryGetEquippedWeapon(_netObj.OwnerClientId, out var w)) ammo = $"#{w.WeaponId} {w.CurrentMagAmmo}/{w.RackReserveAmmo} ReloadEnd={w.ReloadEndsAt:F2}";
+        GUI.Box(new Rect(12, 120, 395, 130), "WEAPON DEBUG / F8");
+        GUI.Label(new Rect(22,145,380,100), $"{currentMode}: {ammo}\nInput={_inputHandler?.enableWeaponControls} Gate={GameplayInputGate.IsLocked} Cursor={Cursor.lockState}\nAim={isAiming} Reload={_isReloading} Bike={LocalDrivingMotorcycle}\nLast: {LastFireResult}");
     }
 
     private void OnDestroy() { if (_tracerMaterial != null) Destroy(_tracerMaterial); }

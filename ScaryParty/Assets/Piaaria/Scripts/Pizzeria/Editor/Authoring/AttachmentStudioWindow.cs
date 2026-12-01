@@ -232,6 +232,8 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             if (profile == null) profile = AssetDatabase.LoadAssetAtPath<ItemPresentationProfile>("Assets/Piaaria/ScriptableObjects/Pizzeria/Profiles/Profile_Pizza.asset");
             OpenFor(profile);
         }
+        [MenuItem("Tools/Scary Party/Armas/Ajustar pizza (duas mãos)",false,103)]
+        public static void OpenPizza() => OpenFor(AssetDatabase.LoadAssetAtPath<ItemPresentationProfile>("Assets/Piaaria/ScriptableObjects/Pizzeria/Profiles/Profile_Pizza.asset"));
         public static void OpenFor(ItemPresentationProfile profile)
         {
             var w=GetWindow<AttachmentStudioWindow>("Attachment Studio");

@@ -11,7 +11,7 @@ public class WeaponSystemSetup
     private const string ClipsPath = "Assets/Piaaria/Animations/Weapons/Generated";
     private const string MaskPath = "Assets/Piaaria/Animations/Weapons/WeaponsUpperBodyMask.mask";
 
-    [MenuItem("Tools/Scary Party/Legado/Weapons (Desativado)/Setup Entire System (Phase 2)", false, 350)]
+    // Legacy generator intentionally not exposed: it targets a controller no longer used by the player.
     public static void SetupSystem()
     {
         CreateDirectories();
