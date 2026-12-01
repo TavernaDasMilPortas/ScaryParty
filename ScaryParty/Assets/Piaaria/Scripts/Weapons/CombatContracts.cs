@@ -6,7 +6,8 @@ namespace ScaryParty.Combat
     {
         Unarmed = 0,
         Pistol = 1,
-        Shotgun = 2
+        Shotgun = 2,
+        Club = 3
     }
 
     public enum WeaponHoldMode : byte

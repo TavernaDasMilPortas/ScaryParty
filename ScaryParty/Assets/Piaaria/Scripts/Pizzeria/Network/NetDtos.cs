@@ -950,6 +950,7 @@ namespace ScaryParty.Pizzeria.Network
         public int CurrentMagAmmo;
         public int MaxMagAmmo;
         public int RackReserveAmmo;
+        public double ReloadEndsAt;
         public uint Revision;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -962,6 +963,7 @@ namespace ScaryParty.Pizzeria.Network
             serializer.SerializeValue(ref CurrentMagAmmo);
             serializer.SerializeValue(ref MaxMagAmmo);
             serializer.SerializeValue(ref RackReserveAmmo);
+            serializer.SerializeValue(ref ReloadEndsAt);
             serializer.SerializeValue(ref Revision);
         }
 
@@ -973,6 +975,7 @@ namespace ScaryParty.Pizzeria.Network
                OwnerClientId == other.OwnerClientId &&
                CurrentMagAmmo == other.CurrentMagAmmo &&
                RackReserveAmmo == other.RackReserveAmmo &&
+               MaxMagAmmo == other.MaxMagAmmo && ReloadEndsAt == other.ReloadEndsAt &&
                Revision == other.Revision;
 
         public override bool Equals(object obj) => obj is NetWeaponStateDto other && Equals(other);

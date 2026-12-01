@@ -26,6 +26,10 @@ public class WeaponController : MonoBehaviour
     private WeaponBase currentWeaponInstance;
     private PistolWeapon pistolInstance;
     private ShotgunWeapon shotgunInstance;
+    private ClubWeapon clubInstance;
+    private uint _equippedId;
+    private float _reloadRequestedUntil;
+    private Material _tracerMaterial;
     private GameObject slungShotgunVisual;
     private Transform slingBackAttachment;
     private NetworkObject _netObj;
@@ -139,6 +143,8 @@ public class WeaponController : MonoBehaviour
             shotgunInstance.OnUnequip();
         }
 
+        clubInstance = CreatePlaceholderWeapon<ClubWeapon>(targetAttachment, "PlaceholderClub", false);
+        clubInstance.OnUnequip();
         SetWeaponMode(WeaponMode.Unarmed, forceFromReplication: true);
         EnsureSlingVisualInitialized(visualCtrl, isLocal);
     }
@@ -199,10 +205,13 @@ public class WeaponController : MonoBehaviour
         bool hasRepWeapon = netState != null && netState.TryGetEquippedWeapon(ownerId, out repWeapon);
         WeaponMode repMode = hasRepWeapon ? (WeaponMode)repWeapon.WeaponType : WeaponMode.Unarmed;
 
-        if (repMode != currentMode)
+        if (repMode != currentMode || _equippedId != (hasRepWeapon ? repWeapon.WeaponId : 0))
         {
             _isReloading = false;
             _reloadRemaining = 0f;
+            _reloadRequestedUntil = 0;
+            _equippedId = hasRepWeapon ? repWeapon.WeaponId : 0;
+            if (_netObj != null && _netObj.IsOwner) StopAim();
             SetWeaponMode(repMode, forceFromReplication: true);
         }
 
@@ -236,16 +245,8 @@ public class WeaponController : MonoBehaviour
             PizzeriaCommandHandler.Instance?.ToggleSlingShotgunServerRpc();
         }
 
-        if (_isReloading)
-        {
-            _reloadRemaining -= Time.deltaTime;
-            if (_reloadRemaining <= 0f)
-            {
-                _isReloading = false;
-                PizzeriaCommandHandler.Instance?.ReloadWeaponServerRpc();
-            }
-        }
-        else if (controlsAllowed && !GameplayInputGate.IsLocked && IsReloadPressed())
+        _isReloading = hasRepWeapon && (repWeapon.ReloadEndsAt > 0 || Time.unscaledTime < _reloadRequestedUntil);
+        if (!_isReloading && currentMode != WeaponMode.Club && controlsAllowed && !GameplayInputGate.IsLocked && IsReloadPressed())
         {
             if (hasRepWeapon)
             {
@@ -266,11 +267,12 @@ public class WeaponController : MonoBehaviour
         {
             WeaponMode.Pistol => "Pistola",
             WeaponMode.Shotgun => "Escopeta",
+            WeaponMode.Club => "Porrete",
             _ => string.Empty
         };
 
         HudPresenter.Instance?.SetWeaponAmmoHud(
-            controlsAllowed,
+            controlsAllowed && currentMode != WeaponMode.Club,
             weaponLabel,
             hasRepWeapon ? repWeapon.CurrentMagAmmo : 0,
             hasRepWeapon ? repWeapon.RackReserveAmmo : 0,
@@ -281,7 +283,8 @@ public class WeaponController : MonoBehaviour
     private void StartLocalReload(WeaponMode mode)
     {
         _isReloading = true;
-        _reloadRemaining = mode == WeaponMode.Shotgun ? 2.0f : 1.4f;
+        _reloadRequestedUntil = Time.unscaledTime + .5f;
+        PizzeriaCommandHandler.Instance?.ReloadWeaponServerRpc();
         StopAim();
         ScaryParty.Pizzeria.Presentation.Feedback.GameFeelPresenter.Instance?.TriggerSimple(
             ScaryParty.Pizzeria.Presentation.Feedback.GameFeelEventId.WeaponReload,
@@ -300,7 +303,11 @@ public class WeaponController : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             return true;
 #endif
+        #if ENABLE_LEGACY_INPUT_MANAGER
         return Input.GetKeyDown(KeyCode.R);
+#else
+        return false;
+#endif
     }
 
     private static bool IsSlingPressed()
@@ -309,7 +316,11 @@ public class WeaponController : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame)
             return true;
 #endif
+        #if ENABLE_LEGACY_INPUT_MANAGER
         return Input.GetKeyDown(KeyCode.G);
+#else
+        return false;
+#endif
     }
 
     public bool IsCurrentWeaponAutomatic => currentWeaponInstance != null && currentWeaponInstance.isAutomatic;
@@ -319,10 +330,7 @@ public class WeaponController : MonoBehaviour
         if (_inputHandler != null && (!_inputHandler.enableWeaponControls || !_inputHandler.enableWeaponScroll))
             return;
 
-        int mode = (int)currentMode + direction;
-        if (mode > 2) mode = 0;
-        if (mode < 0) mode = 2;
-        SetWeaponMode((WeaponMode)mode);
+        // Equipment is selected at the authoritative rack; scroll never changes local ownership.
     }
 
     public void SetWeaponMode(WeaponMode mode, bool forceFromReplication = false)
@@ -354,6 +362,9 @@ public class WeaponController : MonoBehaviour
             case WeaponMode.Shotgun:
                 currentWeaponInstance = shotgunInstance;
                 break;
+            case WeaponMode.Club:
+                currentWeaponInstance = clubInstance;
+                break;
             default:
                 currentWeaponInstance = null;
                 break;
@@ -368,7 +379,7 @@ public class WeaponController : MonoBehaviour
     public void StartAim()
     {
         if (_inputHandler != null && !_inputHandler.enableWeaponControls) return;
-        if (currentMode == WeaponMode.Unarmed || _isReloading) return;
+        if (currentMode == WeaponMode.Unarmed || currentMode == WeaponMode.Club || _isReloading) return;
         if (!isAiming)
         {
             isAiming = true;
@@ -398,40 +409,41 @@ public class WeaponController : MonoBehaviour
         }
     }
 
-    public void TriggerFire()
+    public void TriggerFire() => TryTriggerFire();
+
+    public bool TryTriggerFire()
     {
-        if (_inputHandler != null && !_inputHandler.enableWeaponControls) return;
-        if (_isReloading || (LocalDrivingMotorcycle && currentMode != WeaponMode.Pistol)) return;
-        if (currentMode == WeaponMode.Unarmed || currentWeaponInstance == null) return;
-        if (_health != null && (_health.IsIncapacitated || _health.IsDead)) return;
-
-        if (Time.time < lastFireTime + currentWeaponInstance.fireRate) return;
-
+        if (_netObj != null && !_netObj.IsOwner) return true;
+        if (_inputHandler == null || !_inputHandler.enableWeaponControls || GameplayInputGate.IsLocked) return true;
+        if (_isReloading || (LocalDrivingMotorcycle && currentMode != WeaponMode.Pistol)) return true;
+        if (currentMode == WeaponMode.Unarmed || currentWeaponInstance == null) return true;
+        if (_health != null && (_health.IsIncapacitated || _health.IsDead)) return true;
+        if (Time.time < lastFireTime + WeaponRules.Cadence((byte)currentMode)) return false;
         ulong ownerId = _netObj != null ? _netObj.OwnerClientId : 0;
-        if (PizzeriaNetworkState.Instance != null && PizzeriaNetworkState.Instance.TryGetEquippedWeapon(ownerId, out var repWeapon))
+        var net = PizzeriaNetworkState.Instance;
+        if (net == null || !net.TryGetEquippedWeapon(ownerId, out var w) || w.WeaponId != _equippedId) return true;
+        if (w.ReloadEndsAt > 0) return true;
+        if (w.WeaponType != 3 && w.CurrentMagAmmo <= 0)
         {
-            if (repWeapon.CurrentMagAmmo <= 0)
-            {
-                lastFireTime = Time.time;
-                bool nearRack = ScaryParty.Pizzeria.Stations.WeaponRackStation.Instance != null &&
-                                (ScaryParty.Pizzeria.Stations.WeaponRackStation.Instance.transform.position - transform.position).sqrMagnitude <= 4.5f * 4.5f;
-                if (repWeapon.RackReserveAmmo > 0 || nearRack) StartLocalReload(currentMode);
-                else NotificationManager.Show("Pente vazio! Aproxime-se do rack e pressione [R].", NotificationType.Warning);
-                return;
-            }
+            lastFireTime = Time.time;
+            bool nearRack = ScaryParty.Pizzeria.Stations.WeaponRackStation.Instance != null &&
+                (ScaryParty.Pizzeria.Stations.WeaponRackStation.Instance.transform.position - transform.position).sqrMagnitude <= 4.5f * 4.5f;
+            if (w.RackReserveAmmo > 0 || nearRack) StartLocalReload(currentMode);
+            else NotificationManager.Show("Pente vazio! Aproxime-se do rack e pressione [R].", NotificationType.Warning);
+            return true;
         }
-
         lastFireTime = Time.time;
-        if (animator != null) animator.SetTrigger(AnimFire);
-
         Camera cam = Camera.main;
         Vector3 origin = cam != null ? cam.transform.position : transform.position + Vector3.up * 1.55f;
         Vector3 dir = cam != null ? cam.transform.forward : transform.forward;
         PizzeriaCommandHandler.Instance?.FireWeaponServerRpc(origin, dir);
+        return true;
     }
 
-    public void PlayRemoteOrLocalFireVisual(Vector3 origin, Vector3 hitPoint, bool didHit)
+    public void PlayRemoteOrLocalFireVisual(Vector3 origin, Vector3 hitPoint, bool didHit, byte weaponType)
     {
+        if (animator != null && animator.runtimeAnimatorController != null) animator.SetTrigger(AnimFire);
+        if (weaponType == 3) return;
         currentWeaponInstance?.Shoot();
         SpawnShotTracer(currentWeaponInstance != null ? currentWeaponInstance.transform.position : origin, hitPoint);
     }
@@ -447,7 +459,8 @@ public class WeaponController : MonoBehaviour
         lr.endWidth = 0.008f;
         lr.useWorldSpace = true;
         Shader shader = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader != null) lr.material = new Material(shader);
+        if (_tracerMaterial == null && shader != null) _tracerMaterial = new Material(shader);
+        if (_tracerMaterial != null) lr.sharedMaterial = _tracerMaterial;
         lr.startColor = new Color(1f, 0.88f, 0.45f, 0.9f);
         lr.endColor = new Color(1f, 0.65f, 0.2f, 0.1f);
         Destroy(tracerGo, 0.06f);
@@ -488,6 +501,8 @@ public class WeaponController : MonoBehaviour
 
         return root.AddComponent<T>();
     }
+
+    private void OnDestroy() { if (_tracerMaterial != null) Destroy(_tracerMaterial); }
 
     private void UpdateAnimatorLocomotionBools()
     {

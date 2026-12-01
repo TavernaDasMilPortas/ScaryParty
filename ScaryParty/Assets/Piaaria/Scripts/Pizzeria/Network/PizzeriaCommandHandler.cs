@@ -59,6 +59,7 @@ namespace ScaryParty.Pizzeria.Network
             if (IsServer && IsSpawned)
             {
                 TickServerCombat(Time.deltaTime);
+                TickWeaponReloadsServer();
                 TickServerIntermissionLifecycle();
             }
         }
@@ -2540,6 +2541,7 @@ namespace ScaryParty.Pizzeria.Network
                     w.WeaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun)
                 {
                     w.IsSlinged = true;
+                    w.ReloadEndsAt = 0;
                     w.Revision++;
                     netState.Weapons[i] = w;
                     NotifySuccessClientRpc("Escopeta movida para a bandoleira.", TargetSender(clientId));
@@ -2636,6 +2638,7 @@ namespace ScaryParty.Pizzeria.Network
                 RackReserveAmmo = 24,
                 Revision = 1
             });
+            netState.Weapons.Add(new NetWeaponStateDto { WeaponId = 4, WeaponType = 3, IsAvailableOnRack = true, Revision = 1 });
         }
 
         private static ClientRpcParams TargetSender(ulong clientId)
@@ -2697,11 +2700,12 @@ namespace ScaryParty.Pizzeria.Network
                         var w = netState.Weapons[i];
                         bool isShotgun = w.WeaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun;
                         w.IsAvailableOnRack = true;
+                    w.ReloadEndsAt = 0;
                         w.IsSlinged = false;
                         w.OwnerClientId = 0;
-                        w.MaxMagAmmo = isShotgun ? 6 : 12;
+                        w.MaxMagAmmo = ScaryParty.Combat.WeaponRules.Magazine(w.WeaponType);
                         w.CurrentMagAmmo = w.MaxMagAmmo;
-                        w.RackReserveAmmo = isShotgun ? 24 : 48;
+                        w.RackReserveAmmo = ScaryParty.Combat.WeaponRules.Reserve(w.WeaponType);
                         w.Revision++;
                         netState.Weapons[i] = w;
                     }
@@ -2899,6 +2903,7 @@ namespace ScaryParty.Pizzeria.Network
                 if (!w.IsAvailableOnRack && w.OwnerClientId == clientId)
                 {
                     w.IsAvailableOnRack = true;
+                    w.ReloadEndsAt = 0;
                     w.IsSlinged = false;
                     w.OwnerClientId = 0;
                     w.Revision++;
@@ -3262,7 +3267,7 @@ namespace ScaryParty.Pizzeria.Network
             ulong senderId = rpcParams.Receive.SenderClientId;
             if (!IsServer) return;
             var c = GetOrCreateCombatRuntime(senderId);
-            bool effective = aiming && !c.IsDead && !c.IsIncapacitated;
+            bool effective = aiming && !c.IsDead && !c.IsIncapacitated && PizzeriaNetworkState.Instance != null && PizzeriaNetworkState.Instance.TryGetEquippedWeapon(senderId, out var aimWeapon) && aimWeapon.ReloadEndsAt <= 0 && aimWeapon.WeaponType != 3;
             if (c.IsAiming != effective)
             {
                 c.IsAiming = effective;
@@ -3289,7 +3294,7 @@ namespace ScaryParty.Pizzeria.Network
             if (!IsServer) return;
 
             var rack = ScaryParty.Pizzeria.Stations.WeaponRackStation.Instance;
-            if (rack != null && !InteractionValidator.ValidateDistanceAndSight(senderId, rack.transform.position, 4.5f, 2.0f, false))
+            if (rack == null || !InteractionValidator.ValidateDistanceAndSight(senderId, rack.transform.position, 4.5f, 2.0f, false))
             {
                 NotifyErrorClientRpc("Aproxime-se do rack de armas.", targetParams);
                 return;
@@ -3308,9 +3313,10 @@ namespace ScaryParty.Pizzeria.Network
                 for (int i = 0; i < netState.Weapons.Count; i++)
                 {
                     var w = netState.Weapons[i];
-                    if (!w.IsAvailableOnRack && w.OwnerClientId == senderId)
+                    if (!w.IsAvailableOnRack && w.OwnerClientId == senderId && (requestedWeaponId != 0 ? w.WeaponId == requestedWeaponId : !w.IsSlinged))
                     {
                         w.IsAvailableOnRack = true;
+                    w.ReloadEndsAt = 0;
                         w.IsSlinged = false;
                         w.OwnerClientId = 0;
                         w.Revision++;
@@ -3328,7 +3334,7 @@ namespace ScaryParty.Pizzeria.Network
             for (int i = 0; i < netState.Weapons.Count; i++)
             {
                 var w = netState.Weapons[i];
-                if (w.WeaponType != requestedWeaponType) continue;
+                if (w.WeaponType != requestedWeaponType || (requestedWeaponId != 0 && w.WeaponId != requestedWeaponId)) continue;
                 totalOfType++;
                 if (requestedWeaponId > 0 && w.WeaponId == requestedWeaponId)
                 {
@@ -3368,7 +3374,7 @@ namespace ScaryParty.Pizzeria.Network
                     return;
                 }
             }
-            else if (requestedWeaponType == (byte)ScaryParty.Combat.WeaponType.Pistol)
+            else if (requestedWeaponType == (byte)ScaryParty.Combat.WeaponType.Pistol || requestedWeaponType == 3)
             {
                 if (IsDomainHandOccupiedByItemOrToolServer(root.DomainState, senderId, HandSlotIndex.Right))
                 {
@@ -3377,14 +3383,17 @@ namespace ScaryParty.Pizzeria.Network
                 }
             }
 
+            if (requestedWeaponType == 3 && netState.MotorcycleState.Value.IsMounted && netState.MotorcycleState.Value.RiderClientId == senderId)
+            { NotifyErrorClientRpc("Desça da moto para usar o porrete.", targetParams); return; }
             // Todas as validações passaram: devolve eventual arma anterior e equipa a nova atomicamente
             for (int i = 0; i < netState.Weapons.Count; i++)
             {
                 if (i == targetIdx) continue;
                 var w = netState.Weapons[i];
-                if (!w.IsAvailableOnRack && w.OwnerClientId == senderId)
+                if (!w.IsAvailableOnRack && w.OwnerClientId == senderId && (!w.IsSlinged || requestedWeaponType == 2))
                 {
                     w.IsAvailableOnRack = true;
+                    w.ReloadEndsAt = 0;
                     w.IsSlinged = false;
                     w.OwnerClientId = 0;
                     w.Revision++;
@@ -3395,13 +3404,14 @@ namespace ScaryParty.Pizzeria.Network
             var targetWeapon = netState.Weapons[targetIdx];
             targetWeapon.IsAvailableOnRack = false;
             targetWeapon.IsSlinged = false;
+            targetWeapon.ReloadEndsAt = 0;
             targetWeapon.OwnerClientId = senderId;
             targetWeapon.Revision++;
             netState.Weapons[targetIdx] = targetWeapon;
 
             string msg = requestedWeaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun
                 ? "Escopeta equipada (2 mãos)."
-                : "Pistola equipada (1 mão — mão esquerda [1] livre).";
+                : requestedWeaponType == 3 ? "Porrete equipado (1 mão)." : "Pistola equipada (1 mão — mão esquerda [1] livre).";
             NotifySuccessClientRpc(msg, targetParams);
         }
 
@@ -3437,6 +3447,7 @@ namespace ScaryParty.Pizzeria.Network
             if (!shotgun.IsSlinged)
             {
                 shotgun.IsSlinged = true;
+                    shotgun.ReloadEndsAt = 0;
                 shotgun.Revision++;
                 netState.Weapons[shotgunIdx] = shotgun;
                 NotifySuccessClientRpc("Escopeta guardada na bandoleira (mãos livres).", targetParams);
@@ -3499,10 +3510,13 @@ namespace ScaryParty.Pizzeria.Network
             if (weaponIdx < 0) return;
 
             var weapon = netState.Weapons[weaponIdx];
-            if (weapon.CurrentMagAmmo <= 0) return;
+            bool melee = ScaryParty.Combat.WeaponRules.IsMelee(weapon.WeaponType);
+            if (!ScaryParty.Combat.WeaponRules.IsValid(weapon.WeaponType) || weapon.ReloadEndsAt > 0 || (!melee && weapon.CurrentMagAmmo <= 0)) return;
+            var moto = netState.MotorcycleState.Value;
+            if (moto.IsActive && moto.IsMounted && moto.RiderClientId == senderId && !ScaryParty.Combat.WeaponRules.CanUseOnBike(weapon.WeaponType)) return;
 
             double now = NetworkManager.Singleton != null ? NetworkManager.Singleton.ServerTime.Time : Time.timeAsDouble;
-            float minCooldown = weapon.WeaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun ? 0.72f : 0.25f;
+            float minCooldown = ScaryParty.Combat.WeaponRules.Cadence(weapon.WeaponType) - .025f;
             uint weaponKey = weapon.WeaponId > 0 ? weapon.WeaponId : (uint)(weaponIdx + 1);
             if (_lastWeaponFireServerTime.TryGetValue(weaponKey, out double lastTime) && now - lastTime < minCooldown)
                 return;
@@ -3513,7 +3527,9 @@ namespace ScaryParty.Pizzeria.Network
                 shooterRoot = client.PlayerObject.transform;
             }
 
+            if (shooterRoot == null) return;
             Vector3 dir = rayDir.normalized;
+            if (melee) rayOrigin = shooterRoot.position + Vector3.up * 1.3f;
             if (shooterRoot != null)
             {
                 Vector3 chestOrigin = shooterRoot.position + Vector3.up * 1.45f;
@@ -3530,7 +3546,7 @@ namespace ScaryParty.Pizzeria.Network
             }
 
             _lastWeaponFireServerTime[weaponKey] = now;
-            weapon.CurrentMagAmmo--;
+            if (!melee) weapon.CurrentMagAmmo--;
             weapon.Revision++;
             netState.Weapons[weaponIdx] = weapon;
 
@@ -3562,9 +3578,9 @@ namespace ScaryParty.Pizzeria.Network
                     }
                 }
             }
-            float range = weapon.WeaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun ? 38f : 65f;
+            float range = ScaryParty.Combat.WeaponRules.Range(weapon.WeaponType);
             int rayCount = weapon.WeaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun ? ShotgunPelletOffsetsDeg.Length : 1;
-            int perRayDmg = weapon.WeaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun ? 10 : 25;
+            int perRayDmg = ScaryParty.Combat.WeaponRules.Damage(weapon.WeaponType);
 
             _sharedAccumulatedDamage.Clear();
             _sharedFirstHitPoints.Clear();
@@ -3646,55 +3662,52 @@ namespace ScaryParty.Pizzeria.Network
             PlayWeaponFireEffectsClientRpc(senderId, weapon.WeaponType, rayOrigin, fxEndPoint, anyFxHit);
         }
 
+        private double WeaponServerNow => NetworkManager.Singleton != null ? NetworkManager.Singleton.ServerTime.Time : Time.timeAsDouble;
+
         [ServerRpc(RequireOwnership = false)]
         public void ReloadWeaponServerRpc(ServerRpcParams rpcParams = default)
         {
-            ulong senderId = rpcParams.Receive.SenderClientId;
-            if (!IsServer) return;
-            if (!CanPlayerPerformGameplayActionServer(senderId, out _)) return;
-
-            var netState = PizzeriaNetworkState.Instance;
-            if (netState == null || netState.Weapons == null) return;
-
-            double now = NetworkManager.Singleton != null ? NetworkManager.Singleton.ServerTime.Time : Time.timeAsDouble;
-            var rack = ScaryParty.Pizzeria.Stations.WeaponRackStation.Instance;
-
-            for (int i = 0; i < netState.Weapons.Count; i++)
+            ulong sender = rpcParams.Receive.SenderClientId;
+            var net = PizzeriaNetworkState.Instance;
+            if (!IsServer || net == null || !CanPlayerPerformGameplayActionServer(sender, out _)) return;
+            for (int i = 0; i < net.Weapons.Count; i++)
             {
-                var w = netState.Weapons[i];
-                if (w.IsAvailableOnRack || w.IsSlinged || w.OwnerClientId != senderId) continue;
-
-                uint weaponKey = w.WeaponId > 0 ? w.WeaponId : (uint)(i + 1);
-                float minReloadCooldown = w.WeaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun ? 1.15f : 0.75f;
-                if (_lastWeaponReloadServerTime.TryGetValue(weaponKey, out double lastReload) && now - lastReload < minReloadCooldown)
-                    return;
-
-                bool reserveChanged = false;
-                if (rack != null && InteractionValidator.ValidateDistanceAndSight(senderId, rack.transform.position, 4.5f, 2.0f, false))
-                {
-                    int fullReserve = w.WeaponType == (byte)ScaryParty.Combat.WeaponType.Shotgun ? 24 : 48;
-                    if (w.RackReserveAmmo < fullReserve)
-                    {
-                        w.RackReserveAmmo = fullReserve;
-                        reserveChanged = true;
-                    }
-                }
-
-                int needed = w.MaxMagAmmo - w.CurrentMagAmmo;
-                bool magChanged = needed > 0 && w.RackReserveAmmo > 0;
-                if (magChanged)
-                {
-                    int take = Mathf.Min(needed, w.RackReserveAmmo);
-                    w.CurrentMagAmmo += take;
-                    w.RackReserveAmmo -= take;
-                }
-
-                if (!reserveChanged && !magChanged) return;
-
-                _lastWeaponReloadServerTime[weaponKey] = now;
+                var w = net.Weapons[i];
+                if (w.IsAvailableOnRack || w.IsSlinged || w.OwnerClientId != sender || w.ReloadEndsAt > 0 || w.WeaponType == 3) continue;
+                var moto = net.MotorcycleState.Value;
+                if (moto.IsMounted && moto.RiderClientId == sender && w.WeaponType != 1) return;
+                var rack = ScaryParty.Pizzeria.Stations.WeaponRackStation.Instance;
+                bool near = rack != null && InteractionValidator.ValidateDistanceAndSight(sender, rack.transform.position, 4.5f, 2f, false);
+                if (!(w.CurrentMagAmmo < w.MaxMagAmmo && w.RackReserveAmmo > 0) && !near) return;
+                w.ReloadEndsAt = WeaponServerNow + ScaryParty.Combat.WeaponRules.ReloadSeconds(w.WeaponType);
                 w.Revision++;
-                netState.Weapons[i] = w;
+                net.Weapons[i] = w;
                 return;
+            }
+        }
+
+        private void TickWeaponReloadsServer()
+        {
+            var net = PizzeriaNetworkState.Instance;
+            if (net == null || net.Weapons == null) return;
+            for (int i = 0; i < net.Weapons.Count; i++)
+            {
+                var w = net.Weapons[i];
+                if (w.ReloadEndsAt <= 0) continue;
+                var moto = net.MotorcycleState.Value;
+                bool valid = !w.IsAvailableOnRack && !w.IsSlinged && w.WeaponType != 3 &&
+                    CanPlayerPerformGameplayActionServer(w.OwnerClientId, out _) &&
+                    (!moto.IsMounted || moto.RiderClientId != w.OwnerClientId || w.WeaponType == 1);
+                if (valid && WeaponServerNow < w.ReloadEndsAt) continue;
+                if (valid)
+                {
+                    var rack = ScaryParty.Pizzeria.Stations.WeaponRackStation.Instance;
+                    if (rack != null && InteractionValidator.ValidateDistanceAndSight(w.OwnerClientId, rack.transform.position, 4.5f, 2f, false))
+                        w.RackReserveAmmo = ScaryParty.Combat.WeaponRules.Reserve(w.WeaponType);
+                    int take = Mathf.Min(Mathf.Max(0, w.MaxMagAmmo - w.CurrentMagAmmo), Mathf.Max(0, w.RackReserveAmmo));
+                    w.CurrentMagAmmo += take; w.RackReserveAmmo -= take;
+                }
+                w.ReloadEndsAt = 0; w.Revision++; net.Weapons[i] = w;
             }
         }
 
@@ -3747,7 +3760,7 @@ namespace ScaryParty.Pizzeria.Network
             if (shooterTf != null)
             {
                 var wc = shooterTf.GetComponent<WeaponController>();
-                wc?.PlayRemoteOrLocalFireVisual(origin, hitPoint, didHit);
+                wc?.PlayRemoteOrLocalFireVisual(origin, hitPoint, didHit, weaponType);
 
                 bool isLocalShooter = NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClientId == shooterClientId;
                 Presentation.Feedback.GameFeelPresenter.Instance?.TriggerSimple(
@@ -3926,6 +3939,8 @@ namespace ScaryParty.Pizzeria.Network
                 return;
             }
 
+            if (net.TryGetEquippedWeapon(senderId, out var meleeWeapon) && meleeWeapon.WeaponType == 3)
+            { NotifyErrorClientRpc("Devolva o porrete antes de montar na moto.", targetParams); return; }
             if (IsDomainHandOccupiedByItemOrToolServer(root.DomainState, senderId, HandSlotIndex.Left))
             {
                 NotifyErrorClientRpc("Esvazie a mão esquerda [1] para conduzir a moto (pistola na direita permitida).", targetParams);
@@ -3940,6 +3955,7 @@ namespace ScaryParty.Pizzeria.Network
                     if (w.WeaponId == eqWeapon.WeaponId && w.OwnerClientId == senderId)
                     {
                         w.IsSlinged = true;
+                    w.ReloadEndsAt = 0;
                         w.Revision++;
                         net.Weapons[i] = w;
                         NotifySuccessClientRpc("Escopeta movida para a bandoleira ao montar na moto.", targetParams);

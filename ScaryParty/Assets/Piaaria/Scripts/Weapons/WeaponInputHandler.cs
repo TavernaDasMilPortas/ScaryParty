@@ -19,6 +19,7 @@ public class WeaponInputHandler : MonoBehaviour
     private Unity.Netcode.NetworkObject netObj;
     private bool _wasFirePressed = false;
     private bool _requireFireRelease = false;
+    private float _queuedUntil = -1f;
 
     private void Start()
     {
@@ -40,16 +41,18 @@ public class WeaponInputHandler : MonoBehaviour
             starterAssetsInputs.fire = false;
             _wasFirePressed = false;
             _requireFireRelease = true;
+            _queuedUntil = -1f;
             return;
         }
 
-        if (IsUiBlockingWeaponInput())
+        if (starterAssetsInputs.IsInputBlockedByMenu || IsUiBlockingWeaponInput())
         {
             starterAssetsInputs.scrollWeapon = 0f;
             starterAssetsInputs.aim = false;
             starterAssetsInputs.fire = false;
             _wasFirePressed = false;
             _requireFireRelease = true;
+            _queuedUntil = -1f;
             weaponController?.StopAim();
             return;
         }
@@ -99,10 +102,8 @@ public class WeaponInputHandler : MonoBehaviour
             ? firePressed
             : (firePressed && !_wasFirePressed);
 
-        if (shouldFire)
-        {
-            weaponController.TriggerFire();
-        }
+        if (shouldFire) _queuedUntil = Time.unscaledTime + .18f;
+        if (_queuedUntil >= Time.unscaledTime && weaponController != null && weaponController.TryTriggerFire()) _queuedUntil = -1f;
 
         _wasFirePressed = firePressed;
     }
@@ -142,44 +143,6 @@ public class WeaponInputHandler : MonoBehaviour
         if ((Time.unscaledTime - ScaryParty.Pizzeria.Presentation.GameplayInputGate.LastUnlockUnscaledTime) < 0.12f)
             return true;
 
-        if (UnityEngine.EventSystems.EventSystem.current != null &&
-            UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
-            return true;
-
-        if (IsPointerOverBlockingUIToolkit())
-            return true;
-
-        return false;
-    }
-
-    private static bool IsPointerOverBlockingUIToolkit()
-    {
-        Vector2 screenPos;
-#if ENABLE_INPUT_SYSTEM
-        screenPos = UnityEngine.InputSystem.Mouse.current != null
-            ? UnityEngine.InputSystem.Mouse.current.position.ReadValue()
-            : (Vector2)Input.mousePosition;
-#else
-        screenPos = Input.mousePosition;
-#endif
-        var docs = Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None);
-        if (docs == null) return false;
-
-        for (int i = 0; i < docs.Length; i++)
-        {
-            var doc = docs[i];
-            if (doc == null || !doc.isActiveAndEnabled) continue;
-            var root = doc.rootVisualElement;
-            if (root == null || root.panel == null) continue;
-            Vector2 panelPos = UnityEngine.UIElements.RuntimePanelUtils.ScreenToPanel(
-                root.panel,
-                new Vector2(screenPos.x, Screen.height - screenPos.y));
-            var picked = root.panel.Pick(panelPos);
-            if (picked != null && picked != root && picked.pickingMode != UnityEngine.UIElements.PickingMode.Ignore)
-            {
-                return true;
-            }
-        }
         return false;
     }
 }
