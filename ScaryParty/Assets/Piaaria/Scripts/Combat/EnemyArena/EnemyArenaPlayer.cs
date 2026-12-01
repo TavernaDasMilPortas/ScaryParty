@@ -33,6 +33,7 @@ namespace ScaryParty.Combat.Monsters
         {
             _networkObject = GetComponent<NetworkObject>(); _movement = GetComponent<ThirdPersonController>(); _inputs = GetComponent<StarterAssetsInputs>();
             _camera = Camera.main;
+            if (GetComponent<ScaryParty.Audio.AnimationAudioPlayer>() == null) gameObject.AddComponent<ScaryParty.Audio.AnimationAudioPlayer>();
             if (!Owner) return;
             SetCursor(true);
             _hudObject = new GameObject("Arena HUD");
@@ -88,6 +89,7 @@ namespace ScaryParty.Combat.Monsters
         {
             if (_camera == null) return;
             _nextShot = Time.time + (_shotgun ? .8f : .25f);
+            ScaryParty.Audio.GameplaySoundLibrary.PlayArenaShot(transform.position + Vector3.up * 1.2f, _shotgun);
             if (EnemyArenaController.Instance == null || !EnemyArenaController.Instance.infiniteAmmo) _ammo--;
             int pellets = _shotgun ? 6 : 1;
             for (int i = 0; i < pellets; i++)
