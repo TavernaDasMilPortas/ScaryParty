@@ -85,6 +85,11 @@ namespace ScaryParty.Player
         {
             if (sharedMats == null || sharedMats.Length == 0) return 0;
 
+            // The canonical four-slot rig has a serialized stable body slot.
+            // Generated materials may share names, so names are not a reliable identity here.
+            if (sharedMats.Length == 4)
+                return Mathf.Clamp(_primaryColorMaterialSlot, 0, sharedMats.Length - 1);
+
             // 1. Procura por nome configurado ou palavras-chave Body/Corpo
             for (int i = 0; i < sharedMats.Length; i++)
             {
@@ -103,13 +108,7 @@ namespace ScaryParty.Player
                 }
             }
 
-            // 2. Se tiver os 4 slots canônicos (0=Apron, 1=Pupil, 2=Sclera, 3=Body), retorna slot 3
-            if (sharedMats.Length == 4)
-            {
-                return 3;
-            }
-
-            // 3. Fallback para slot configurado
+            // Fallback para slot configurado
             return Mathf.Clamp(_primaryColorMaterialSlot, 0, sharedMats.Length - 1);
         }
 
