@@ -41,6 +41,7 @@ namespace ScaryParty.Pizzeria.Presentation
         private Label _clientWaitLabel;
         private Button _nextNightBtn;
         private Button _retryNightBtn;
+        private Button _menuBtn;
 
         private bool _isOpen = false;
         private bool _hasLock = false;
@@ -190,7 +191,7 @@ namespace ScaryParty.Pizzeria.Presentation
             GallerySkin.Text(_nextNightBtn, Color.white, true);
             btnRow.Add(_nextNightBtn);
 
-            var menuBtn = new Button(ReturnToMainMenu)
+            var menuBtn = _menuBtn = new Button(ReturnToMainMenu)
             {
                 text = "Voltar ao Menu"
             };
@@ -331,6 +332,11 @@ namespace ScaryParty.Pizzeria.Presentation
             bool isHost = NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening || NetworkManager.Singleton.IsServer;
             if (_clientWaitLabel != null)
                 _clientWaitLabel.style.display = isHost ? DisplayStyle.None : DisplayStyle.Flex;
+            if (_menuBtn != null)
+            {
+                bool networked = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+                _menuBtn.text = networked ? (isHost ? "Voltar à Sala" : "Sair da Partida") : "Voltar ao Menu";
+            }
 
             if (_retryNightBtn != null)
             {
@@ -371,6 +377,14 @@ namespace ScaryParty.Pizzeria.Presentation
 
         private void ReturnToMainMenu()
         {
+            var nm = NetworkManager.Singleton;
+            if (nm != null && nm.IsListening && nm.IsServer)
+            {
+                // Returning from results is a network scene transition, not a session shutdown.
+                var status = PizzeriaSceneLoadingCoordinator.EnsureInstance().BeginNetworkedTransition("ReadyScene");
+                if (status == SceneEventProgressStatus.Started) Close();
+                return;
+            }
             Close();
             if (RoomDiscoveryService.Instance != null)
                 RoomDiscoveryService.Instance.StopHosting();
