@@ -54,7 +54,21 @@ namespace ScaryParty.Combat.Editor
             }
             if (GUILayout.Button("Instalar / atualizar animações")) InstallMenu();
             var rack = AssetDatabase.LoadAssetAtPath<GameObject>(Output + "/Armory.prefab");
+            EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("Selecionar prefab da Armory (Slot_1 a Slot_4)")) { Selection.activeObject = rack; if (rack != null) EditorGUIUtility.PingObject(rack); }
+            if (GUILayout.Button("Editar slots da Armory (com armas)")) ArmoryRackSlotPreview.OpenAndPopulate();
+            EditorGUILayout.EndHorizontal();
+            if (ArmoryRackSlotPreview.IsArmoryPrefabOpen(out _))
+            {
+                EditorGUILayout.BeginHorizontal();
+                for (int i = 0; i < ArmoryRackSlotPreview.SlotCount; i++)
+                    if (GUILayout.Button(ArmoryRackSlotPreview.GetSlotLabel(i))) ArmoryRackSlotPreview.SelectSlot(i);
+                EditorGUILayout.EndHorizontal();
+                EditorGUILayout.BeginHorizontal();
+                if (GUILayout.Button("Atualizar prévias dos slots")) ArmoryRackSlotPreview.RefreshIfOpen();
+                if (GUILayout.Button("Limpar prévias")) ArmoryRackSlotPreview.ClearCurrent();
+                EditorGUILayout.EndHorizontal();
+            }
             foreach (var key in Keys)
             {
                 var p = AssetDatabase.LoadAssetAtPath<ItemPresentationProfile>(Output + "/Profile_" + key + ".asset");

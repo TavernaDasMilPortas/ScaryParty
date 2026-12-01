@@ -19,6 +19,18 @@ namespace ScaryParty.Pizzeria.Stations
         [SerializeField] private Transform phoneVisualPivot;
         public Color ringingColor = Color.yellow;
         public Color idleColor = Color.gray;
+        [Tooltip("Quando ativo, limpa o MaterialPropertyBlock fora do toque para preservar a cor original do material.")]
+        [SerializeField] private bool restoreMaterialColorWhenIdle = true;
+
+        [Header("Animação do Gancho (Vibração em Arco)")]
+        [SerializeField] private float ringLiftHeight = 0.065f;
+        [SerializeField] private float ringArcHeight = 0.025f;
+        [SerializeField] private float ringArcSideAmplitude = 0.025f;
+        [SerializeField] private float ringRattleAngle = 14f;
+        [SerializeField] private float ringRattleFrequency = 42f;
+        [SerializeField] private Vector3 rattleUpAxis = Vector3.up;
+        [SerializeField] private Vector3 rattleSideAxis = Vector3.right;
+        [SerializeField] private Vector3 rattleRollAxis = Vector3.forward;
 
         private bool _isRinging = false;
         private static AudioClip _proceduralClip;
@@ -28,6 +40,8 @@ namespace ScaryParty.Pizzeria.Stations
         private bool _pivotBaseCaptured;
         private Vector3 _pivotBaseLocalPos;
         private Quaternion _pivotBaseLocalRot = Quaternion.identity;
+        private Color _cachedIdleBaseColor = Color.gray;
+        private bool _idleBaseColorCaptured;
 
         public bool IsRinging => _isRinging;
 
@@ -43,7 +57,8 @@ namespace ScaryParty.Pizzeria.Stations
             audioSource.maxDistance = 20f;
 
             _beaconMpb = new MaterialPropertyBlock();
-            ApplyBeaconColor(idleColor, Color.black);
+            CaptureIdleBaseColorIfAvailable();
+            ApplyIdleVisualState();
             CapturePivotBaseIfAvailable();
 
             if (beaconLight == null)
@@ -92,7 +107,8 @@ namespace ScaryParty.Pizzeria.Stations
                 beaconLight.intensity = pulse * 2.5f;
             }
 
-            ApplyBeaconColor(Color.Lerp(idleColor, ringingColor, pulse), ringingColor * pulse);
+            Color baseFrom = _idleBaseColorCaptured ? _cachedIdleBaseColor : idleColor;
+            ApplyBeaconColor(Color.Lerp(baseFrom, ringingColor, pulse), ringingColor * pulse);
             UpdateRingRattle(pulsePhase != 0, cycleTime);
         }
 
@@ -131,7 +147,7 @@ namespace ScaryParty.Pizzeria.Stations
                 }
 
                 _lastPulsePhase = 0;
-                ApplyBeaconColor(idleColor, Color.black);
+                ApplyIdleVisualState();
                 ResetVisualPivotToRest();
             }
         }
@@ -171,11 +187,20 @@ namespace ScaryParty.Pizzeria.Stations
             float intensity = GameFeelSettings.GetEffectiveChannelIntensity(GameFeelChannel.Movement);
             float localT = cycleTime < 0.4f ? cycleTime / 0.4f : (cycleTime - 0.6f) / 0.4f;
             float envelope = Mathf.Sin(Mathf.Clamp01(localT) * Mathf.PI);
-            float rattleAngle = Mathf.Sin(Time.time * 48f) * 6.5f * envelope * intensity;
-            float hopY = Mathf.Abs(Mathf.Sin(Time.time * 24f)) * 0.008f * envelope * intensity;
 
-            pivot.localPosition = _pivotBaseLocalPos + new Vector3(0f, hopY, 0f);
-            pivot.localRotation = _pivotBaseLocalRot * Quaternion.Euler(0f, 0f, rattleAngle);
+            Vector3 upDir = rattleUpAxis.sqrMagnitude > 0.0001f ? rattleUpAxis.normalized : Vector3.up;
+            Vector3 sideDir = rattleSideAxis.sqrMagnitude > 0.0001f ? rattleSideAxis.normalized : Vector3.right;
+            Vector3 rollDir = rattleRollAxis.sqrMagnitude > 0.0001f ? rattleRollAxis.normalized : Vector3.forward;
+
+            float swing = Mathf.Sin(Time.time * ringRattleFrequency);
+            float lift = ringLiftHeight * envelope * intensity;
+            float arcLift = (1f - swing * swing) * ringArcHeight * envelope * intensity;
+            float sideOffset = swing * ringArcSideAmplitude * envelope * intensity;
+            float rattleAngle = swing * ringRattleAngle * envelope * intensity;
+
+            Vector3 localOffset = upDir * (lift + arcLift) + sideDir * sideOffset;
+            pivot.localPosition = _pivotBaseLocalPos + localOffset;
+            pivot.localRotation = Quaternion.AngleAxis(rattleAngle, rollDir) * _pivotBaseLocalRot;
         }
 
         private void ResetVisualPivotToRest()
@@ -185,6 +210,57 @@ namespace ScaryParty.Pizzeria.Stations
             if (pivot == null) return;
             pivot.localPosition = _pivotBaseLocalPos;
             pivot.localRotation = _pivotBaseLocalRot;
+        }
+
+        private void CaptureIdleBaseColorIfAvailable()
+        {
+            if (_idleBaseColorCaptured || beaconRenderer == null) return;
+            var mat = beaconRenderer.sharedMaterial;
+            if (mat != null)
+            {
+                if (mat.HasProperty("_BaseColor"))
+                {
+                    _cachedIdleBaseColor = mat.GetColor("_BaseColor");
+                    _idleBaseColorCaptured = true;
+                    return;
+                }
+                if (mat.HasProperty("_Color"))
+                {
+                    _cachedIdleBaseColor = mat.GetColor("_Color");
+                    _idleBaseColorCaptured = true;
+                    return;
+                }
+                if (mat.HasProperty("_MainColor"))
+                {
+                    _cachedIdleBaseColor = mat.GetColor("_MainColor");
+                    _idleBaseColorCaptured = true;
+                    return;
+                }
+            }
+            _cachedIdleBaseColor = idleColor;
+            _idleBaseColorCaptured = true;
+        }
+
+        private void ApplyIdleVisualState()
+        {
+            if (restoreMaterialColorWhenIdle)
+            {
+                ClearBeaconColorOverride();
+            }
+            else
+            {
+                ApplyBeaconColor(idleColor, Color.black);
+            }
+        }
+
+        private void ClearBeaconColorOverride()
+        {
+            if (beaconRenderer == null) return;
+            int slots = beaconRenderer.sharedMaterials != null ? Mathf.Max(1, beaconRenderer.sharedMaterials.Length) : 1;
+            for (int s = 0; s < slots; s++)
+            {
+                beaconRenderer.SetPropertyBlock(null, s);
+            }
         }
 
         private void ApplyBeaconColor(Color baseColor, Color emissionColor)

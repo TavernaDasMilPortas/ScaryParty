@@ -5,6 +5,11 @@ Para alterações rotineiras de código, consulte o histórico do Git (`git log`
 
 ---
 
+## [2026-12-01] — Telefone FBX, Vibração em Arco do Gancho e Caixas Registradoras nos Pontos de Atendimento
+- Importado `Assets/Piaaria/Art/Pizzeria/Source/telefone.fbx` e atualizado `PhoneRinger.cs` para elevar o gancho e vibrá-lo lateralmente em arco (com eixos configuráveis no Inspector) e limpar o `MaterialPropertyBlock` quando ocioso (`restoreMaterialColorWhenIdle = true`), preservando a cor original do material.
+- Criado Editor Script seguro `PizzeriaPhoneAndRegisterSwapSetup.cs` (`Tools/Scary Party/Setup e Uso Único/Pizzaria/Aplicar Telefone e Caixas Registradoras (Prefab Manual)`) usando `PrefabUtility` para clonar `caixaregistradora.001` + `gavetacaixa.001` em todos os `CustomerCounterStation`, substituir o visual de `CaixaRegistradora_01` por `telefone.fbx`, vincular o `PhoneRinger` apenas ao gancho `telefone` e aplicar os materiais do preset visual ativo (`VisualStyleRuntimeConfig`).
+- Execução do menu no Unity Editor e validação em PlayMode pendentes (`UNITY_EXECUTION=MANUAL_ONLY`).
+
 ## [2026-12-01] — Attachment Studio: armas e mochila nas costas
 - Contexto Costas com bone/Head/Tail/Socket, pose independente das mãos, gizmos e vista traseira.
 - Escopeta na bandoleira e mochila equipada consomem a pose salva; assets antigos mantêm o comportamento anterior até salvar. Sem alteração de RPCs/DTOs, inventário ou regras de bandoleira.

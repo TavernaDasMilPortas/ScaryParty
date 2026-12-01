@@ -502548,6 +502548,15 @@ MonoBehaviour:
   phoneVisualPivot: {fileID: 0}
   ringingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   idleColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  restoreMaterialColorWhenIdle: 1
+  ringLiftHeight: 0.065
+  ringArcHeight: 0.025
+  ringArcSideAmplitude: 0.025
+  ringRattleAngle: 14
+  ringRattleFrequency: 42
+  rattleUpAxis: {x: 0, y: 1, z: 0}
+  rattleSideAxis: {x: 1, y: 0, z: 0}
+  rattleRollAxis: {x: 0, y: 0, z: 1}
 --- !u!82 &628947859
 AudioSource:
   m_ObjectHideFlags: 0
