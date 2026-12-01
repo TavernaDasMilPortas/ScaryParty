@@ -335,6 +335,7 @@ public class WeaponController : MonoBehaviour
         _isReloading = true;
         _reloadRequestedUntil = Time.unscaledTime + .5f;
         PizzeriaCommandHandler.Instance?.ReloadWeaponServerRpc(_equippedId);
+        ScaryParty.Audio.GameplaySoundLibrary.PlayReload(transform.position + Vector3.up, mode == WeaponMode.Shotgun);
         StopAim();
         ScaryParty.Pizzeria.Presentation.Feedback.GameFeelPresenter.Instance?.TriggerSimple(
             ScaryParty.Pizzeria.Presentation.Feedback.GameFeelEventId.WeaponReload,

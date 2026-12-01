@@ -317,6 +317,11 @@ namespace ScaryParty.Audio.Editor
                 var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
                 if (controller != null && controller.layers.Length > 0) CollectStates(controller.layers[0].stateMachine);
             }
+            var enemyCatalog = ScaryParty.Combat.Monsters.EnemyArenaCatalog.LoadShared();
+            if (enemyCatalog != null)
+                foreach (var enemy in enemyCatalog.entries)
+                    if (enemy != null && enemy.controller is AnimatorController ec && ec.layers.Length > 0)
+                        CollectStates(ec.layers[0].stateMachine);
             string[] paths = AssetDatabase.GetAllAssetPaths();
             foreach (string path in paths)
             {
@@ -363,6 +368,17 @@ namespace ScaryParty.Audio.Editor
             Repaint();
         }
 
+        private static string EnemyVariant(AnimationClip clip)
+        {
+            if (clip == null) return null;
+            string path = AssetDatabase.GetAssetPath(clip);
+            if (path.StartsWith("Assets/Piaaria/EnemyArena/Models/") && path.EndsWith(".fbx"))
+                return Path.GetFileNameWithoutExtension(path);
+            if (path.StartsWith("Assets/Piaaria/EnemyArena/Generated/Retargeted/"))
+                return Path.GetFileNameWithoutExtension(path).Split('_')[0];
+            return null;
+        }
+
         private void SelectEntry(Entry entry)
         {
             playing = false; StopAudio();
@@ -370,7 +386,13 @@ namespace ScaryParty.Audio.Editor
             model = null;
             if (entry?.clip != null)
             {
-                string path = entry.runtime ? CanonicalModel : AssetDatabase.GetAssetPath(entry.clip);
+                string enemy = EnemyVariant(entry.clip);
+                string path = enemy != null ? "Assets/Piaaria/EnemyArena/Models/" + enemy + ".fbx" :
+                    entry.runtime ? CanonicalModel : AssetDatabase.GetAssetPath(entry.clip);
+                if (enemy != null)
+                    profile = AssetDatabase.LoadAssetAtPath<AnimationAudioProfile>("Assets/Piaaria/Resources/AnimationAudio/Enemies/" + enemy + ".asset") ?? profile;
+                else if (profile != null && AssetDatabase.GetAssetPath(profile).Contains("/AnimationAudio/Enemies/"))
+                    profile = AssetDatabase.LoadAssetAtPath<AnimationAudioProfile>(ProfilePath);
                 if (AssetImporter.GetAtPath(path) is ModelImporter) model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (model == null) model = AssetDatabase.LoadAssetAtPath<GameObject>(CanonicalModel);
             }
@@ -640,8 +662,14 @@ namespace ScaryParty.Audio.Editor
                     EditorGUILayout.SelectableLabel(selected.path, EditorStyles.miniLabel, GUILayout.Height(18));
                     if (selected.clip == null)
                     { EditorGUILayout.HelpBox("Arquivo Blender encontrado, mas sem AnimationClip importado. Verifique a importação no Unity/Blender. Nenhum arquivo será reimportado automaticamente.", MessageType.Warning); return; }
-                    if (!selected.runtime) EditorGUILayout.HelpBox("Esta animação pode ser sonorizada e testada aqui, mas não é uma animação da camada base do jogador. Integração em gameplay ainda não habilitada.", MessageType.Warning);
-                    if (profile != null && AssetDatabase.GetAssetPath(profile) != ProfilePath) EditorGUILayout.HelpBox("Perfil alternativo: somente o perfil padrão está conectado ao jogador.", MessageType.Warning);
+                    if (!selected.runtime) EditorGUILayout.HelpBox("Esta animação pode ser sonorizada e testada aqui, mas não é uma animação da camada base de um personagem. Integração em gameplay ainda não habilitada.", MessageType.Warning);
+                    if (profile != null && AssetDatabase.GetAssetPath(profile) != ProfilePath)
+                    {
+                        string enemy = EnemyVariant(selected.clip);
+                        bool bound = enemy != null && AssetDatabase.GetAssetPath(profile).EndsWith("/Enemies/" + enemy + ".asset");
+                        EditorGUILayout.HelpBox(bound ? "Perfil do inimigo conectado à arena e à gameplay." :
+                            "Atenção: este perfil não corresponde ao personagem selecionado.", bound ? MessageType.Info : MessageType.Warning);
+                    }
                     var nextModel = (GameObject)EditorGUILayout.ObjectField("Modelo de preview", model, typeof(GameObject), false);
                     if (nextModel != model)
                     {

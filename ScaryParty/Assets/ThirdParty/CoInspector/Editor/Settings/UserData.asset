@@ -28,7 +28,7 @@ MonoBehaviour:
   showFilterBar: 1
   hideEmptyComponents: 0
   showInstallMessage: 0
-  showSceneToolsMessage: 1
+  showSceneToolsMessage: 0
   softSelection: 1
   showCollapseTool: 1
   showHierarchyButton: 1
@@ -54,7 +54,7 @@ MonoBehaviour:
   assetInspection: 1
   componentCulling: 1
   reuseTabs: 0
-  overrideSceneTools: 0
+  overrideSceneTools: 1
   sessionsMode: 0
   tabCompactMode: 1
   doubleClickMode: 1
@@ -209,7 +209,7 @@ MonoBehaviour:
       recentlyClickedContents: []
     sceneGUID: e9017d5f96b9f09489b4b37e1d6eb914
     sceneName: GameScene
-    lastSaveTimePrint: 02:13 PM (November 29, 2026)
+    lastSaveTimePrint: 09:48 PM (November 29, 2026)
     gracePeriod: 3
     activeIndex: 0
     checkingToLoad: 0
@@ -290,30 +290,30 @@ MonoBehaviour:
     playModeTransforms: []
     historyAssets:
     - assetGUIDs:
-      - a446585e13679ee4caf9099f47600867
-    - assetGUIDs:
-      - c201202600014a1b9c00000000000016
-    - assetGUIDs:
-      - c201202600014a1b9c00000000000015
+      - 58419e8b75d34b8eba18fae7e904ad82
     - assetGUIDs:
       - fc7266d1e4dbc5a46aa1445238583bbe
     - assetGUIDs:
       - 0c8a048dd86f58743ac42cebb5451918
     - assetGUIDs:
-      - f41c1a5c11441dc458d5fb3728a59962
+      - c13e4e6357835224b980d7fe639d0b83
     - assetGUIDs:
-      - f638a970c196be948a5afe1a3ec44200
+      - fd3693b5f6cac18438a6dd5d4bebfe87
     - assetGUIDs:
-      - b3dbc9e268c65f547a0f38f9f6452733
+      - c24da406dab56a8449d55f1a1b439f48
     - assetGUIDs:
-      - 008574761ae35b444b805f56e4538fc7
+      - ea4f7f7ab01f8fd458557cc7b0d77bfb
     - assetGUIDs:
-      - 223439a7a6a64a14c8e969d65d86406c
+      - 3163e3bb6f22a16459b453afe705395d
     - assetGUIDs:
-      - 07c425133fd577e489b94798f1f2e6f4
-    targetObject: {fileID: 919132149155446097, guid: a446585e13679ee4caf9099f47600867, type: 3}
+      - db12c02d2623c4645822da1e7c718723
+    - assetGUIDs:
+      - 64dce48905ffd9b4293e595fa6941544
+    - assetGUIDs:
+      - 99c9720ab356a0642a771bea13969a05
+    targetObject: {fileID: 2100000, guid: 58419e8b75d34b8eba18fae7e904ad82, type: 2}
     targetObjects: []
-    lastSelectedAsset: Assets/Piaaria/Models/presunto_inteiro.fbx
+    lastSelectedAsset: Assets/Piaaria/Art/Pizzeria/Materials/Generated/Mat_Gen_CaixaPizza.mat
     lastClickedTab: -1
     previousTab: 3
   - tracker:
@@ -323,7 +323,7 @@ MonoBehaviour:
       recentlyClickedContents: []
     sceneGUID: c06a3bc951e685f43806fb4592c4bc4c
     sceneName: LobbyScene
-    lastSaveTimePrint: 07:57 PM (November 29, 2026)
+    lastSaveTimePrint: 10:33 PM (November 29, 2026)
     gracePeriod: 3
     activeIndex: 0
     checkingToLoad: 0
@@ -404,30 +404,30 @@ MonoBehaviour:
     playModeTransforms: []
     historyAssets:
     - assetGUIDs:
-      - 64dce48905ffd9b4293e595fa6941544
+      - c06a3bc951e685f43806fb4592c4bc4c
     - assetGUIDs:
-      - 99c9720ab356a0642a771bea13969a05
+      - 283aca4edc013054f89c88aad6acf51d
     - assetGUIDs:
-      - 9d70caa331013334abf518958a7bb552
+      - 81d53daef71c5f540996f21f7ab1e428
     - assetGUIDs:
-      - 357b167ccdf3d774ea7cd00e48a29976
-    - assetGUIDs:
-      - a446585e13679ee4caf9099f47600867
-    - assetGUIDs:
-      - c201202600014a1b9c00000000000016
-    - assetGUIDs:
-      - c201202600014a1b9c00000000000015
+      - 58419e8b75d34b8eba18fae7e904ad82
     - assetGUIDs:
       - fc7266d1e4dbc5a46aa1445238583bbe
     - assetGUIDs:
       - 0c8a048dd86f58743ac42cebb5451918
     - assetGUIDs:
-      - f41c1a5c11441dc458d5fb3728a59962
+      - c13e4e6357835224b980d7fe639d0b83
     - assetGUIDs:
-      - f638a970c196be948a5afe1a3ec44200
-    targetObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      - fd3693b5f6cac18438a6dd5d4bebfe87
+    - assetGUIDs:
+      - c24da406dab56a8449d55f1a1b439f48
+    - assetGUIDs:
+      - ea4f7f7ab01f8fd458557cc7b0d77bfb
+    - assetGUIDs:
+      - 3163e3bb6f22a16459b453afe705395d
+    targetObject: {fileID: 102900000, guid: c06a3bc951e685f43806fb4592c4bc4c, type: 3}
     targetObjects: []
-    lastSelectedAsset: Assets/ThirdParty/StarterAssets/ThirdPersonController/Prefabs/PlayerArmature.prefab
+    lastSelectedAsset: Assets/Piaaria/Scenes/LobbyScene.unity
     lastClickedTab: -1
     previousTab: 3
   - tracker:
@@ -437,7 +437,7 @@ MonoBehaviour:
       recentlyClickedContents: []
     sceneGUID: f1e2d3c4b5a6978869504132b1c2d3e4
     sceneName: ReadyScene
-    lastSaveTimePrint: 07:56 PM (November 29, 2026)
+    lastSaveTimePrint: 09:45 PM (November 29, 2026)
     gracePeriod: 3
     activeIndex: 0
     checkingToLoad: 0
@@ -451,13 +451,13 @@ MonoBehaviour:
     scrollPosition: {x: 0, y: 0}
     toolbarScrollPosition: {x: 0, y: 0}
     rawUserHeight: 0
-    lastValidTabWidth: 64
+    lastValidTabWidth: 61
     alreadyCalculatedHeight: 0
     lastKnownHeight: 0
     tabs:
     - path: 
       paths: []
-      tabWidth: 61
+      tabWidth: 58
       name: 
       icon: {fileID: 0}
       shortName: New Tab
@@ -518,30 +518,30 @@ MonoBehaviour:
     playModeTransforms: []
     historyAssets:
     - assetGUIDs:
-      - 64dce48905ffd9b4293e595fa6941544
-    - assetGUIDs:
-      - 99c9720ab356a0642a771bea13969a05
-    - assetGUIDs:
-      - 9d70caa331013334abf518958a7bb552
-    - assetGUIDs:
-      - 357b167ccdf3d774ea7cd00e48a29976
-    - assetGUIDs:
-      - a446585e13679ee4caf9099f47600867
-    - assetGUIDs:
-      - c201202600014a1b9c00000000000016
-    - assetGUIDs:
-      - c201202600014a1b9c00000000000015
+      - 58419e8b75d34b8eba18fae7e904ad82
     - assetGUIDs:
       - fc7266d1e4dbc5a46aa1445238583bbe
     - assetGUIDs:
       - 0c8a048dd86f58743ac42cebb5451918
     - assetGUIDs:
-      - f41c1a5c11441dc458d5fb3728a59962
+      - c13e4e6357835224b980d7fe639d0b83
     - assetGUIDs:
-      - f638a970c196be948a5afe1a3ec44200
-    targetObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      - fd3693b5f6cac18438a6dd5d4bebfe87
+    - assetGUIDs:
+      - c24da406dab56a8449d55f1a1b439f48
+    - assetGUIDs:
+      - ea4f7f7ab01f8fd458557cc7b0d77bfb
+    - assetGUIDs:
+      - 3163e3bb6f22a16459b453afe705395d
+    - assetGUIDs:
+      - db12c02d2623c4645822da1e7c718723
+    - assetGUIDs:
+      - 64dce48905ffd9b4293e595fa6941544
+    - assetGUIDs:
+      - 99c9720ab356a0642a771bea13969a05
+    targetObject: {fileID: 2100000, guid: 58419e8b75d34b8eba18fae7e904ad82, type: 2}
     targetObjects: []
-    lastSelectedAsset: Assets/ThirdParty/StarterAssets/ThirdPersonController/Prefabs/PlayerArmature.prefab
+    lastSelectedAsset: Assets/Piaaria/Art/Pizzeria/Materials/Generated/Mat_Gen_CaixaPizza.mat
     lastClickedTab: -1
     previousTab: 3
   - tracker:
@@ -1303,16 +1303,20 @@ MonoBehaviour:
   - tracker:
       mostClicked:
       - paths:
-        - '{"sceneGUID":"3163e3bb6f22a16459b453afe705395d","path":"CutsceneStage[0]"}'
-        count: 1
-        gameObjects:
-        - {fileID: 0}
+        - 
+        count: 2
+        gameObjects: []
       recentlyClicked:
       - paths:
-        - '{"sceneGUID":"3163e3bb6f22a16459b453afe705395d","path":"CutsceneStage[0]"}'
+        - 
         count: 1
-        gameObjects:
-        - {fileID: 0}
+        gameObjects: []
+      - paths: []
+        count: 1
+        gameObjects: []
+      - paths: []
+        count: 1
+        gameObjects: []
       - paths: []
         count: 1
         gameObjects: []
@@ -1338,7 +1342,7 @@ MonoBehaviour:
       recentlyClickedContents: []
     sceneGUID: 3163e3bb6f22a16459b453afe705395d
     sceneName: CutScene
-    lastSaveTimePrint: 07:57 PM (November 29, 2026)
+    lastSaveTimePrint: 10:16 PM (November 29, 2026)
     gracePeriod: 3
     activeIndex: 0
     checkingToLoad: 0
@@ -1352,16 +1356,16 @@ MonoBehaviour:
     scrollPosition: {x: 0, y: 0}
     toolbarScrollPosition: {x: 0, y: 0}
     rawUserHeight: 0
-    lastValidTabWidth: 110
+    lastValidTabWidth: 171
     alreadyCalculatedHeight: 0
     lastKnownHeight: 0
     tabs:
-    - path: '{"sceneGUID":"3163e3bb6f22a16459b453afe705395d","path":"CutsceneStage[0]"}'
+    - path: '{"sceneGUID":"3163e3bb6f22a16459b453afe705395d","path":"CutsceneStage[0]/Generated[0]/cutscene_01_StageRoot[0]/paredesuperiorexterna.069[0]"}'
       paths: []
-      tabWidth: 107
-      name: CutsceneStage
-      icon: {fileID: -803061714574223827, guid: 0000000000000000d000000000000000, type: 0}
-      shortName: CutsceneStage
+      tabWidth: 168
+      name: paredesuperiorexterna.069
+      icon: {fileID: -5093997336329155648, guid: 0000000000000000d000000000000000, type: 0}
+      shortName: paredesuperiorexterna.069
       filterString: 
       newTab: 0
       scrollPosition: 0
@@ -1370,10 +1374,10 @@ MonoBehaviour:
       runtimeFoldouts: 
       runtimeMultiComponents: []
       tabTextContent:
-        m_Text: CutsceneStage
+        m_Text: paredesuperiorexterna.069
         m_Image: {fileID: 0}
         m_Tooltip: 
-        m_TextWithWhitespace: "CutsceneStage\u200B"
+        m_TextWithWhitespace: "paredesuperiorexterna.069\u200B"
       multiEditMode: 0
       locked: 0
       hasPreview: 0
@@ -1417,65 +1421,75 @@ MonoBehaviour:
         component: {fileID: 0}
         missingComponentID:
           m_Data: 0
-        foldout: 0
+        foldout: 1
         focusAfter: 0
         awaitingScroll: 0
         hidden: 0
-        componentName: 
-        niceComponentName: 
+        componentName: transform
+        niceComponentName: transform
       - index: 0
         component: {fileID: 0}
         missingComponentID:
           m_Data: 0
-        foldout: 0
+        foldout: 1
         focusAfter: 0
         awaitingScroll: 0
         hidden: 0
-        componentName: 
-        niceComponentName: 
+        componentName: meshfilter
+        niceComponentName: mesh filter
       - index: 0
         component: {fileID: 0}
         missingComponentID:
           m_Data: 0
-        foldout: 0
+        foldout: 1
         focusAfter: 0
         awaitingScroll: 0
         hidden: 0
-        componentName: 
-        niceComponentName: 
+        componentName: meshrenderer
+        niceComponentName: mesh renderer
       historyPaths:
       - paths:
-        - '{"sceneGUID":"3163e3bb6f22a16459b453afe705395d","path":"CutsceneStage[0]"}'
+        - '{"sceneGUID":"3163e3bb6f22a16459b453afe705395d","path":"CutsceneStage[0]/Generated[0]/cutscene_01_StageRoot[0]/paredesuperiorexterna.069[0]"}'
+        prefab: 0
+      - paths:
+        - '{"sceneGUID":"3163e3bb6f22a16459b453afe705395d","path":"CutsceneStage[0]/Generated[0]/cutscene_01_StageRoot[0]"}'
+        prefab: 0
+      - paths:
+        - '{"sceneGUID":"3163e3bb6f22a16459b453afe705395d","path":"CutsceneStage[0]/Generated[0]/cutscene_01_StageRoot[0]/paredesuperiorexterna.070[0]"}'
+        prefab: 0
+      - paths:
+        - '{"sceneGUID":"3163e3bb6f22a16459b453afe705395d","path":"CutsceneStage[0]/Generated[0]/cutscene_01_StageRoot[0]/mesa
+          comum.002[0]"}'
         prefab: 0
       owner: {fileID: 0}
     closedTabs: []
     playModeTransforms: []
     historyAssets:
     - assetGUIDs:
-      - 64dce48905ffd9b4293e595fa6941544
+      - c06a3bc951e685f43806fb4592c4bc4c
     - assetGUIDs:
-      - 99c9720ab356a0642a771bea13969a05
+      - 283aca4edc013054f89c88aad6acf51d
     - assetGUIDs:
-      - 9d70caa331013334abf518958a7bb552
+      - 81d53daef71c5f540996f21f7ab1e428
     - assetGUIDs:
-      - 357b167ccdf3d774ea7cd00e48a29976
-    - assetGUIDs:
-      - a446585e13679ee4caf9099f47600867
-    - assetGUIDs:
-      - c201202600014a1b9c00000000000016
-    - assetGUIDs:
-      - c201202600014a1b9c00000000000015
+      - 58419e8b75d34b8eba18fae7e904ad82
     - assetGUIDs:
       - fc7266d1e4dbc5a46aa1445238583bbe
     - assetGUIDs:
       - 0c8a048dd86f58743ac42cebb5451918
     - assetGUIDs:
-      - f41c1a5c11441dc458d5fb3728a59962
+      - c13e4e6357835224b980d7fe639d0b83
     - assetGUIDs:
-      - f638a970c196be948a5afe1a3ec44200
-    targetObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      - fd3693b5f6cac18438a6dd5d4bebfe87
+    - assetGUIDs:
+      - c24da406dab56a8449d55f1a1b439f48
+    - assetGUIDs:
+      - ea4f7f7ab01f8fd458557cc7b0d77bfb
+    - assetGUIDs:
+      - 3163e3bb6f22a16459b453afe705395d
+    targetObject: {fileID: 102900000, guid: c06a3bc951e685f43806fb4592c4bc4c, type: 3}
     targetObjects: []
-    lastSelectedAsset: Assets/ThirdParty/StarterAssets/ThirdPersonController/Prefabs/PlayerArmature.prefab
+    lastSelectedAsset: Assets/Piaaria/Scenes/LobbyScene.unity
     lastClickedTab: -1
     previousTab: 3
   - tracker:
@@ -1683,6 +1697,277 @@ MonoBehaviour:
     lastSelectedAsset: Assets/Piaaria/UI/Piaria/UXML/OperationsStatusOverlay.uxml
     lastClickedTab: -1
     previousTab: 0
-  tipsShown: 01000000010000000000000001000000010000000100000001000000010000000100000001000000000000000000000001000000010000000100000000000000000000000000000001000000010000000100000000000000000000000100000000000000010000000000000001000000010000000000000001000000000000000000000001000000010000000100000001000000000000000100000001000000000000000000000001000000010000000100000000000000
+  - tracker:
+      mostClicked: []
+      recentlyClicked: []
+      mostClickedContents: []
+      recentlyClickedContents: []
+    sceneGUID: db12c02d2623c4645822da1e7c718723
+    sceneName: CutScene
+    lastSaveTimePrint: 08:33 PM (November 29, 2026)
+    gracePeriod: 3
+    activeIndex: 0
+    checkingToLoad: 0
+    assetsCollapsed: 0
+    lockedAsset: 0
+    maximizedAssetView: 0
+    showImportSettings: 0
+    suggestedHeight: 0
+    userAssetViewSize: -1
+    previewHeight: 0
+    scrollPosition: {x: 0, y: 0}
+    toolbarScrollPosition: {x: 0, y: 0}
+    rawUserHeight: 0
+    lastValidTabWidth: 64
+    alreadyCalculatedHeight: 0
+    lastKnownHeight: 0
+    tabs:
+    - path: 
+      paths: []
+      tabWidth: 61
+      name: 
+      icon: {fileID: 0}
+      shortName: New Tab
+      filterString: 
+      newTab: 1
+      scrollPosition: 0
+      isSelected: 0
+      allCollapsed: 0
+      runtimeFoldouts: 
+      runtimeMultiComponents: []
+      tabTextContent:
+        m_Text: New Tab
+        m_Image: {fileID: 0}
+        m_Tooltip: 
+        m_TextWithWhitespace: "New Tab\u200B"
+      multiEditMode: 0
+      locked: 0
+      hasPreview: 0
+      previewHeight: 150
+      debug: 0
+      filtering: 0
+      prefab: 0
+      multiFoldout: 1
+      target: {fileID: 0}
+      targets: []
+      linkedPrefabs: []
+      trackMultiTarget: {fileID: 0}
+      serializedTransform:
+        owner: {fileID: 0}
+        localPosition: {x: 0, y: 0, z: 0}
+        localRotation: {x: 0, y: 0, z: 0, w: 0}
+        localScale: {x: 0, y: 0, z: 0}
+        originalPosition: {x: 0, y: 0, z: 0}
+        originalRotation: {x: 0, y: 0, z: 0, w: 0}
+        originalLocalScale: {x: 0, y: 0, z: 0}
+        anchorMin: {x: 0, y: 0}
+        anchorMax: {x: 0, y: 0}
+        anchoredPosition: {x: 0, y: 0}
+        sizeDelta: {x: 0, y: 0}
+        pivot: {x: 0, y: 0}
+        originalAnchorMin: {x: 0, y: 0}
+        originalAnchorMax: {x: 0, y: 0}
+        originalAnchoredPosition: {x: 0, y: 0}
+        originalSizeDelta: {x: 0, y: 0}
+        originalPivot: {x: 0, y: 0}
+        isRectTransform: 0
+        appliedTransform: 0
+        undidTransform: 0
+        autoSave: 0
+      serializedTransforms: []
+      savePlayModeTransform: 0
+      index: 0
+      historyPosition: 0
+      componentMaps: []
+      historyPaths: []
+      owner: {fileID: 0}
+    closedTabs: []
+    playModeTransforms: []
+    historyAssets:
+    - assetGUIDs:
+      - 3163e3bb6f22a16459b453afe705395d
+    - assetGUIDs:
+      - db12c02d2623c4645822da1e7c718723
+    - assetGUIDs:
+      - 64dce48905ffd9b4293e595fa6941544
+    - assetGUIDs:
+      - 99c9720ab356a0642a771bea13969a05
+    - assetGUIDs:
+      - 9d70caa331013334abf518958a7bb552
+    - assetGUIDs:
+      - 357b167ccdf3d774ea7cd00e48a29976
+    - assetGUIDs:
+      - a446585e13679ee4caf9099f47600867
+    - assetGUIDs:
+      - c201202600014a1b9c00000000000016
+    - assetGUIDs:
+      - c201202600014a1b9c00000000000015
+    - assetGUIDs:
+      - fc7266d1e4dbc5a46aa1445238583bbe
+    - assetGUIDs:
+      - 0c8a048dd86f58743ac42cebb5451918
+    targetObject: {fileID: 102900000, guid: 3163e3bb6f22a16459b453afe705395d, type: 3}
+    targetObjects: []
+    lastSelectedAsset: Assets/Piaaria/Scenes/Cutscenes/CutScene.unity
+    lastClickedTab: -1
+    previousTab: 3
+  - tracker:
+      mostClicked:
+      - paths:
+        - "{\"sceneGUID\":\"4214b196d475a744391866e5f47b62f5\",\"path\":\"Arena \u2014
+          controles no Inspector[0]\"}"
+        count: 23
+        gameObjects:
+        - {fileID: 0}
+      recentlyClicked:
+      - paths:
+        - "{\"sceneGUID\":\"4214b196d475a744391866e5f47b62f5\",\"path\":\"Arena \u2014
+          controles no Inspector[0]\"}"
+        count: 1
+        gameObjects:
+        - {fileID: 0}
+      - paths: []
+        count: 1
+        gameObjects: []
+      - paths: []
+        count: 1
+        gameObjects: []
+      mostClickedContents: []
+      recentlyClickedContents: []
+    sceneGUID: 4214b196d475a744391866e5f47b62f5
+    sceneName: EnemyArena
+    lastSaveTimePrint: 01:01 AM (December 1, 2026)
+    gracePeriod: 3
+    activeIndex: 0
+    checkingToLoad: 0
+    assetsCollapsed: 0
+    lockedAsset: 0
+    maximizedAssetView: 0
+    showImportSettings: 0
+    suggestedHeight: 0
+    userAssetViewSize: -1
+    previewHeight: 0
+    scrollPosition: {x: 0, y: 0}
+    toolbarScrollPosition: {x: 0, y: 0}
+    rawUserHeight: 0
+    lastValidTabWidth: 167
+    alreadyCalculatedHeight: 0
+    lastKnownHeight: 0
+    tabs:
+    - path: "{\"sceneGUID\":\"4214b196d475a744391866e5f47b62f5\",\"path\":\"Arena
+        \u2014 controles no Inspector[0]\"}"
+      paths: []
+      tabWidth: 0
+      name: "Arena \u2014 controles no Inspector"
+      icon: {fileID: 148978298399363526, guid: 0000000000000000d000000000000000, type: 0}
+      shortName: "Arena \u2014 controles no Inspector"
+      filterString: 
+      newTab: 0
+      scrollPosition: 0
+      isSelected: 0
+      allCollapsed: 0
+      runtimeFoldouts: 
+      runtimeMultiComponents: []
+      tabTextContent:
+        m_Text: 
+        m_Image: {fileID: 0}
+        m_Tooltip: 
+        m_TextWithWhitespace: 
+      multiEditMode: 0
+      locked: 0
+      hasPreview: 0
+      previewHeight: 150
+      debug: 0
+      filtering: 0
+      prefab: 0
+      multiFoldout: 1
+      target: {fileID: 0}
+      targets: []
+      linkedPrefabs: []
+      trackMultiTarget: {fileID: 0}
+      serializedTransform:
+        owner: {fileID: 0}
+        localPosition: {x: 0, y: 0, z: 0}
+        localRotation: {x: 0, y: 0, z: 0, w: 0}
+        localScale: {x: 0, y: 0, z: 0}
+        originalPosition: {x: 0, y: 0, z: 0}
+        originalRotation: {x: 0, y: 0, z: 0, w: 0}
+        originalLocalScale: {x: 0, y: 0, z: 0}
+        anchorMin: {x: 0, y: 0}
+        anchorMax: {x: 0, y: 0}
+        anchoredPosition: {x: 0, y: 0}
+        sizeDelta: {x: 0, y: 0}
+        pivot: {x: 0, y: 0}
+        originalAnchorMin: {x: 0, y: 0}
+        originalAnchorMax: {x: 0, y: 0}
+        originalAnchoredPosition: {x: 0, y: 0}
+        originalSizeDelta: {x: 0, y: 0}
+        originalPivot: {x: 0, y: 0}
+        isRectTransform: 0
+        appliedTransform: 0
+        undidTransform: 0
+        autoSave: 0
+      serializedTransforms: []
+      savePlayModeTransform: 0
+      index: 0
+      historyPosition: 0
+      componentMaps:
+      - index: 0
+        component: {fileID: 0}
+        missingComponentID:
+          m_Data: 0
+        foldout: 1
+        focusAfter: 0
+        awaitingScroll: 0
+        hidden: 0
+        componentName: transform
+        niceComponentName: transform
+      - index: 0
+        component: {fileID: 0}
+        missingComponentID:
+          m_Data: 0
+        foldout: 1
+        focusAfter: 0
+        awaitingScroll: 0
+        hidden: 0
+        componentName: enemyarenacontroller
+        niceComponentName: enemy arena controller
+      historyPaths:
+      - paths:
+        - "{\"sceneGUID\":\"4214b196d475a744391866e5f47b62f5\",\"path\":\"Arena \u2014
+          controles no Inspector[0]\"}"
+        prefab: 0
+      owner: {fileID: 0}
+    closedTabs: []
+    playModeTransforms: []
+    historyAssets:
+    - assetGUIDs:
+      - 6aab01bedf1d9da46986b8fcf40d067c
+    - assetGUIDs:
+      - c06a3bc951e685f43806fb4592c4bc4c
+    - assetGUIDs:
+      - 283aca4edc013054f89c88aad6acf51d
+    - assetGUIDs:
+      - 81d53daef71c5f540996f21f7ab1e428
+    - assetGUIDs:
+      - 58419e8b75d34b8eba18fae7e904ad82
+    - assetGUIDs:
+      - fc7266d1e4dbc5a46aa1445238583bbe
+    - assetGUIDs:
+      - 0c8a048dd86f58743ac42cebb5451918
+    - assetGUIDs:
+      - c13e4e6357835224b980d7fe639d0b83
+    - assetGUIDs:
+      - fd3693b5f6cac18438a6dd5d4bebfe87
+    - assetGUIDs:
+      - c24da406dab56a8449d55f1a1b439f48
+    - assetGUIDs:
+      - ea4f7f7ab01f8fd458557cc7b0d77bfb
+    targetObject: {fileID: 6691571994906205798, guid: 6aab01bedf1d9da46986b8fcf40d067c, type: 3}
+    targetObjects: []
+    lastSelectedAsset: Assets/Piaaria/EnemyArena/Generated/EnemyArenaPlayer.prefab
+    lastClickedTab: -1
+    previousTab: 3
+  tipsShown: 01000000000000000000000000000000000000000000000001000000000000000000000000000000010000000100000001000000000000000100000000000000000000000000000001000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000100000000000000000000000100000001000000010000000000000001000000000000000100000001000000
   playModeStartScene: {}
   enteringPlayMode: 0

@@ -328,3 +328,9 @@ Para alterações rotineiras de código, consulte o histórico do Git (`git log`
 O passo **Na mão** abre o Attachment Studio com rascunhos separados para cada estágio e permite ajustar as duas mãos nas duas perspectivas antes da gravação final.
 
 O cadastro guiado centraliza FBXs de ingredientes cujo centro visual dista da origem mais que a maior dimensão do modelo. A prévia e o salvamento reutilizam um prefab com a correção de posição. Para atualizar um cadastro existente, abra o ingrediente e use **Revisar e salvar → Salvar e conectar tudo**.
+
+## [2026-11-29] — Arena isolada de inimigos
+- Importação das sete variantes, exportador reproduzível, reparo de pesos ausentes nas cópias e 13 takes por modelo.
+- Gerador de cena/prefabs/controllers via Editor, controles Odin, movimento canônico e armas de diagnóstico local.
+- Hooks opcionais de animação/preview/conversão no controlador real, sem mudar DTOs de rede.
+- Blender validado; compilação Unity e PlayMode pendentes. Detalhes em EnemyArena.md.

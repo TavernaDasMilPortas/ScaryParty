@@ -1,0 +1,17 @@
+P.I.A.R.I.A. — sons enviados e aprovados pelo usuario, derivados de sons.zip.
+Fontes e licencas verificadas:
+Bat screeches — polymorpheva / AntumDeluge, CC0 conforme README original. https://freesound.org/s/104205/
+Thwack Sounds — Jordan Irwin (AntumDeluge), CC0 conforme README e LICENSE originais. https://opengameart.org/content/thwack-sounds
+Undead Moans — CC0 conforme LICENSE original. https://opengameart.org/content/undead-moans
+Swishes Sound Pack — artisticdude, CC0. https://lpc.opengameart.org/content/swishes-sound-pack
+Gun Reload Sounds — SpringySpringo, CC0. https://opengameart.org/content/gun-reload-sounds
+Teleport Spell — Ogrebane, CC0. https://opengameart.org/content/teleport-spell
+Ghost breath — qubodup, CC0. https://lpc.opengameart.org/content/ghost-breath
+Jump Landing Sound — MentalSanityOff, CC0. https://lpc.opengameart.org/content/jump-landing-sound
+Male dead voice — mieki256, CC0. https://lpc.opengameart.org/comment/41338
+Fontes indicadas anteriormente, cuja licenca individual nao foi revalidada nesta entrega:
+Various Sound Effects — snd_batwings.wav. https://opengameart.org/content/various-sound-effects-0
+Monster Snarls — monster-snarl-attack.ogg. https://opengameart.org/content/monster-snarls
+Pain Sounds by EmoPreben — painsounds.zip. https://opengameart.org/content/pain-sounds-by-emopreben
+Antes de distribuir publicamente, confirme as tres ultimas licencas. As licencas originais anexadas estao preservadas na pasta LICENCAS_ORIGINAIS, fora de Assets.
+MAPA_SONS.csv relaciona cada WAV com o original e a edicao.

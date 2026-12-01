@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d150285d379c49e7adfeefe8f3744c14, type: 3}
+  m_Name: ArenaCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.Combat.Monsters.EnemyArenaCatalog
+  entries:
+  - id: WerewolfMale
+    species: 2
+    model: {fileID: 2667686590831712146, guid: 96a8c000012ff7e4a8bdff8432c235ce, type: 3}
+    controller: {fileID: 9100000, guid: e23c7104992eabb468d325ecb94ecf74, type: 2}
+    modelScale: {x: 1, y: 1, z: 1}
+    modelOffset: {x: 0, y: 0, z: 0}
+  - id: WerewolfFemale
+    species: 2
+    model: {fileID: 3855341393655027554, guid: e4af29dcbd0463542a4cfb90bd14a2c9, type: 3}
+    controller: {fileID: 9100000, guid: 2a7c1d85988a3cd4886978456c2328e3, type: 2}
+    modelScale: {x: 1, y: 1, z: 1}
+    modelOffset: {x: 0, y: 0, z: 0}
+  - id: VampireMale
+    species: 1
+    model: {fileID: 2054260462198546214, guid: d27e52f5e4f38de4488e303df277db6d, type: 3}
+    controller: {fileID: 9100000, guid: 4df9fbd740794c945850d0201d5df97c, type: 2}
+    modelScale: {x: 1, y: 1, z: 1}
+    modelOffset: {x: 0, y: 0, z: 0}
+  - id: VampireFemale
+    species: 1
+    model: {fileID: 122108232646624289, guid: 8e4a4ec851cc8994587e29fe52e07b44, type: 3}
+    controller: {fileID: 9100000, guid: 73cdfb73b7da2c54a8706f787a8511dc, type: 2}
+    modelScale: {x: 1, y: 1, z: 1}
+    modelOffset: {x: 0, y: 0, z: 0}
+  - id: Ghost
+    species: 3
+    model: {fileID: 1608792070061780912, guid: 3fc5e3060b4997b4a885c8c9d05acb5d, type: 3}
+    controller: {fileID: 9100000, guid: d2f9dd6f9b9b30c41b4ea842e69bf825, type: 2}
+    modelScale: {x: 1, y: 1, z: 1}
+    modelOffset: {x: 0, y: 0, z: 0}
+  - id: ZombieMale
+    species: 4
+    model: {fileID: 266533846839034899, guid: d0e6088bb7dbd5c41bd6abde578a3343, type: 3}
+    controller: {fileID: 9100000, guid: 7b09c45b9580c4c42a0758063ba3b94e, type: 2}
+    modelScale: {x: 1, y: 1, z: 1}
+    modelOffset: {x: 0, y: 0, z: 0}
+  - id: ZombieFemale
+    species: 4
+    model: {fileID: 3762595485549153617, guid: bd55907214ea01645b7795f2c7ec6b21, type: 3}
+    controller: {fileID: 9100000, guid: b4e646601e9395a46a08a6cbb93a4ffe, type: 2}
+    modelScale: {x: 1, y: 1, z: 1}
+    modelOffset: {x: 0, y: 0, z: 0}

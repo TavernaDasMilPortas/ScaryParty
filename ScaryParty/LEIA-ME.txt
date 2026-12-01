@@ -1,0 +1,8 @@
+P.I.A.R.I.A. - Sons aprovados
+Extraia o ZIP na pasta ScaryParty que contem Assets e ProjectSettings.
+Abra Unity na branch codex/enemy-arena-animations.
+Execute Tools > Scary Party > Audio > Aplicar sons aprovados (caso nao seja aplicado automaticamente).
+Commit os arquivos Assets novos e os perfis alterados.
+Arquivos de audio WAV mono 44.1 kHz, com .meta fixos.
+A selecao foi feita por nome, duracao e analise de sinal; qualidade deve ser conferida em Play Mode.
+As licencas presentes nos ZIPs originais foram preservadas; outras fontes constam no mapa e relatorio da branch, verificar licencas antes de distribuicao publica.

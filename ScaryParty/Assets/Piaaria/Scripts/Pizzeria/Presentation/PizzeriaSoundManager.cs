@@ -130,6 +130,28 @@ namespace ScaryParty.Pizzeria.Presentation
                 _ => 1f
             };
 
+            var library = ScaryParty.Audio.GameplaySoundLibrary.Instance;
+            if (library != null)
+            {
+                AudioClip authored = null;
+                switch (eventId)
+                {
+                    case GameFeelEventId.WeaponFire: authored = library.PickGunshot(); break;
+                    case GameFeelEventId.WeaponReload: if (library.HasApprovedReload) return null; authored = library.cloth; break;
+                    case GameFeelEventId.UIHover: authored = library.hover; break;
+                    case GameFeelEventId.UIClick: authored = library.click; break;
+                    case GameFeelEventId.OrderPosted: authored = library.notification; break;
+                    case GameFeelEventId.NpcOrderGood: authored = library.approval; break;
+                    case GameFeelEventId.NpcOrderBad: authored = library.error; break;
+                    case GameFeelEventId.NpcLeavingAngry: authored = library.angry; break;
+                    case GameFeelEventId.PlaceToppings: authored = library.popAlt; break;
+                    case GameFeelEventId.PlayerLanded: if (library.HasApprovedLanding) return null; authored = library.cloth; break;
+                    case GameFeelEventId.PlayerDamaged: if (library.HasApprovedPain) return null; authored = library.error; break;
+                    case GameFeelEventId.WeaponHit: authored = library.PickImpact(); break;
+                    case GameFeelEventId.ItemPickedUp: authored = pickupSound != null ? null : library.pop; break;
+                }
+                if (authored != null) return authored;
+            }
             switch (eventId)
             {
                 case GameFeelEventId.ItemPickedUp:

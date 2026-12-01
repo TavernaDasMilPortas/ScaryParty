@@ -382,7 +382,9 @@ namespace ScaryParty.Combat.Monsters
             capsule.height = colH;
             capsule.radius = colR;
 
-            BuildMonsterVisual(go, species, visualEntry, out var eyeRenderers);
+            var authored = BuildAuthoredVisual(go, species, monsterId, out var authoredAnimator);
+            Renderer[] eyeRenderers = System.Array.Empty<Renderer>();
+            if (authored == null) BuildMonsterVisual(go, species, visualEntry, out eyeRenderers);
 
             var agent = go.AddComponent<NavMeshAgent>();
             agent.speed = species == NpcSpecies.Werewolf ? 4.8f : (species == NpcSpecies.Zombie ? 2.4f : 3.6f);
@@ -394,6 +396,7 @@ namespace ScaryParty.Combat.Monsters
                 ? root.SpeciesHostilityService.GetProfile(species)
                 : new SpeciesCapabilityProfile { Species = species };
             ctrl.ConfigureServer(monsterId, species, profile, perchedOnRooftop, eyeRenderers);
+            EnemyArenaCatalog.AttachPresentation(ctrl, authoredAnimator, authored);
             _activeMonsters.Add(ctrl);
             return ctrl;
         }
@@ -415,11 +418,37 @@ namespace ScaryParty.Combat.Monsters
             capsule.height = colH;
             capsule.radius = colR;
 
-            BuildMonsterVisual(go, species, visualEntry, out var eyeRenderers);
+            var authored = BuildAuthoredVisual(go, species, dto.MonsterId, out var authoredAnimator);
+            Renderer[] eyeRenderers = System.Array.Empty<Renderer>();
+            if (authored == null) BuildMonsterVisual(go, species, visualEntry, out eyeRenderers);
 
             var ctrl = go.AddComponent<MonsterNpcController>();
             ctrl.ConfigureClientProxy(dto.MonsterId, species, eyeRenderers, dto);
+            EnemyArenaCatalog.AttachPresentation(ctrl, authoredAnimator, authored);
             return ctrl;
+        }
+
+        private static EnemyArenaCatalog.Entry BuildAuthoredVisual(GameObject go, NpcSpecies species, ulong id, out Animator animator)
+        {
+            animator = null;
+            var catalog = EnemyArenaCatalog.LoadShared();
+            var entry = catalog != null ? catalog.FindVariant(species, id) : null;
+            if (entry == null) return null;
+            var root = new GameObject("VisualRoot");
+            root.transform.SetParent(go.transform, false);
+            // Configure the binder before Awake so no generic slot fallback can repaint the rig.
+            root.SetActive(false);
+            animator = EnemyArenaCatalog.InstantiateVisual(entry, root.transform);
+            if (animator == null) { root.name = "FailedVisual"; DestroyObjectSafe(root); return null; }
+            var binder = root.AddComponent<ScaryParty.VisualStyles.VisualStyleBinder>();
+            binder.contextKey = "monster_visual:" + entry.id;
+            binder.defaultCategoryId = ScaryParty.VisualStyles.VisualCategoryIds.Characters;
+            binder.defaultRole = ScaryParty.VisualStyles.VisualSemanticRole.Unclassified;
+            root.SetActive(true);
+            var rig = go.GetComponent<EntityVisualAnchorRig>() ?? go.AddComponent<EntityVisualAnchorRig>();
+            rig.rigRole = EntityVisualAnchorRig.RigRole.Monster;
+            rig.placeholderId = $"monster_{species}";
+            return entry;
         }
 
         private static void BuildMonsterVisual(
@@ -590,6 +619,8 @@ namespace ScaryParty.Combat.Monsters
                     Species = (byte)m.Species,
                     BehaviorState = (byte)m.CurrentBehaviorState,
                     TelegraphKind = m.CurrentTelegraphKind,
+                    AnimationSequence = m.AnimationSequence,
+                    AnimationKind = m.AnimationKind,
                     CurrentHp = m.CurrentHealth,
                     MaxHp = m.MaxHealth,
                     PosX = m.transform.position.x,

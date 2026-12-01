@@ -105,3 +105,6 @@ O Wizard de Conteúdo abre criação e edição de ingredientes em seis passos, 
 O passo **Na mão** abre o Attachment Studio com rascunhos separados para cada estágio e permite ajustar as duas mãos nas duas perspectivas antes da gravação final.
 
 O cadastro guiado centraliza FBXs de ingredientes cujo centro visual dista da origem mais que a maior dimensão do modelo. A prévia e o salvamento reutilizam um prefab com a correção de posição. Para atualizar um cadastro existente, abra o ingrediente e use **Revisar e salvar → Salvar e conectar tudo**.
+
+## Arena de inimigos (29/11/2026, branch de teste)
+Sete modelos com 13 takes cada, arena local com Odin e controlador real de monstros. Preparar pelo menu Tools/Scary Party/Inimigos. FBXs reimportados e inspecionados no Blender 5.3; Unity/PlayMode pendente. Consulte [EnemyArena.md](EnemyArena.md).

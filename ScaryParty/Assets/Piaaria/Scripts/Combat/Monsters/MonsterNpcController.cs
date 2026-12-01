@@ -83,6 +83,49 @@ namespace ScaryParty.Combat.Monsters
         private Vector3 _routineDest;
         private CustomerId _boundCustomerId = CustomerId.None;
 
+        // Optional sandbox hooks. Campaign monsters keep their existing behavior when these are unset.
+        public event System.Action<string> AnimationCue;
+        public uint AnimationSequence { get; private set; }
+        public byte AnimationKind { get; private set; }
+        private void EmitActionAnimation(string clip, byte kind)
+        {
+            AnimationKind = kind;
+            AnimationSequence++;
+            AnimationCue?.Invoke(clip);
+        }
+        public IMonsterSimulationContext SimulationContext { get; set; }
+        public float MeleeImpactDelay { get; set; }
+        public bool SuppressAutomaticAggression { get; set; }
+        public bool UseAuthoredAnimations { get; set; }
+        private bool _simulationPaused;
+        private float _meleeWindup;
+        private Transform _pendingMeleeTarget;
+        public Transform CurrentTarget => _currentTarget;
+        public bool SimulationPaused
+        {
+            get => _simulationPaused;
+            set
+            {
+                _simulationPaused = value;
+                if (_agent != null && _agent.enabled && _agent.isOnNavMesh)
+                    _agent.isStopped = value;
+            }
+        }
+
+        public void CalmForSimulation()
+        {
+            if (!IsAuthoritativeServer) return;
+            InterruptBoundCustomerServer();
+            _currentTarget = null;
+            _pendingMeleeTarget = null;
+            _meleeWindup = 0f;
+            _hasPendingBlink = false;
+            _dropTelegraphTimer = 0f;
+            _isDirectlyProvoked = false;
+            SetBehaviorStateInternal(NpcBehaviorState.Routine);
+            if (_agent != null && _agent.enabled && _agent.isOnNavMesh) _agent.ResetPath();
+        }
+
         public ulong MonsterId { get; private set; }
         public uint Revision { get; private set; } = 1;
         public NpcSpecies Species => species;
@@ -185,6 +228,17 @@ namespace ScaryParty.Combat.Monsters
                 transform.position = _clientTargetPos;
                 transform.rotation = Quaternion.Euler(0f, _clientTargetYaw, 0f);
             }
+            if (!snapImmediately && _hasClientTarget && AnimationSequence != dto.AnimationSequence)
+            {
+                switch (dto.AnimationKind)
+                {
+                    case 1: AnimationCue?.Invoke("Attack"); break;
+                    case 2: AnimationCue?.Invoke("Land"); break;
+                    case 3: AnimationCue?.Invoke("BlinkIn"); break;
+                }
+            }
+            AnimationSequence = dto.AnimationSequence;
+            AnimationKind = dto.AnimationKind;
             _hasClientTarget = true;
             if (!IsAlive && _mainCollider != null && _mainCollider.enabled)
             {
@@ -253,14 +307,21 @@ namespace ScaryParty.Combat.Monsters
             Revision++;
         }
 
+        private float _nextSharedPainAt;
         private void TriggerDamageFlash()
         {
             _damageFlashTimer = 0.18f;
+            if (IsAlive && Time.unscaledTime >= _nextSharedPainAt)
+            {
+                _nextSharedPainAt = Time.unscaledTime + .18f;
+                ScaryParty.Audio.GameplaySoundLibrary.PlayPain(transform.position + Vector3.up);
+            }
+            AnimationCue?.Invoke("Hit");
         }
 
         private void UpdateVisualFeedback(float dt)
         {
-            if (_visualRoot != null && _visualRoot != transform)
+            if (!UseAuthoredAnimations && _visualRoot != null && _visualRoot != transform)
             {
                 float targetPitch = !IsAlive ? -90f : 0f;
                 Vector3 targetLocalPos = !IsAlive ? new Vector3(0f, 0.25f, 0f) : Vector3.zero;
@@ -339,7 +400,7 @@ namespace ScaryParty.Combat.Monsters
                 return;
             }
 
-            if (!IsAuthoritativeServer) return;
+            if (!IsAuthoritativeServer || _simulationPaused) return;
 
             if (!IsAlive)
             {
@@ -354,6 +415,17 @@ namespace ScaryParty.Combat.Monsters
                 return;
             }
 
+            if (_pendingMeleeTarget != null)
+            {
+                _meleeWindup -= dt;
+                if (_meleeWindup <= 0f)
+                {
+                    var victim = _pendingMeleeTarget;
+                    _pendingMeleeTarget = null;
+                    if (IsTargetAlive(victim) && Vector3.Distance(transform.position, victim.position) <= attackRange)
+                        ApplyMeleeHit(victim);
+                }
+            }
             DriveAnimatorLocomotion(_agent != null && _agent.enabled ? _agent.velocity.magnitude : 0f);
             if (_attackCooldownTimer > 0f) _attackCooldownTimer -= dt;
             if (_blinkTimer > 0f) _blinkTimer -= dt;
@@ -373,7 +445,7 @@ namespace ScaryParty.Combat.Monsters
                 if (_dropTelegraphTimer <= 0f)
                 {
                     Vector3 hint = _currentTarget != null ? _currentTarget.position - _currentTarget.forward * 2.5f : transform.position;
-                    TryDropFromRooftop(hint);
+                    if (TryDropFromRooftop(hint)) EmitActionAnimation("Land", 2);
                 }
                 return;
             }
@@ -551,6 +623,7 @@ namespace ScaryParty.Combat.Monsters
 
         private bool ShouldEnterHostileStateServer()
         {
+            if (SuppressAutomaticAggression) return false;
             if (species == NpcSpecies.Zombie || _isDirectlyProvoked) return true;
             var hostility = PizzeriaRoot.Instance != null ? PizzeriaRoot.Instance.SpeciesHostilityService : null;
             return hostility != null && hostility.GetHostility(species) >= 50;
@@ -610,6 +683,8 @@ namespace ScaryParty.Combat.Monsters
 
             if (CurrentHealth <= 0)
             {
+                _pendingMeleeTarget = null;
+                AnimationCue?.Invoke("Death");
                 SetBehaviorStateInternal(NpcBehaviorState.Dead);
                 if (_mainCollider != null) _mainCollider.enabled = false;
                 if (_agent != null && _agent.enabled)
@@ -665,6 +740,16 @@ namespace ScaryParty.Combat.Monsters
                 }
             }
 
+            if (species == NpcSpecies.Zombie && SimulationContext != null)
+            {
+                foreach (var civilian in SimulationContext.CivilianTargets)
+                {
+                    if (civilian == null || !civilian.gameObject.activeInHierarchy) continue;
+                    float dSq = (civilian.position - transform.position).sqrMagnitude;
+                    if (dSq < bestDistSq) { bestDistSq = dSq; bestTarget = civilian; }
+                }
+            }
+
             if (bestTarget == null)
             {
                 var employees = FindObjectsByType<EmployeeAgentController>(FindObjectsSortMode.None);
@@ -696,6 +781,7 @@ namespace ScaryParty.Combat.Monsters
 
         private void TickChase(float dt)
         {
+            if (_pendingMeleeTarget != null) return;
             if (!IsTargetAlive(_currentTarget))
             {
                 SetBehaviorStateInternal(NpcBehaviorState.Disengaging);
@@ -774,7 +860,13 @@ namespace ScaryParty.Combat.Monsters
             if (dist <= attackRange && _attackCooldownTimer <= 0f)
             {
                 _attackCooldownTimer = attackCooldown;
-                ApplyMeleeHit(_currentTarget);
+                EmitActionAnimation("Attack", 1);
+                if (MeleeImpactDelay > 0f)
+                {
+                    _pendingMeleeTarget = _currentTarget;
+                    _meleeWindup = MeleeImpactDelay;
+                }
+                else ApplyMeleeHit(_currentTarget);
             }
         }
 
@@ -856,6 +948,7 @@ namespace ScaryParty.Combat.Monsters
 
         private void ExecuteValidatedGhostBlink()
         {
+            EmitActionAnimation("BlinkIn", 3);
             if (_agent != null && _agent.enabled)
                 _agent.Warp(_pendingBlinkDest);
             else
@@ -885,6 +978,15 @@ namespace ScaryParty.Combat.Monsters
                     HitPoint = target.position,
                     HitNormal = (target.position - transform.position).normalized
                 });
+                if (SimulationContext != null) ScaryParty.Audio.GameplaySoundLibrary.PlayImpact(target.position + Vector3.up);
+                else if (PizzeriaCommandHandler.Instance != null && PizzeriaCommandHandler.Instance.IsSpawned)
+                    PizzeriaCommandHandler.Instance.PlayMonsterImpactClientRpc(target.position + Vector3.up);
+                return;
+            }
+
+            if (species == NpcSpecies.Zombie && SimulationContext != null && SimulationContext.TryConvertCivilian(target))
+            {
+                _currentTarget = null;
                 return;
             }
 

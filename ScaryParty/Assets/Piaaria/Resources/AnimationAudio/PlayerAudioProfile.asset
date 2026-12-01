@@ -47,6 +47,7 @@ MonoBehaviour:
     category: 0
     sounds:
     - {fileID: 8300000, guid: 86e3b718cbb06974393280300f73268b, type: 3}
+    - {fileID: 8300000, guid: 60beb5e4490c0764c9664b3e1392bc9e, type: 3}
     - {fileID: 8300000, guid: 460c3340b83062946b6aae303bdf2fbb, type: 3}
     volume: 0.0599
     volumeVariation: 0.0589

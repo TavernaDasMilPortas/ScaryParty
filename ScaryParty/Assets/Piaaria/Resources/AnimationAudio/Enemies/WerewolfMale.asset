@@ -1,0 +1,271 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b180a73269cb4eaf88e03852e7f6c0e1, type: 3}
+  m_Name: WerewolfMale
+  m_EditorClassIdentifier: 
+  playbackEnabled: 1
+  outputGroup: {fileID: -7358378131399025738, guid: 59683e1b93829c3419982632f6a25898, type: 2}
+  masterVolume: 1
+  spatialBlend: 1
+  maxDistance: 28
+  voices: 4
+  cues:
+  - id: e1010000000000000000000000000000
+    animation: {fileID: 2667949614841947897, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 1.3333334
+    authoredFrameRate: 24
+    phase: 0.24
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 260d6fbefbe86324fa05ec939318aa94, type: 3}
+    - {fileID: 8300000, guid: 4430d7a62fa4ec0459ad55f2fb773906, type: 3}
+    - {fileID: 8300000, guid: f3f7f4b1646043d4781a8954610844c6, type: 3}
+    volume: 0.23
+    volumeVariation: 0.025
+    pitch: 0.72
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e1020000000000000000000000000000
+    animation: {fileID: 2667949614841947897, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 1.3333334
+    authoredFrameRate: 24
+    phase: 0.74
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 86e3b718cbb06974393280300f73268b, type: 3}
+    - {fileID: 8300000, guid: 460c3340b83062946b6aae303bdf2fbb, type: 3}
+    - {fileID: 8300000, guid: 774ddae4a09a8cb44b23a8fbc27b0673, type: 3}
+    - {fileID: 8300000, guid: abf683304c096044eb9bc8fa49ad3144, type: 3}
+    - {fileID: 8300000, guid: 2f7ff48d4cefc4b49a077e75f418d8ec, type: 3}
+    volume: 0.23
+    volumeVariation: 0.025
+    pitch: 0.72
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e1030000000000000000000000000000
+    animation: {fileID: 5522812681064789136, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 1.3333334
+    authoredFrameRate: 24
+    phase: 0.24
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 260d6fbefbe86324fa05ec939318aa94, type: 3}
+    - {fileID: 8300000, guid: 4430d7a62fa4ec0459ad55f2fb773906, type: 3}
+    - {fileID: 8300000, guid: f3f7f4b1646043d4781a8954610844c6, type: 3}
+    volume: 0.23
+    volumeVariation: 0.025
+    pitch: 0.72
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e1040000000000000000000000000000
+    animation: {fileID: 5522812681064789136, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 1.3333334
+    authoredFrameRate: 24
+    phase: 0.74
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 86e3b718cbb06974393280300f73268b, type: 3}
+    - {fileID: 8300000, guid: 460c3340b83062946b6aae303bdf2fbb, type: 3}
+    - {fileID: 8300000, guid: 774ddae4a09a8cb44b23a8fbc27b0673, type: 3}
+    - {fileID: 8300000, guid: abf683304c096044eb9bc8fa49ad3144, type: 3}
+    - {fileID: 8300000, guid: 2f7ff48d4cefc4b49a077e75f418d8ec, type: 3}
+    volume: 0.23
+    volumeVariation: 0.025
+    pitch: 0.72
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e1050000000000000000000000000000
+    animation: {fileID: 6720303635017113406, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 0.75
+    authoredFrameRate: 24
+    phase: 0.3
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 5cdd4c795ca2583ab5daeb5c19e2a0b7, type: 3}
+    - {fileID: 8300000, guid: 8c0aa0f083995c6b8e823fb287101b72, type: 3}
+    - {fileID: 8300000, guid: 2f5a6ce7cc7c5fe2a937eaa30047bbc7, type: 3}
+    volume: 0.28
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 80
+  - id: e1060000000000000000000000000000
+    animation: {fileID: 6720303635017113406, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 0.75
+    authoredFrameRate: 24
+    phase: 0.44
+    enabled: 1
+    category: 3
+    sounds:
+    - {fileID: 8300000, guid: 5ed448d2c520538c93a4e332913d824c, type: 3}
+    - {fileID: 8300000, guid: d9d58b6a410453239f6ce267afab8c05, type: 3}
+    - {fileID: 8300000, guid: ea39be23a1365f92aca17376f129f394, type: 3}
+    - {fileID: 8300000, guid: dbe6ea2b23085c27ba07c76b8d650703, type: 3}
+    - {fileID: 8300000, guid: e358f4d103ee5375b42c50c4273cc3a5, type: 3}
+    - {fileID: 8300000, guid: c944a121d07b5d0d8b1ad39fda75901e, type: 3}
+    volume: 0.24
+    volumeVariation: 0.025
+    pitch: 0.83
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 95
+  - id: e1070000000000000000000000000000
+    animation: {fileID: -1304387373167265313, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 0.33333334
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 0
+    category: 3
+    sounds:
+    - {fileID: 8300000, guid: 0e884f73d6351d545b6c5e6fc1e8016d, type: 3}
+    volume: 0.16
+    volumeVariation: 0.025
+    pitch: 0.65
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 100
+  - id: e1080000000000000000000000000000
+    animation: {fileID: 4348485665485846014, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 1.1666666
+    authoredFrameRate: 24
+    phase: 0.35
+    enabled: 1
+    category: 3
+    sounds:
+    - {fileID: 8300000, guid: dac18ed8360d5b59ab6c2371ecb2169e, type: 3}
+    - {fileID: 8300000, guid: 6d88ac9decff560faebc3ac3fd3e57a0, type: 3}
+    - {fileID: 8300000, guid: 1ddbd4e79006520fab1745b88712a9f8, type: 3}
+    - {fileID: 8300000, guid: 96e222fcf08554bfb3d4aab50db67319, type: 3}
+    volume: 0.42
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 100
+  - id: e1090000000000000000000000000000
+    animation: {fileID: 7400000, guid: 27a660c24281a1f40b1b694b5cf47766, type: 2}
+    sourcePath: Assets/Piaaria/EnemyArena/Generated/Retargeted/WerewolfMale_SitDown.anim
+    authoredLength: 0.7916667
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: c19ef9fa9a2b43748b049d640c09ffd1, type: 3}
+    volume: 0.19
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e10a0000000000000000000000000000
+    animation: {fileID: 7400000, guid: f5a04948bbe34cb40b395c42baeaa1ea, type: 2}
+    sourcePath: Assets/Piaaria/EnemyArena/Generated/Retargeted/WerewolfMale_StandUp.anim
+    authoredLength: 0.7916667
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: c19ef9fa9a2b43748b049d640c09ffd1, type: 3}
+    volume: 0.17
+    volumeVariation: 0.025
+    pitch: 1.05
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e10b0000000000000000000000000000
+    animation: {fileID: -1497866033231296347, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 0.5416667
+    authoredFrameRate: 24
+    phase: 0.3
+    enabled: 1
+    category: 3
+    sounds:
+    - {fileID: 8300000, guid: 5ed448d2c520538c93a4e332913d824c, type: 3}
+    - {fileID: 8300000, guid: d9d58b6a410453239f6ce267afab8c05, type: 3}
+    - {fileID: 8300000, guid: ea39be23a1365f92aca17376f129f394, type: 3}
+    - {fileID: 8300000, guid: dbe6ea2b23085c27ba07c76b8d650703, type: 3}
+    - {fileID: 8300000, guid: e358f4d103ee5375b42c50c4273cc3a5, type: 3}
+    - {fileID: 8300000, guid: c944a121d07b5d0d8b1ad39fda75901e, type: 3}
+    volume: 0.32
+    volumeVariation: 0.025
+    pitch: 0.82
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 75
+  - id: e10c0000000000000000000000000000
+    animation: {fileID: -6893769234788341665, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 0.45833334
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 5cdd4c795ca2583ab5daeb5c19e2a0b7, type: 3}
+    - {fileID: 8300000, guid: 8c0aa0f083995c6b8e823fb287101b72, type: 3}
+    - {fileID: 8300000, guid: 2f5a6ce7cc7c5fe2a937eaa30047bbc7, type: 3}
+    volume: 0.4
+    volumeVariation: 0.025
+    pitch: 0.87
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 70
+  - id: approved-WerewolfMale-fall
+    animation: {fileID: 4348485665485846014, guid: 481df07bbd1f4b30870cb583318a21b0, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/WerewolfMale.fbx
+    authoredLength: 1.1666667
+    authoredFrameRate: 24
+    phase: 0.8
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 4acbce4d6a9f5c3f8ccc693b6bbbcf49, type: 3}
+    volume: 0.29
+    volumeVariation: 0
+    pitch: 0.76
+    pitchVariation: 0.04
+    probability: 1
+    minimumInterval: 0.08
+    priority: 100

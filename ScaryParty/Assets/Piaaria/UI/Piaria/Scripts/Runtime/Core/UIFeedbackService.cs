@@ -57,6 +57,15 @@ namespace ScaryParty.UI.Piaria.Core
                 if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
                 audioSource.spatialBlend = 0f;
 
+                var soundLibrary = ScaryParty.Audio.GameplaySoundLibrary.Instance;
+                if (soundLibrary != null)
+                {
+                    if (soundLibrary.click != null) clickClip = soundLibrary.click;
+                    if (soundLibrary.hover != null) hoverClip = soundLibrary.hover;
+                    if (successClip == null) successClip = soundLibrary.notification;
+                    if (errorClip == null) errorClip = soundLibrary.error;
+                }
+
                 if (clickClip == null)
                 {
                     var catalog = PiariaUIAssetCatalog.Instance;

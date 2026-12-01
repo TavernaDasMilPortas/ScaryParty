@@ -1,0 +1,177 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b180a73269cb4eaf88e03852e7f6c0e1, type: 3}
+  m_Name: Ghost
+  m_EditorClassIdentifier: 
+  playbackEnabled: 1
+  outputGroup: {fileID: -7358378131399025738, guid: 59683e1b93829c3419982632f6a25898, type: 2}
+  masterVolume: 1
+  spatialBlend: 1
+  maxDistance: 28
+  voices: 4
+  cues:
+  - id: e5010000000000000000000000000000
+    animation: {fileID: 2667949614841947897, guid: e05457c38f84408b8666ea680d9d6395, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/Ghost.fbx
+    authoredLength: 1.3333334
+    authoredFrameRate: 24
+    phase: 0.5
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: c19ef9fa9a2b43748b049d640c09ffd1, type: 3}
+    volume: 0.09
+    volumeVariation: 0.025
+    pitch: 0.65
+    pitchVariation: 0.05
+    probability: 0.5
+    minimumInterval: 0.08
+    priority: 170
+  - id: e5020000000000000000000000000000
+    animation: {fileID: 5522812681064789136, guid: e05457c38f84408b8666ea680d9d6395, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/Ghost.fbx
+    authoredLength: 1.3333334
+    authoredFrameRate: 24
+    phase: 0.5
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: ed89556fdd985f7c8cfdc82c1b4a28b5, type: 3}
+    volume: 0.08
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 0.25
+    minimumInterval: 4
+    priority: 160
+  - id: e5030000000000000000000000000000
+    animation: {fileID: 6720303635017113406, guid: e05457c38f84408b8666ea680d9d6395, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/Ghost.fbx
+    authoredLength: 0.75
+    authoredFrameRate: 24
+    phase: 0.3
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: c9862241bbb0517fae121ab0b91eda51, type: 3}
+    volume: 0.28
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 80
+  - id: e5040000000000000000000000000000
+    animation: {fileID: -1304387373167265313, guid: e05457c38f84408b8666ea680d9d6395, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/Ghost.fbx
+    authoredLength: 0.33333334
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 0
+    category: 3
+    sounds:
+    - {fileID: 8300000, guid: 0e884f73d6351d545b6c5e6fc1e8016d, type: 3}
+    volume: 0.16
+    volumeVariation: 0.025
+    pitch: 1.3
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 100
+  - id: e5050000000000000000000000000000
+    animation: {fileID: 4348485665485846014, guid: e05457c38f84408b8666ea680d9d6395, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/Ghost.fbx
+    authoredLength: 1.1666666
+    authoredFrameRate: 24
+    phase: 0.35
+    enabled: 1
+    category: 3
+    sounds:
+    - {fileID: 8300000, guid: dac18ed8360d5b59ab6c2371ecb2169e, type: 3}
+    - {fileID: 8300000, guid: 6d88ac9decff560faebc3ac3fd3e57a0, type: 3}
+    - {fileID: 8300000, guid: 1ddbd4e79006520fab1745b88712a9f8, type: 3}
+    - {fileID: 8300000, guid: 96e222fcf08554bfb3d4aab50db67319, type: 3}
+    volume: 0.42
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 100
+  - id: e5060000000000000000000000000000
+    animation: {fileID: 7400000, guid: 0e5aea724e8c6284d8f5b876e3167297, type: 2}
+    sourcePath: Assets/Piaaria/EnemyArena/Generated/Retargeted/Ghost_SitDown.anim
+    authoredLength: 0.7916667
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: c19ef9fa9a2b43748b049d640c09ffd1, type: 3}
+    volume: 0.19
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e5070000000000000000000000000000
+    animation: {fileID: 7400000, guid: 48fc08810094ee845bd588b6ced51bb1, type: 2}
+    sourcePath: Assets/Piaaria/EnemyArena/Generated/Retargeted/Ghost_StandUp.anim
+    authoredLength: 0.7916667
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: c19ef9fa9a2b43748b049d640c09ffd1, type: 3}
+    volume: 0.17
+    volumeVariation: 0.025
+    pitch: 1.05
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e5080000000000000000000000000000
+    animation: {fileID: 349843432767556928, guid: e05457c38f84408b8666ea680d9d6395, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/Ghost.fbx
+    authoredLength: 0.45833334
+    authoredFrameRate: 24
+    phase: 0.26
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 25a875a0e7d35dafa84ac554067b4eb7, type: 3}
+    volume: 0.42
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 75
+  - id: e5090000000000000000000000000000
+    animation: {fileID: -9152311150170401366, guid: e05457c38f84408b8666ea680d9d6395, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/Ghost.fbx
+    authoredLength: 0.33333334
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 3ff223d8c0a35eac8c7a64f047e6bf0a, type: 3}
+    volume: 0.38
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 75

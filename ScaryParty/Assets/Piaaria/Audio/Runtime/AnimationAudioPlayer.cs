@@ -25,6 +25,8 @@ namespace ScaryParty.Audio
         private float previousPhase;
         private bool armed;
         private bool hasGrounded, hasSpeed, hasSitting;
+        private bool _groundKnown, _wasGrounded;
+        private float _airSince;
         private static readonly int Grounded = Animator.StringToHash("Grounded");
         private static readonly int Speed = Animator.StringToHash("Speed");
         private static readonly int Sitting = Animator.StringToHash("IsSitting");
@@ -36,11 +38,22 @@ namespace ScaryParty.Audio
             if (profile == null) profile = Resources.Load<AnimationAudioProfile>(AnimationAudioProfile.PlayerResource);
         }
 
+        public void Configure(AnimationAudioProfile newProfile, Animator newAnimator)
+        {
+            StopVoices();
+            profile = newProfile;
+            fallbackAnimator = newAnimator;
+            animator = null;
+            lastPlayed.Clear();
+            ResetClock();
+        }
+
         private void LateUpdate()
         {
             if (profile == null || !profile.playbackEnabled || profile.cues == null || profile.cues.Count == 0 ||
                 (networkObject != null && (!networkObject.IsSpawned || NetworkManager.Singleton == null || !NetworkManager.Singleton.IsClient)))
             {
+                _groundKnown = false;
                 ResetClock();
                 StopVoices();
                 return;
@@ -65,14 +78,26 @@ namespace ScaryParty.Audio
                     if (p.nameHash == Sitting && p.type == AnimatorControllerParameterType.Bool) hasSitting = true;
                     if (p.nameHash == Speed && p.type == AnimatorControllerParameterType.Float) hasSpeed = true;
                 }
+                _groundKnown = false;
                 ResetClock();
             }
-            if (animator.layerCount == 0 || animator.IsInTransition(0))
-            { ResetClock(); return; }
-
-            var state = animator.GetCurrentAnimatorStateInfo(0);
+            // Only the human profile uses grounded transitions for landing audio.
+            if (hasGrounded && profile.name == "PlayerAudioProfile")
+            {
+                bool grounded = animator.GetBool(Grounded);
+                if (_groundKnown && !grounded && _wasGrounded) _airSince = Time.time;
+                if (_groundKnown && grounded && !_wasGrounded && Time.time - _airSince >= .15f && Time.time - _airSince < 8f)
+                    GameplaySoundLibrary.PlayLanding(transform.position);
+                if (!_groundKnown) _airSince = Time.time;
+                _groundKnown = true; _wasGrounded = grounded;
+            }
+            if (animator.layerCount == 0) { ResetClock(); return; }
+            // Follow the incoming clip during crossfade so short attacks and frame-zero cues are audible.
+            bool transitioning = animator.IsInTransition(0);
+            var state = transitioning ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
             clips.Clear();
-            animator.GetCurrentAnimatorClipInfo(0, clips);
+            if (transitioning) animator.GetNextAnimatorClipInfo(0, clips);
+            else animator.GetCurrentAnimatorClipInfo(0, clips);
             AnimationClip dominant = null;
             float weight = 0f, priorWeight = 0f;
             foreach (var info in clips)
@@ -84,20 +109,21 @@ namespace ScaryParty.Audio
             // Hysteresis near the Walk/Run boundary. Never fire both clips.
             if (armed && previousState == state.fullPathHash && priorWeight >= 0.4f && weight - priorWeight <= 0.15f)
             { dominant = previousClip; weight = priorWeight; }
-            if (dominant == null || weight < 0.4f) { ResetClock(); return; }
+            if (dominant == null || weight < (transitioning ? 0.01f : 0.4f)) { ResetClock(); return; }
             float phase = state.normalizedTime;
-            if (!armed || previousClip != dominant || previousState != state.fullPathHash)
-            {
-                previousClip = dominant; previousState = state.fullPathHash; previousPhase = phase; armed = true;
-                return;
-            }
             float before = previousPhase;
+            if (!armed || previousClip != dominant || previousState != state.fullPathHash || phase < previousPhase)
+            {
+                previousClip = dominant; previousState = state.fullPathHash; armed = true;
+                // Don't replay stale events when joining a clip halfway through.
+                before = phase >= 0f && phase <= .35f ? -.0001f : phase;
+            }
             previousPhase = phase;
             bool footstepsAllowed = (!hasGrounded || animator.GetBool(Grounded)) &&
                 (!hasSitting || !animator.GetBool(Sitting)) && (!hasSpeed || animator.GetFloat(Speed) > 0.1f);
             // The project's base locomotion tree uses aligned, looping clips with
             // timeScale=1. State normalizedTime is a phase approximation for blends.
-            // On state changes/transitions we intentionally skip rather than guess.
+            // Incoming-state cues are bounded to the first 35% to avoid stale events.
             int emitted = 0;
             foreach (var cue in profile.cues)
             {
@@ -178,6 +204,6 @@ namespace ScaryParty.Audio
             if (sources == null) return;
             foreach (var source in sources) if (source != null && source.isPlaying) source.Stop();
         }
-        private void OnDisable() { ResetClock(); StopVoices(); lastPlayed.Clear(); }
+        private void OnDisable() { _groundKnown = false; ResetClock(); StopVoices(); lastPlayed.Clear(); }
     }
 }
