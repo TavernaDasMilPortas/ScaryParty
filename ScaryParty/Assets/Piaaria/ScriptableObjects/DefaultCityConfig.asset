@@ -57,6 +57,8 @@ MonoBehaviour:
   maxActivePedestrians: 40
   pedestrianCrossingTime: 8
   pedestrianWaitTrafficLight: 1
+  enableTraffic: 1
+  enableUrbanEvents: 1
   maxTrafficVehicles: 10
   trafficBaseSpeed: 8
   trafficLightProbability: 0.5
