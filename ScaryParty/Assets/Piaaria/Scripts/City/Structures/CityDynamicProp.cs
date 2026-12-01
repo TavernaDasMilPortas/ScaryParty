@@ -17,7 +17,8 @@ namespace ScaryParty.City.Structures
         public void Initialize(bool remote)
         {
             client = remote; spawnPosition = targetPosition = transform.position; spawnRotation = targetRotation = transform.rotation;
-            body = GetComponent<Rigidbody>() ?? gameObject.AddComponent<Rigidbody>();
+            body = GetComponent<Rigidbody>();
+            if (body == null) body = gameObject.AddComponent<Rigidbody>();
             body.mass = Mathf.Max(.1f, mass); body.isKinematic = remote;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = remote ? CollisionDetectionMode.Discrete : CollisionDetectionMode.ContinuousDynamic;
