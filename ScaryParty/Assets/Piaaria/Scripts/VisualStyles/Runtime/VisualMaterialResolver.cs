@@ -226,7 +226,23 @@ namespace ScaryParty.VisualStyles
                     ? slotMeta.categoryId
                     : (identifier != null ? identifier.defaultCategoryId : categoryHint);
 
-                Material resolved = ResolveForSlot(baselineSlot, slotRole, slotCategory, contextKey, i, out _, out _, out _);
+                // A generic PlayerBody fallback must not replace all four materials on the
+                // canonical character rig when a remote client has no explicit slot metadata.
+                if (slotMeta == null && renderer is SkinnedMeshRenderer && current.Length == 4 &&
+                    slotCategory == VisualCategoryIds.Characters && slotRole == VisualSemanticRole.PlayerBody)
+                {
+                    switch (i)
+                    {
+                        case 0: slotRole = VisualSemanticRole.PlayerApron; break;
+                        case 1: slotRole = VisualSemanticRole.PlayerPupil; break;
+                        case 2: slotRole = VisualSemanticRole.PlayerEye; break;
+                    }
+                }
+
+                // The character_visual context describes the four-slot rig, not accessory meshes.
+                string slotContext = contextKey == "character_visual" &&
+                    (!(renderer is SkinnedMeshRenderer) || current.Length != 4) ? null : contextKey;
+                Material resolved = ResolveForSlot(baselineSlot, slotRole, slotCategory, slotContext, i, out _, out _, out _);
                 updated[i] = resolved != null ? resolved : baselineSlot;
                 if (!ReferenceEquals(updated[i], current[i]))
                 {
