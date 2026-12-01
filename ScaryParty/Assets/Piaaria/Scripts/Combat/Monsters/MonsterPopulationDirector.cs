@@ -418,7 +418,9 @@ namespace ScaryParty.Combat.Monsters
             capsule.height = colH;
             capsule.radius = colR;
 
-            BuildMonsterVisual(go, species, visualEntry, out var eyeRenderers);
+            var authored = BuildAuthoredVisual(go, species, dto.MonsterId, out var authoredAnimator);
+            Renderer[] eyeRenderers = System.Array.Empty<Renderer>();
+            if (authored == null) BuildMonsterVisual(go, species, visualEntry, out eyeRenderers);
 
             var ctrl = go.AddComponent<MonsterNpcController>();
             ctrl.ConfigureClientProxy(dto.MonsterId, species, eyeRenderers, dto);
@@ -610,6 +612,8 @@ namespace ScaryParty.Combat.Monsters
                     Species = (byte)m.Species,
                     BehaviorState = (byte)m.CurrentBehaviorState,
                     TelegraphKind = m.CurrentTelegraphKind,
+                    AnimationSequence = m.AnimationSequence,
+                    AnimationKind = m.AnimationKind,
                     CurrentHp = m.CurrentHealth,
                     MaxHp = m.MaxHealth,
                     PosX = m.transform.position.x,

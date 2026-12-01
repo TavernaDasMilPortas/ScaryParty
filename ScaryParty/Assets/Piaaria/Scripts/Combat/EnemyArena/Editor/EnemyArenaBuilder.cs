@@ -29,7 +29,7 @@ namespace ScaryParty.Combat.Monsters.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("Saia do Play antes de preparar a arena."); return; }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             EnsureFolder(Root + "/Generated");
-            // Model imports and generated assets are isolated; no campaign prefab/catalog is modified.
+            // The arena and campaign share the authored catalog.
             var entries = new List<EnemyArenaCatalog.Entry>();
             foreach (string id in Variants)
             {
@@ -38,7 +38,7 @@ namespace ScaryParty.Combat.Monsters.Editor
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (model == null) throw new InvalidOperationException("Modelo ausente: " + path);
                 var clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__")).ToArray();
-                foreach (string clip in Clips) if (!clips.Any(c => c.name == clip)) throw new InvalidOperationException($"{id}: clipe {clip} não importado. Reimporte a pasta Models e veja o Console.");
+                foreach (string clip in Clips) if (!clips.Any(c => c.name == clip) && LoadSharedCharacterClip(clip) == null) throw new InvalidOperationException($"{id}: clipe {clip} não importado. Reimporte a pasta Models e veja o Console.");
                 var controller = CreateController(id, clips);
                 var visual = BuildVisual(id, model, controller);
                 entries.Add(new EnemyArenaCatalog.Entry { id = id, model = visual, controller = controller, species = id.StartsWith("Werewolf") ? NpcSpecies.Werewolf : id.StartsWith("Vampire") ? NpcSpecies.Vampire : id.StartsWith("Zombie") ? NpcSpecies.Zombie : NpcSpecies.Ghost });
@@ -47,6 +47,9 @@ namespace ScaryParty.Combat.Monsters.Editor
             var catalog = AssetDatabase.LoadAssetAtPath<EnemyArenaCatalog>(catalogPath);
             if (catalog == null) { catalog = ScriptableObject.CreateInstance<EnemyArenaCatalog>(); AssetDatabase.CreateAsset(catalog, catalogPath); }
             catalog.entries = entries.ToArray(); EditorUtility.SetDirty(catalog);
+            var shared = EnemyArenaCatalog.LoadShared();
+            if (shared != null) { shared.entries = entries.ToArray(); EditorUtility.SetDirty(shared); }
+            EnemySeatRetargeter.Rebuild();
             var player = BuildPlayerPrefab();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var arena = new GameObject("Arena — controles no Inspector").AddComponent<EnemyArenaController>(); arena.catalog = catalog;

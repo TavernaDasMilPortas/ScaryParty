@@ -12,9 +12,11 @@ namespace ScaryParty.Combat.Monsters
         private Vector3 _lastPosition;
         private float _oneShotUntil;
         private float _speed;
+        private bool _wasSeated;
         private void Start()
         {
             _monster = GetComponent<MonsterNpcController>();
+            if (_monster == null) { enabled = false; return; }
             _monster.UseAuthoredAnimations = true;
             _monster.AnimationCue += Cue;
             _lastPosition = transform.position;
@@ -44,7 +46,7 @@ namespace ScaryParty.Combat.Monsters
         }
         private static float Duration(string clip)
         {
-            switch (clip) { case "Attack": return .75f; case "Hit": return .25f; case "BlinkIn": return .33f; case "Land": return .46f; default: return .5f; }
+            switch (clip) { case "Attack": return .75f; case "Hit": return .25f; case "BlinkIn": return .33f; case "Land": return .46f; case "SitDown": case "StandUp": return .79f; default: return .5f; }
         }
         private void Update()
         {
@@ -55,9 +57,18 @@ namespace ScaryParty.Combat.Monsters
             float measured = Time.deltaTime > .0001f && distance < 2f ? distance / Time.deltaTime : 0f;
             _speed = Mathf.Lerp(_speed, measured, Time.deltaTime * 12f);
             if (!_monster.IsAlive) { Play("Death"); return; }
-            if (_monster.SimulationPaused || Time.time < _oneShotUntil) return;
+            if (_monster.SimulationPaused) return;
             byte telegraph = _monster.CurrentTelegraphKind;
-            string clip = telegraph == 1 ? "RoofPrep" : telegraph == 2 ? "LungePrep" : telegraph == 3 ? "BlinkOut" :
+            bool seated = telegraph == 4;
+            if (seated != _wasSeated)
+            {
+                _wasSeated = seated;
+                var transition = seated ? "SitDown" : "StandUp";
+                Play(transition, true);
+                if (CurrentClip == transition) _oneShotUntil = Time.time + Duration(transition);
+            }
+            if (Time.time < _oneShotUntil) return;
+            string clip = seated ? "SitIdle" : telegraph == 1 ? "RoofPrep" : telegraph == 2 ? "LungePrep" : telegraph == 3 ? "BlinkOut" :
                 _monster.CurrentBehaviorState == NpcBehaviorState.Attacking ? "Lunge" :
                 _monster.CurrentBehaviorState == NpcBehaviorState.Recovering ? "Recover" :
                 _speed > 3f ? "Run" : _speed > .12f ? "Walk" : "Idle";

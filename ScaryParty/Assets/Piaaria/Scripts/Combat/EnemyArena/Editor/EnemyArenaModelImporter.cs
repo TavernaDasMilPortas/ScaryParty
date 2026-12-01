@@ -25,7 +25,7 @@ namespace ScaryParty.Combat.Monsters.Editor
                 string name = clip.takeName;
                 int pipe = name.LastIndexOf('|'); if (pipe >= 0) name = name.Substring(pipe + 1);
                 clip.name = name;
-                clip.loopTime = name == "Idle" || name == "Walk" || name == "Run";
+                clip.loopTime = name == "Idle" || name == "Walk" || name == "Run" || name == "SitIdle";
                 clip.loopPose = clip.loopTime;
                 clip.keepOriginalOrientation = true; clip.keepOriginalPositionXZ = true; clip.keepOriginalPositionY = true;
                 clip.lockRootRotation = true; clip.lockRootPositionXZ = true; clip.lockRootHeightY = true;

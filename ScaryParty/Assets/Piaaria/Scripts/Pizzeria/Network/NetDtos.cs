@@ -1190,6 +1190,8 @@ namespace ScaryParty.Pizzeria.Network
         public byte Species;
         public byte BehaviorState;
         public byte TelegraphKind; // 0=None, 1=RoofDrop, 2=WerewolfLunge, 3=GhostBlink, 4=SeatedCustomer
+        public uint AnimationSequence;
+        public byte AnimationKind;
         public int CurrentHp;
         public int MaxHp;
         public float PosX;
@@ -1205,6 +1207,8 @@ namespace ScaryParty.Pizzeria.Network
             serializer.SerializeValue(ref Species);
             serializer.SerializeValue(ref BehaviorState);
             serializer.SerializeValue(ref TelegraphKind);
+            serializer.SerializeValue(ref AnimationSequence);
+            serializer.SerializeValue(ref AnimationKind);
             serializer.SerializeValue(ref CurrentHp);
             serializer.SerializeValue(ref MaxHp);
             serializer.SerializeValue(ref PosX);
@@ -1220,6 +1224,8 @@ namespace ScaryParty.Pizzeria.Network
                Species == other.Species &&
                BehaviorState == other.BehaviorState &&
                TelegraphKind == other.TelegraphKind &&
+               AnimationSequence == other.AnimationSequence &&
+               AnimationKind == other.AnimationKind &&
                CurrentHp == other.CurrentHp &&
                MaxHp == other.MaxHp &&
                IsAlerted == other.IsAlerted &&

@@ -85,6 +85,14 @@ namespace ScaryParty.Combat.Monsters
 
         // Optional sandbox hooks. Campaign monsters keep their existing behavior when these are unset.
         public event System.Action<string> AnimationCue;
+        public uint AnimationSequence { get; private set; }
+        public byte AnimationKind { get; private set; }
+        private void EmitActionAnimation(string clip, byte kind)
+        {
+            AnimationKind = kind;
+            AnimationSequence++;
+            AnimationCue?.Invoke(clip);
+        }
         public IMonsterSimulationContext SimulationContext { get; set; }
         public float MeleeImpactDelay { get; set; }
         public bool SuppressAutomaticAggression { get; set; }
@@ -220,6 +228,17 @@ namespace ScaryParty.Combat.Monsters
                 transform.position = _clientTargetPos;
                 transform.rotation = Quaternion.Euler(0f, _clientTargetYaw, 0f);
             }
+            if (!snapImmediately && _hasClientTarget && AnimationSequence != dto.AnimationSequence)
+            {
+                switch (dto.AnimationKind)
+                {
+                    case 1: AnimationCue?.Invoke("Attack"); break;
+                    case 2: AnimationCue?.Invoke("Land"); break;
+                    case 3: AnimationCue?.Invoke("BlinkIn"); break;
+                }
+            }
+            AnimationSequence = dto.AnimationSequence;
+            AnimationKind = dto.AnimationKind;
             _hasClientTarget = true;
             if (!IsAlive && _mainCollider != null && _mainCollider.enabled)
             {
@@ -420,7 +439,7 @@ namespace ScaryParty.Combat.Monsters
                 if (_dropTelegraphTimer <= 0f)
                 {
                     Vector3 hint = _currentTarget != null ? _currentTarget.position - _currentTarget.forward * 2.5f : transform.position;
-                    if (TryDropFromRooftop(hint)) AnimationCue?.Invoke("Land");
+                    if (TryDropFromRooftop(hint)) EmitActionAnimation("Land", 2);
                 }
                 return;
             }
@@ -835,7 +854,7 @@ namespace ScaryParty.Combat.Monsters
             if (dist <= attackRange && _attackCooldownTimer <= 0f)
             {
                 _attackCooldownTimer = attackCooldown;
-                AnimationCue?.Invoke("Attack");
+                EmitActionAnimation("Attack", 1);
                 if (MeleeImpactDelay > 0f)
                 {
                     _pendingMeleeTarget = _currentTarget;
@@ -923,7 +942,7 @@ namespace ScaryParty.Combat.Monsters
 
         private void ExecuteValidatedGhostBlink()
         {
-            AnimationCue?.Invoke("BlinkIn");
+            EmitActionAnimation("BlinkIn", 3);
             if (_agent != null && _agent.enabled)
                 _agent.Warp(_pendingBlinkDest);
             else
