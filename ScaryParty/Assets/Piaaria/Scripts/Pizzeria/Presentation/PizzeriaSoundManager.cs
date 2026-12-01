@@ -137,7 +137,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 switch (eventId)
                 {
                     case GameFeelEventId.WeaponFire: authored = library.PickGunshot(); break;
-                    case GameFeelEventId.WeaponReload: authored = library.cloth; break;
+                    case GameFeelEventId.WeaponReload: if (library.HasApprovedReload) return null; authored = library.cloth; break;
                     case GameFeelEventId.UIHover: authored = library.hover; break;
                     case GameFeelEventId.UIClick: authored = library.click; break;
                     case GameFeelEventId.OrderPosted: authored = library.notification; break;
@@ -145,8 +145,9 @@ namespace ScaryParty.Pizzeria.Presentation
                     case GameFeelEventId.NpcOrderBad: authored = library.error; break;
                     case GameFeelEventId.NpcLeavingAngry: authored = library.angry; break;
                     case GameFeelEventId.PlaceToppings: authored = library.popAlt; break;
-                    case GameFeelEventId.PlayerLanded: authored = library.cloth; break;
-                    case GameFeelEventId.PlayerDamaged: authored = library.error; break;
+                    case GameFeelEventId.PlayerLanded: if (library.HasApprovedLanding) return null; authored = library.cloth; break;
+                    case GameFeelEventId.PlayerDamaged: if (library.HasApprovedPain) return null; authored = library.error; break;
+                    case GameFeelEventId.WeaponHit: authored = library.PickImpact(); break;
                     case GameFeelEventId.ItemPickedUp: authored = pickupSound != null ? null : library.pop; break;
                 }
                 if (authored != null) return authored;

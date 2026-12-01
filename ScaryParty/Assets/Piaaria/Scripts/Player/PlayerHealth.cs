@@ -28,6 +28,8 @@ namespace ScaryParty.Combat
         private bool _hasObservedInitial;
         private bool _disabledTpcByDeath;
         private bool _wasIncapacitatedSpeedOverride;
+        private bool _hasAudioSnapshot, _audioWasDead;
+        private int _audioHp;
 
         public const ulong NoSpectatorTarget = ulong.MaxValue;
 
@@ -134,7 +136,7 @@ namespace ScaryParty.Combat
         private void Update()
         {
             var netState = PizzeriaNetworkState.Instance;
-            if (netState == null) return;
+            if (netState == null) { _hasAudioSnapshot = false; return; }
 
             bool hasState = netState.TryGetPlayerCombatState(ClientId, out var dto);
             int hp = hasState ? dto.CurrentHp : maxHp;
@@ -142,6 +144,20 @@ namespace ScaryParty.Combat
             bool isDead = hasState && dto.IsDead;
             bool incap = hasState && dto.IsIncapacitated && !isDead;
             float rescue = hasState ? dto.RescueRemainingSeconds : 0f;
+
+            // Observe replicated combat state on every peer, not just the owner.
+            if (hasState && _netObj != null && _netObj.IsSpawned)
+            {
+                if (_hasAudioSnapshot)
+                {
+                    if (isDead && !_audioWasDead) ScaryParty.Audio.GameplaySoundLibrary.PlayDeath(transform.position + Vector3.up);
+                    else if (hp < _audioHp) ScaryParty.Audio.GameplaySoundLibrary.PlayPain(transform.position + Vector3.up);
+                }
+                _audioHp = hp;
+                _audioWasDead = isDead;
+                _hasAudioSnapshot = true;
+            }
+            else _hasAudioSnapshot = false;
 
             if (_netObj != null && _netObj.IsOwner)
             {

@@ -282,6 +282,7 @@ public class WeaponController : MonoBehaviour
     {
         _isReloading = true;
         _reloadRemaining = mode == WeaponMode.Shotgun ? 2.0f : 1.4f;
+        ScaryParty.Audio.GameplaySoundLibrary.PlayReload(transform.position + Vector3.up, mode == WeaponMode.Shotgun);
         StopAim();
         ScaryParty.Pizzeria.Presentation.Feedback.GameFeelPresenter.Instance?.TriggerSimple(
             ScaryParty.Pizzeria.Presentation.Feedback.GameFeelEventId.WeaponReload,

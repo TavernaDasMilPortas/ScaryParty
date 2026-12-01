@@ -3779,6 +3779,12 @@ namespace ScaryParty.Pizzeria.Network
         }
 
         [ClientRpc]
+        public void PlayMonsterImpactClientRpc(Vector3 position)
+        {
+            ScaryParty.Audio.GameplaySoundLibrary.PlayImpact(position);
+        }
+
+        [ClientRpc]
         public void BroadcastTransversalFeelClientRpc(ushort eventIdRaw, Vector3 worldPos, ulong entityId, float intensity, byte materialFamilyByte)
         {
             bool isLocal = NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClientId == entityId;

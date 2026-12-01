@@ -25,6 +25,8 @@ namespace ScaryParty.Audio
         private float previousPhase;
         private bool armed;
         private bool hasGrounded, hasSpeed, hasSitting;
+        private bool _groundKnown, _wasGrounded;
+        private float _airSince;
         private static readonly int Grounded = Animator.StringToHash("Grounded");
         private static readonly int Speed = Animator.StringToHash("Speed");
         private static readonly int Sitting = Animator.StringToHash("IsSitting");
@@ -75,7 +77,18 @@ namespace ScaryParty.Audio
                     if (p.nameHash == Sitting && p.type == AnimatorControllerParameterType.Bool) hasSitting = true;
                     if (p.nameHash == Speed && p.type == AnimatorControllerParameterType.Float) hasSpeed = true;
                 }
+                _groundKnown = false;
                 ResetClock();
+            }
+            // Only the human profile uses grounded transitions for landing audio.
+            if (hasGrounded && profile.name == "PlayerAudioProfile")
+            {
+                bool grounded = animator.GetBool(Grounded);
+                if (_groundKnown && !grounded && _wasGrounded) _airSince = Time.time;
+                if (_groundKnown && grounded && !_wasGrounded && Time.time - _airSince >= .15f && Time.time - _airSince < 8f)
+                    GameplaySoundLibrary.PlayLanding(transform.position);
+                if (!_groundKnown) _airSince = Time.time;
+                _groundKnown = true; _wasGrounded = grounded;
             }
             if (animator.layerCount == 0) { ResetClock(); return; }
             // Follow the incoming clip during crossfade so short attacks and frame-zero cues are audible.
@@ -190,6 +203,6 @@ namespace ScaryParty.Audio
             if (sources == null) return;
             foreach (var source in sources) if (source != null && source.isPlaying) source.Stop();
         }
-        private void OnDisable() { ResetClock(); StopVoices(); lastPlayed.Clear(); }
+        private void OnDisable() { _groundKnown = false; ResetClock(); StopVoices(); lastPlayed.Clear(); }
     }
 }

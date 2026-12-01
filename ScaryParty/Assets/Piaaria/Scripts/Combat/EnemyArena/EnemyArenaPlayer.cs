@@ -62,7 +62,7 @@ namespace ScaryParty.Combat.Monsters
             {
                 if (kb.digit1Key.wasPressedThisFrame) { _shotgun = false; _ammo = 12; }
                 if (kb.digit2Key.wasPressedThisFrame) { _shotgun = true; _ammo = 6; }
-                if (kb.rKey.wasPressedThisFrame) _ammo = _shotgun ? 6 : 12;
+                if (kb.rKey.wasPressedThisFrame) { _ammo = _shotgun ? 6 : 12; ScaryParty.Audio.GameplaySoundLibrary.PlayReload(transform.position + Vector3.up, _shotgun); }
             }
             if (IsAlive && mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked && Time.time >= _nextShot)
             {
@@ -122,8 +122,10 @@ namespace ScaryParty.Combat.Monsters
             var arena = EnemyArenaController.Instance;
             if (arena != null && !arena.enemyDamage) return;
             _feedback = $"Recebeu {evt.Amount} de dano";
-            if (arena != null && arena.invulnerable) return;
+            if (arena != null && arena.invulnerable) { ScaryParty.Audio.GameplaySoundLibrary.PlayPain(transform.position + Vector3.up); return; }
             CurrentHealth = Mathf.Max(0, CurrentHealth - Mathf.Max(0, evt.Amount));
+            if (IsAlive) ScaryParty.Audio.GameplaySoundLibrary.PlayPain(transform.position + Vector3.up);
+            else ScaryParty.Audio.GameplaySoundLibrary.PlayDeath(transform.position + Vector3.up);
             if (!IsAlive) { _movement.enabled = false; _feedback = "Nocauteado — use Restaurar jogador no Inspector"; SetCursor(false); }
         }
         public void Restore(Vector3 position)
