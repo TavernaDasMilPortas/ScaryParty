@@ -1330,6 +1330,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 // Mantém overlay 100% opaco até a apresentação (cutscene/briefing) concluir preload e liberar explicitamente
                 _waitingForPresentationHandoff = true;
                 HoldForPresentation(myTransitionId);
+                GameplayIntroCutsceneFlow.EnsureInstance();
                 Debug.Log($"[LoadingCoordinator] Gameplay pronto — aguardando ReleaseToCutscene (token={myTransitionId}).");
                 onReadyCallback?.Invoke();
 
