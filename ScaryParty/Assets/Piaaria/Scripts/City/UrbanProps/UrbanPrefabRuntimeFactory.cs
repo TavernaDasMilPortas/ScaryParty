@@ -332,6 +332,7 @@ namespace ScaryParty.City.UrbanProps
         {
             color = Color.white;
             if (mat == null) return false;
+            if (mat.HasProperty("_MainColor")) { color = mat.GetColor("_MainColor"); return true; }
             if (mat.HasProperty("_BaseColor")) { color = mat.GetColor("_BaseColor"); return true; }
             if (mat.HasProperty("_Color")) { color = mat.GetColor("_Color"); return true; }
             return false;
