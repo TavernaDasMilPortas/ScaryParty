@@ -117,6 +117,7 @@ namespace ScaryParty.Pizzeria.Presentation
         private readonly Dictionary<int, StationView> _stationCache = new Dictionary<int, StationView>();
         private readonly Dictionary<ulong, (Transform left, Transform right)> _playerHandCache = new Dictionary<ulong, (Transform left, Transform right)>();
 
+        private ItemPresentationCatalog _authoredCatalog;
         private float _cacheUpdateTimer = 0f;
         private const float CacheUpdateInterval = 2f;
 
@@ -133,6 +134,8 @@ namespace ScaryParty.Pizzeria.Presentation
 
         public void EnsureCatalog()
         {
+            if (_authoredCatalog == null)
+                _authoredCatalog = Resources.Load<ItemPresentationCatalog>("ItemPresentationCatalog") ?? catalog;
             var styledCatalog = ScaryParty.VisualStyles.VisualStyleManager.Active?.activeLibrary?.styledItemCatalogAsset as ItemPresentationCatalog;
             if (styledCatalog != null)
             {
@@ -140,6 +143,7 @@ namespace ScaryParty.Pizzeria.Presentation
                 return;
             }
 
+            if (_authoredCatalog != null) catalog = _authoredCatalog;
             if (catalog == null)
             {
                 catalog = Resources.Load<ItemPresentationCatalog>("ItemPresentationCatalog");
@@ -154,6 +158,7 @@ namespace ScaryParty.Pizzeria.Presentation
 
         public override void OnNetworkSpawn()
         {
+            EnsureCatalog();
             if (PizzeriaNetworkState.Instance != null)
             {
                 PizzeriaNetworkState.Instance.Items.OnListChanged += OnItemsChanged;
@@ -461,12 +466,24 @@ namespace ScaryParty.Pizzeria.Presentation
 
         private void UpdateOrSpawnVisual(NetItemDto item)
         {
-            if (catalog == null) EnsureCatalog();
+            EnsureCatalog();
 
             bool isBoxed = item.PackagingState == (byte)PackagingState.Boxed || item.Category == (byte)ItemCategory.Box;
             ItemPresentationProfile profile = catalog != null
                 ? catalog.FindProfile((ItemCategory)item.Category, item.DefinitionId, false, isBoxed)
                 : null;
+
+            var category = (ItemCategory)item.Category;
+            bool isIngredient = !isBoxed && (category == ItemCategory.Dough || category == ItemCategory.Sauce ||
+                category == ItemCategory.Cheese || category == ItemCategory.Topping || category == ItemCategory.Ingredient);
+            // Styled catalogs may be generated before an artist replaces a placeholder.
+            // Keep the authored geometry/poses; the runtime style resolver handles materials.
+            if (isIngredient && _authoredCatalog != null)
+            {
+                var authored = _authoredCatalog.FindProfile(category, item.DefinitionId, false, false);
+                if (authored != null && authored.visualPrefab != null && authored.definitionId == item.DefinitionId)
+                    profile = authored;
+            }
 
             if (!_visualWrappers.TryGetValue(item.ItemId, out var wrapper) || wrapper == null)
             {
@@ -487,7 +504,8 @@ namespace ScaryParty.Pizzeria.Presentation
             else if (wrapper.CurrentProfile != profile ||
                      wrapper.DefinitionId != item.DefinitionId ||
                      wrapper.Category != item.Category ||
-                     wrapper.PrepStage != item.PrepStage)
+                     wrapper.PrepStage != item.PrepStage ||
+                     (isIngredient && wrapper.IsFallbackPrimitive && FindConfiguredIngredientDef(item.DefinitionId)?.placeholderPrefab != null))
             {
                 // Re-bind quando perfil, definição (ex: ingrediente cru -> preparado) ou categoria muda
                 if (wrapper.VisualInstance != null) Destroy(wrapper.VisualInstance);
@@ -1078,6 +1096,12 @@ namespace ScaryParty.Pizzeria.Presentation
             if (_cacheUpdateTimer <= 0f)
             {
                 UpdateCaches();
+                // Reconcile once catalogs/root become available after the initial NGO snapshot.
+                if (IsSpawned)
+                {
+                    foreach (var item in PizzeriaNetworkState.Instance.Items)
+                        if (!_inTransitItems.Contains(item.ItemId)) UpdateOrSpawnVisual(item);
+                }
                 _cacheUpdateTimer = CacheUpdateInterval;
             }
         }
