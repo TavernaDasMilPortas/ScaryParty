@@ -77,6 +77,7 @@ namespace ScaryParty.City.UrbanProps
                 }
             }
 
+            if (config.structureCatalog != null) h = UrbanDeterminism.HashUInt32(h, ScaryParty.City.Structures.CityStructureSignature.Compute(config.structureCatalog));
             return h;
         }
 

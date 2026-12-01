@@ -5,6 +5,15 @@ Para alterações rotineiras de código, consulte o histórico do Git (`git log`
 
 ---
 
+## [2026-11-30] — Presets de estruturas e showcase por seed (aguarda validação Unity)
+
+- Adicionados `City/Structures`, `City/Showcase`, authoring em `City/Editor/Structures` e aba Estruturas em `ModularCityPreviewWindow`. Peças compartilham normalização/pivô, seleção de meshes, materiais e colisores/anchors lógicos; presets indisponíveis ficam fora da geração.
+- Integração opt-in em BlockFiller/CityConfig/manifesto; física móvel limitada com proxy NetworkObject/NetworkTransform registrado pelo setup; bake ignora somente as instâncias móveis habilitadas.
+- CityGenerator oferece criação de cena dedicada: preparo oculto, revelação em oito etapas, repetição/troca de seed, limpeza e ponte opcional para Recorder.
+- Incluídos testes NUnit não executados e [guia/checklist](CityStructuresShowcase.md). Checagem sintática/diff/metas executada; Unity, renderização, física, multiplayer e Recorder pendentes de validação manual.
+
+---
+
 ## [2026-11-28] — Expansão Procedural da Cidade (Quadras, Praças e Mobiliário Urbano)
 - **Escopo:** `Assets/Piaaria/Scripts/City/{SpecialLots,UrbanProps,Editor}`, `CityGenerator.cs`, `CityConfig.cs`, `IntersectionBuilder.cs`, `TrafficLight.cs`, `MinimapPresenter.cs`, `MinimapRouteManager.cs`, `TrailerStudio/`, `ScaryPartyStudioWindow.cs`, `ModularCityPreviewWindow.Urban.cs`, `Art/City/Urban/`, `ScriptableObjects/City/Urban/` e `Assets/Piaaria/Scripts/City/Editor/Tests/`.
 - **Resumo:**

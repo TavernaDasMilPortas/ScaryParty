@@ -6,7 +6,7 @@ using System.Collections.Generic;
 /// <summary>
 /// Main orchestrator for procedural city generation.
 /// </summary>
-public class CityGenerator : NetworkBehaviour
+public partial class CityGenerator : NetworkBehaviour
 {
     [Header("Configuration")]
     public CityConfig config;
@@ -35,6 +35,25 @@ public class CityGenerator : NetworkBehaviour
     }
 
     public int CurrentSeed { get; private set; }
+    [NonSerialized] public bool ShowcaseMode;
+    public Transform GeneratedRoot => _cityRoot != null ? _cityRoot.transform : null;
+    public bool NavigationReady => _navWorldManager != null && _navWorldManager.IsReady;
+    private GameObject _showcasePizzeria;
+    public List<ScaryParty.City.Showcase.CityRevealGroup> GetRevealGroups()
+    {
+        var groups = new List<ScaryParty.City.Showcase.CityRevealGroup>();
+        void Add(GameObject root, int stage, string id) { if (root != null) groups.Add(new ScaryParty.City.Showcase.CityRevealGroup(root, stage, id)); }
+        Add(_streetsRoot, 1, "roads"); Add(_intersectionsRoot, 1, "junctions");
+        Add(_markingsRoot, 2, "markings"); Add(_crosswalksRoot, 2, "crosswalks");
+        Add(_showcasePizzeria, 3, "pizzeria");
+        if (_blocksRoot != null) foreach (Transform block in _blocksRoot.transform)
+            foreach (Transform child in block) if (child.gameObject != _showcasePizzeria) Add(child.gameObject, 4, child.name);
+        Add(_blocksRoot, 4, "remaining-buildings");
+        if (_specialLotsRoot != null) foreach (Transform lot in _specialLotsRoot.transform) Add(lot.gameObject, 4, lot.name);
+        if (_urbanPropsRoot != null) foreach (Transform prop in _urbanPropsRoot.transform) Add(prop.gameObject, 5, prop.name);
+        Add(_deliveryPointsRoot, 6, "deliveries");
+        return groups;
+    }
 
     /// <summary>
     /// Seed persistida via rede. Qualquer cliente que entrar na sessÃ£o (inclusive late-joiners)
@@ -243,6 +262,7 @@ public class CityGenerator : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        ResetStructurePhysics();
         _blockedEdges.OnListChanged -= OnBlockedEdgesChanged;
         _closureRevision.OnValueChanged -= OnClosureRevisionChanged;
         _awaitingSnapshot = true;
@@ -418,6 +438,7 @@ public class CityGenerator : NetworkBehaviour
 
     private void ClearLocalCity()
     {
+        ResetStructurePhysics();
         _awaitingSnapshot = true;
         _snapshotEdges = null;
         _appliedClosureRevision = -1;
@@ -453,8 +474,13 @@ public class CityGenerator : NetworkBehaviour
             }
         }
 
+        if (ShowcaseMode && CityData != null)
+        {
+            if (Application.isPlaying) Destroy(CityData); else DestroyImmediate(CityData);
+        }
         CityData = null;
         CurrentSeed = 0;
+        _showcasePizzeria = null;
         _lastSpecialLotReport = null;
         _lastStreetNames = null;
         _lastUrbanPropReport = null;
@@ -523,6 +549,10 @@ public class CityGenerator : NetworkBehaviour
 
     private void GenerateLocally(int seed)
     {
+        if (Application.isPlaying && !ScaryParty.VisualStyles.VisualStyleManager.HasActiveStyle)
+        {
+            ScaryParty.VisualStyles.VisualStyleGameplayBootstrap.EvaluateActiveScene();
+        }
         if (CityData != null) ClearLocalCity();
         _awaitingSnapshot = IsSpawned && !IsServer;
         _snapshotEdges = null;
@@ -537,7 +567,7 @@ public class CityGenerator : NetworkBehaviour
         CityData.Initialize(config.gridWidth, config.gridHeight, config.maxStreetBranchLength, config.maxStreetBranchLength, config.streetWidth);
 
 #if UNITY_EDITOR
-        if (!Application.isPlaying)
+        if (!Application.isPlaying && !ShowcaseMode)
         {
             if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Piaaria/ScriptableObjects"))
                 UnityEditor.AssetDatabase.CreateFolder("Assets/Piaaria", "ScriptableObjects");
@@ -619,10 +649,21 @@ public class CityGenerator : NetworkBehaviour
             _lastStreetNames = ScaryParty.City.UrbanProps.StreetNameRegistry.Build(graph, config.urbanPropProfile, seed);
             var occupancy = new ScaryParty.City.UrbanProps.UrbanOccupancyMap(4.0f);
             occupancy.PopulateFromCity(CityData, config, placementResult, allBuildings, points);
+            ScaryParty.City.Structures.CityPropPlacement.RegisterStructures(_blocksRoot.transform, occupancy);
             _lastUrbanPropPlan = ScaryParty.City.UrbanProps.UrbanPropPlacementSolver.Solve(
                 CityData, config, allBuildings, points, _lastStreetNames, occupancy, seed);
             _lastUrbanPropReport = _lastUrbanPropPlan.Report;
             ScaryParty.City.UrbanProps.UrbanPropGenerator.Generate(_lastUrbanPropPlan, config, _urbanPropsRoot.transform);
+        }
+
+        if (config.structureCatalog != null && _urbanPropsRoot != null)
+        {
+            var expansionOccupancy = new ScaryParty.City.UrbanProps.UrbanOccupancyMap(4f);
+            expansionOccupancy.PopulateFromCity(CityData, config, placementResult, allBuildings, points);
+            ScaryParty.City.Structures.CityPropPlacement.RegisterStructures(_blocksRoot.transform, expansionOccupancy);
+            if (_lastUrbanPropPlan != null) foreach (var existing in _lastUrbanPropPlan.Props)
+                expansionOccupancy.RegisterOBB(existing.instanceId, ScaryParty.City.UrbanProps.UrbanRegionTag.PlacedProp, existing.supportOBB);
+            ScaryParty.City.Structures.CityPropPlacement.Generate(this, expansionOccupancy, _urbanPropsRoot.transform);
         }
 
         _pathfinder.Initialize(graph);
@@ -635,6 +676,7 @@ public class CityGenerator : NetworkBehaviour
         _navWorldManager = _cityRoot.GetComponent<ScaryParty.Navigation.Core.NavigationWorldManager>() ?? _cityRoot.AddComponent<ScaryParty.Navigation.Core.NavigationWorldManager>();
         _navWorldManager.OnNavigationReady -= HandleCityNavMeshReadyForSpawns;
         _navWorldManager.OnNavigationReady += HandleCityNavMeshReadyForSpawns;
+        PrepareStructurePhysics();
         _navWorldManager.BuildCityNavMesh(CityData.pizzariaPosition, pizzeriaPrefab != null);
 
         MinimapRouteManager routeManager = FindObjectOfType<MinimapRouteManager>();
@@ -647,7 +689,7 @@ public class CityGenerator : NetworkBehaviour
         }
         _enemySpawnGen.GenerateSpawnPoints(CityData, config, rng);
 
-        if (Application.isPlaying) InitializeRuntimeSystems(seed, graph);
+        if (Application.isPlaying && !ShowcaseMode) InitializeRuntimeSystems(seed, graph);
 
 #if UNITY_EDITOR
         if (!Application.isPlaying && CityData != null)
@@ -660,7 +702,7 @@ public class CityGenerator : NetworkBehaviour
         if (_navWorldManager.IsReady)
         {
             ValidateUrbanNavigationAfterBake();
-            TeleportPlayersToSpawn();
+            if (!ShowcaseMode) TeleportPlayersToSpawn();
         }
         LastManifest = ScaryParty.City.UrbanProps.CityGenerationManifest.Build(this);
         OnCityGenerated?.Invoke();
@@ -669,6 +711,7 @@ public class CityGenerator : NetworkBehaviour
 
     private void HandleCityNavMeshReadyForSpawns()
     {
+        if (ShowcaseMode) return;
         if (_navWorldManager != null)
         {
             _navWorldManager.OnNavigationReady -= HandleCityNavMeshReadyForSpawns;
@@ -935,6 +978,7 @@ public class CityGenerator : NetworkBehaviour
 
             if (pObj != null)
             {
+                _showcasePizzeria = pObj;
                 var pRoot = pObj.GetComponent<ScaryParty.Pizzeria.Composition.PizzeriaRoot>();
                 for (int i = 0; i < 4; i++)
                 {
@@ -980,6 +1024,7 @@ public class CityGenerator : NetworkBehaviour
         CityData.pizzariaRotation = pizzariaRot;
 
         GameObject pizzariaBuilding = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        _showcasePizzeria = pizzariaBuilding;
         pizzariaBuilding.name = "The_Pizzaria_Building";
         pizzariaBuilding.transform.position = pizzariaPos;
         pizzariaBuilding.transform.rotation = pizzariaRot;
@@ -1178,6 +1223,7 @@ public class CityGenerator : NetworkBehaviour
 
             if (pObj != null)
             {
+                _showcasePizzeria = pObj;
                 var pRoot = pObj.GetComponent<ScaryParty.Pizzeria.Composition.PizzeriaRoot>();
                 for (int i = 0; i < 4; i++)
                 {
@@ -1216,6 +1262,7 @@ public class CityGenerator : NetworkBehaviour
         CityData.pizzariaPosition = pizzariaPos;
 
         GameObject pizzariaBuilding = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        _showcasePizzeria = pizzariaBuilding;
         pizzariaBuilding.name = "The_Pizzaria_Building";
         pizzariaBuilding.transform.position = pizzariaPos;
         pizzariaBuilding.transform.rotation = pizzariaRot;
@@ -1388,12 +1435,13 @@ public class CityGenerator : NetworkBehaviour
 
         if (pizzeriaPrefab != null)
         {
-            ScaryParty.Pizzeria.Integration.CityPizzeriaPlacementAdapter.SpawnPizzeria(
+            _showcasePizzeria = ScaryParty.Pizzeria.Integration.CityPizzeriaPlacementAdapter.SpawnPizzeria(
                 pizzeriaPrefab, pos, Quaternion.identity, blocksRoot, CityData, config.sidewalkHeight);
             return;
         }
 
         GameObject pizzariaBuilding = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        _showcasePizzeria = pizzariaBuilding;
         pizzariaBuilding.name = "The_Pizzaria_Building";
         pizzariaBuilding.transform.position = pos + new Vector3(0, 3f, 0);
         pizzariaBuilding.transform.localScale = new Vector3(15f, 6f, 15f);

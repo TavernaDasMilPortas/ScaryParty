@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: feac8bcb4368c4f4aa9d4af8784768cc, type: 3}
   m_Name: DefaultCityConfig
   m_EditorClassIdentifier: Assembly-CSharp::CityConfig
+  structureCatalog: {fileID: 11400000, guid: cd95ec886c32424489e82def2b1b57ba, type: 2}
   gerarEmTempoReal: 1
   generateBorderWalls: 1
   generateSolidCore: 0
@@ -21,8 +22,8 @@ MonoBehaviour:
   gridHeight: 3
   minStreetBranchLength: 30
   maxStreetBranchLength: 80
-  streetWidth: 6
-  sidewalkWidth: 3
+  streetWidth: 7
+  sidewalkWidth: 5
   sidewalkHeight: 0.5
   buildingGenerationMode: 1
   modularCatalog: {fileID: 11400000, guid: f9d163b1b949dc740a3e48fe85fe7ce1, type: 2}

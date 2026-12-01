@@ -652,6 +652,212 @@ namespace ScaryParty.City.Editor.Modular
             GUI.Label(orientRect, " 🧭 Eixo de Fachada padrão: +Z (Para fora)", EditorStyles.miniLabel);
         }
 
+        private bool _showKitReferenceBox = true;
+        private float _kitFbxScaleFactor = 1f;
+        private UnityEngine.Object _kitFbxScaleTarget;
+
+        [TabGroup("Tabs", "Ajuste de Volume (Kit)")]
+        [OnInspectorGUI]
+        private void DrawKitVolumeComparisonTab()
+        {
+            if (catalog == null) LoadOrCreateCatalog();
+            if (catalog == null)
+            {
+                EditorGUILayout.HelpBox("Catálogo modular não encontrado.", MessageType.Warning);
+                return;
+            }
+
+            EditorGUILayout.HelpBox("Compare o modelo rotacionado com o volume de referência do módulo (dourado = volume alvo, ciano = bounds atuais do modelo).", MessageType.Info);
+
+            EditorGUI.BeginChangeCheck();
+            var nextModule = (CityModuleId)EditorGUILayout.EnumPopup("Módulo", selectedModule);
+            if (EditorGUI.EndChangeCheck() && nextModule != selectedModule)
+            {
+                selectedModule = nextModule;
+                OnModuleSelectionChanged();
+                _kitFbxScaleTarget = null;
+            }
+
+            var def = catalog.GetDefinition(selectedModule);
+            if (def == null)
+            {
+                EditorGUILayout.HelpBox($"Módulo {selectedModule} não encontrado no catálogo.", MessageType.Warning);
+                return;
+            }
+
+            EditorGUILayout.LabelField($"Nome: {def.displayName} | Alvo: {def.width:F2}m (L) × {def.height:F2}m (A) × {def.depth:F2}m (P)", EditorStyles.boldLabel);
+
+            EditorGUI.BeginChangeCheck();
+            var nextPrefab = (GameObject)EditorGUILayout.ObjectField("Modelo (FBX / Prefab)", def.prefab, typeof(GameObject), false);
+            if (EditorGUI.EndChangeCheck() && nextPrefab != def.prefab)
+            {
+                Undo.RecordObject(catalog, "Trocar modelo do módulo");
+                def.prefab = nextPrefab;
+                EditorUtility.SetDirty(catalog);
+                AssetDatabase.SaveAssets();
+                _kitFbxScaleTarget = null;
+                RebuildPreviewObject();
+            }
+
+            if (def.prefab == null)
+            {
+                EditorGUILayout.HelpBox("Atribua um FBX ou Prefab ao módulo para comparar o volume.", MessageType.Warning);
+                return;
+            }
+
+            // Garante que o preview esteja em Peça Individual para medir os bounds reais do módulo
+            if (previewMode != PreviewDisplayMode.SingleModuleOnly)
+            {
+                previewMode = PreviewDisplayMode.SingleModuleOnly;
+                RebuildPreviewObject();
+            }
+
+            Vector3 targetSize = new Vector3(Mathf.Max(0.01f, def.width), Mathf.Max(0.01f, def.height), Mathf.Max(0.01f, def.depth));
+            Vector3 targetCenter = new Vector3(0f, targetSize.y * 0.5f, 0f);
+            bool hasBounds = TryComputeKitPreviewBounds(out Bounds modelBounds);
+
+            if (hasBounds)
+            {
+                bool fits = modelBounds.size.x <= targetSize.x + 0.02f &&
+                            modelBounds.size.y <= targetSize.y + 0.02f &&
+                            modelBounds.size.z <= targetSize.z + 0.02f;
+                EditorGUILayout.HelpBox(
+                    $"Modelo atual (rotacionado): {modelBounds.size.x:F2} × {modelBounds.size.y:F2} × {modelBounds.size.z:F2} m  |  " +
+                    (fits ? "Cabe no volume alvo." : "Ultrapassa o volume alvo (use Auto-Escalar ou Scale Factor)."),
+                    fits ? MessageType.Info : MessageType.Warning);
+            }
+
+            // Controles de Rotação Rápida
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Girar X 90°")) { moduleVisualRotationOffset.x = Mathf.Repeat(moduleVisualRotationOffset.x + 90f, 360f); UpdatePreviewOffsets(); }
+            if (GUILayout.Button("Girar Y 90°")) { moduleVisualRotationOffset.y = Mathf.Repeat(moduleVisualRotationOffset.y + 90f, 360f); UpdatePreviewOffsets(); }
+            if (GUILayout.Button("Girar Z 90°")) { moduleVisualRotationOffset.z = Mathf.Repeat(moduleVisualRotationOffset.z + 90f, 360f); UpdatePreviewOffsets(); }
+            if (GUILayout.Button("Centralizar no Volume") && hasBounds)
+            {
+                moduleVisualPositionOffset += (targetCenter - modelBounds.center);
+                UpdatePreviewOffsets();
+            }
+            EditorGUILayout.EndHorizontal();
+
+            // Controles de Escala do FBX (ModelImporter)
+            string assetPath = AssetDatabase.GetAssetPath(def.prefab);
+            var importer = !string.IsNullOrEmpty(assetPath) ? AssetImporter.GetAtPath(assetPath) as ModelImporter : null;
+            if (importer != null)
+            {
+                if (_kitFbxScaleTarget != def.prefab)
+                {
+                    _kitFbxScaleTarget = def.prefab;
+                    _kitFbxScaleFactor = importer.globalScale;
+                }
+
+                EditorGUILayout.BeginHorizontal();
+                _kitFbxScaleFactor = Mathf.Max(0.0001f, EditorGUILayout.FloatField("Scale Factor (FBX)", _kitFbxScaleFactor));
+                if (GUILayout.Button("Aplicar Escala", GUILayout.Width(110)))
+                {
+                    importer.globalScale = _kitFbxScaleFactor;
+                    importer.SaveAndReimport();
+                    RebuildPreviewObject();
+                }
+                if (GUILayout.Button("Auto-Escalar para Caber", GUILayout.Width(160)) && hasBounds)
+                {
+                    float rx = modelBounds.size.x > 0.0001f ? targetSize.x / modelBounds.size.x : 1f;
+                    float ry = modelBounds.size.y > 0.0001f ? targetSize.y / modelBounds.size.y : 1f;
+                    float rz = modelBounds.size.z > 0.0001f ? targetSize.z / modelBounds.size.z : 1f;
+                    float factor = Mathf.Min(rx, Mathf.Min(ry, rz));
+                    _kitFbxScaleFactor = Mathf.Max(0.0001f, importer.globalScale * factor);
+                    importer.globalScale = _kitFbxScaleFactor;
+                    importer.SaveAndReimport();
+                    RebuildPreviewObject();
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+
+            EditorGUI.BeginChangeCheck();
+            Vector3 nextPos = EditorGUILayout.Vector3Field("Offset de Posição Visual", moduleVisualPositionOffset);
+            Vector3 nextRot = EditorGUILayout.Vector3Field("Offset de Rotação Visual", moduleVisualRotationOffset);
+            if (EditorGUI.EndChangeCheck())
+            {
+                moduleVisualPositionOffset = nextPos;
+                moduleVisualRotationOffset = nextRot;
+                UpdatePreviewOffsets();
+            }
+
+            EditorGUILayout.BeginHorizontal();
+            _showKitReferenceBox = EditorGUILayout.ToggleLeft("Mostrar caixas de volume (Dourado = Alvo, Ciano = Modelo)", _showKitReferenceBox);
+            if (GUILayout.Button("Salvar Offsets no Catálogo", GUILayout.Width(190)))
+            {
+                SaveModuleOffset();
+            }
+            EditorGUILayout.EndHorizontal();
+
+            Rect rect = GUILayoutUtility.GetRect(320, 360, GUILayout.ExpandWidth(true));
+            if (Event.current.type == EventType.Repaint)
+            {
+                RenderPreviewViewport(rect);
+                if (_showKitReferenceBox && _previewUtility != null && _previewUtility.camera != null)
+                {
+                    DrawKitVolumeBoxes(rect, _previewUtility.camera, targetCenter, targetSize, hasBounds ? modelBounds : (Bounds?)null);
+                }
+            }
+            HandleViewportInput(rect);
+        }
+
+        private bool TryComputeKitPreviewBounds(out Bounds bounds)
+        {
+            bounds = default;
+            if (_modulePreviewInstance == null) return false;
+            var renderers = _modulePreviewInstance.GetComponentsInChildren<Renderer>(true);
+            bool found = false;
+            foreach (var r in renderers)
+            {
+                if (r == null) continue;
+                if (!found) { bounds = r.bounds; found = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            return found;
+        }
+
+        private static void DrawKitVolumeBoxes(Rect rect, Camera cam, Vector3 targetCenter, Vector3 targetSize, Bounds? modelBounds)
+        {
+            Vector3 Project(Vector3 world)
+            {
+                var p = cam.WorldToViewportPoint(world);
+                return new Vector3(rect.x + p.x * rect.width, rect.yMax - p.y * rect.height, p.z);
+            }
+            void DrawBox(Vector3 center, Vector3 size, Color color)
+            {
+                var corners = new Vector3[8];
+                for (int i = 0; i < 8; i++)
+                    corners[i] = center + Vector3.Scale(size * 0.5f, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                Handles.color = color;
+                for (int i = 0; i < 8; i++)
+                {
+                    for (int axis = 0; axis < 3; axis++)
+                    {
+                        if ((i & (1 << axis)) != 0) continue;
+                        var pa = Project(corners[i]);
+                        var pb = Project(corners[i | (1 << axis)]);
+                        if (pa.z <= 0 || pb.z <= 0 || !rect.Contains(new Vector2(pa.x, pa.y)) || !rect.Contains(new Vector2(pb.x, pb.y))) continue;
+                        Handles.DrawAAPolyLine(2f, new Vector3(pa.x, pa.y), new Vector3(pb.x, pb.y));
+                    }
+                }
+            }
+
+            Handles.BeginGUI();
+            Color old = Handles.color;
+            try
+            {
+                DrawBox(targetCenter, targetSize, new Color(1f, 0.72f, 0.15f));
+                if (modelBounds.HasValue)
+                    DrawBox(modelBounds.Value.center, modelBounds.Value.size, Color.cyan);
+            }
+            finally
+            {
+                Handles.color = old;
+                Handles.EndGUI();
+            }
+        }
+
         private void HandleViewportInput(Rect rect)
         {
             int controlID = GUIUtility.GetControlID(FocusType.Passive);
@@ -734,12 +940,14 @@ namespace ScaryParty.City.Editor.Modular
             AssemblyReloadEvents.beforeAssemblyReload -= HandleBeforeAssemblyReload;
             CleanupPreview();
             CleanupUrbanPreview();
+            CleanupStructurePreview();
         }
 
         private void HandleBeforeAssemblyReload()
         {
             CleanupPreview();
             CleanupUrbanPreview();
+            CleanupStructurePreview();
         }
 
         private void LoadOrCreateCatalog()

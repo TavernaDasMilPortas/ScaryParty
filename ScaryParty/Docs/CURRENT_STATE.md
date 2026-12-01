@@ -1,5 +1,11 @@
 # Estado Atual do Projeto — ScaryParty
 
+## Em validação — estruturas e showcase (2026-11-30)
+
+- Branch `feat/city-presets-showcase`: catálogo opcional de peças/presets, edição na aba Estruturas do Builder, normalização de arte e materiais pelo preset ativo, geração opt-in em parcelas modulares e props com física autoritativa por proxy NGO registrado.
+- Showcase em cena dedicada, preparação oculta por seed, oito etapas, câmera automática e captura opcional de uma lista via Recorder.
+- Setup gera assets pelo Editor; nenhum novo preset foi ativado nos CityConfigs existentes. Validação estática concluída; compilação Unity, NUnit, Host + Client e captura ainda não executados. Uso, limites e checklist: [CityStructuresShowcase.md](CityStructuresShowcase.md).
+
 **Última Revisão:** 28/11/2026
 **Branch Atual:** `main` (Expansão Procedural da Cidade + Pizza Studio 2.0 + Blindagem `[E]`/NetworkPrefabs)
 **Último Bloco Concluído:** **Expansão Procedural da Cidade (`Assets/Piaaria/Scripts/City/{SpecialLots,UrbanProps}`, `Art/City/Urban/`, `ScriptableObjects/City/Urban/`): importação verificada dos 13 modelos urbanos (incluindo recuperação de `arvore1.fbx` via Blender 4.5), reserva determinística de quadras e praças, mobiliário de calçada com mapa de ocupação, semáforo multilentes, manifesto FNV-1a + sincronização NGO, minimapa, trailer, extensão Odin no Studio e bateria de 120 seeds validada em `.NET` (`0` erros), integrada com Pizza Studio 2.0 e blindagem de interações `[E]`/NavMesh.**

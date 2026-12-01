@@ -12,6 +12,9 @@ public class CityGeneratorEditor : Editor
 
         // Draw default inspector first (shows the config field and materials)
         DrawDefaultInspector();
+        using (new EditorGUI.DisabledScope(Application.isPlaying || gen.config == null))
+            if (GUILayout.Button("Criar cena dedicada de Showcase por seed"))
+                { ScaryParty.City.Editor.CityShowcaseSetup.CreateScene(gen); return; }
 
         EditorGUILayout.Space(10);
         

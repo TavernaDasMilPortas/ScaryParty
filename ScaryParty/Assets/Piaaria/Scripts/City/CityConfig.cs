@@ -10,6 +10,10 @@ public class CityConfig : ScriptableObject
 {
     public event System.Action OnConfigChanged;
 
+    [TabGroup("Expansão Urbana")]
+    [LabelText("Presets de construções e peças")]
+    public ScaryParty.City.Structures.CityStructureCatalog structureCatalog;
+
     [Title("Configurações da Cidade", "Painel Geral do Gerador (Redesign 4.0)")]
     [ToggleLeft]
     [LabelText("Atualizar em Tempo Real")]

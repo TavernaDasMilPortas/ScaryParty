@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65b248611866485db8db2dc55fe5c1b1, type: 3}
+  m_Name: p_poste
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.Structures.CityPiece
+  id: poste
+  available: 1
+  artState: 2
+  source: {fileID: 919132149155446097, guid: 1eb8cb0df90db8447b7129d4f3aa88ef, type: 3}
+  rendererPaths: []
+  referenceSize: {x: 0.3, y: 6, z: 0.3}
+  rotation: {x: 0, y: 0, z: 0}
+  scale: 1.0526911
+  offset: {x: 0, y: 0, z: 0}
+  placeholderShape: 3
+  placeholderMaterial: {fileID: 2100000, guid: e27a19e42dc82cd42b322f92f00ae247, type: 2}
+  materials:
+  - rendererPath: 
+    slot: 0
+    source: {fileID: -8274133419916619345, guid: 1eb8cb0df90db8447b7129d4f3aa88ef, type: 3}
+    material: {fileID: 2100000, guid: 2cca865059e88d946a7df59a4c1b0cf4, type: 2}
+    role: 130
+  - rendererPath: 
+    slot: 1
+    source: {fileID: 99656467281103303, guid: 1eb8cb0df90db8447b7129d4f3aa88ef, type: 3}
+    material: {fileID: 2100000, guid: a6a09f08f48ff5045be12edc59ab88d6, type: 2}
+    role: 130
+  colliders:
+  - name: Body
+    kind: 1
+    localCenter: {x: 0, y: 3, z: 0}
+    localSize: {x: 0.3, y: 6, z: 0.3}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  anchors:
+  - anchorName: Wire
+    localPosition: {x: 0, y: 5.7, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+  physics: 0
+  mass: 10
+  bakedPrefab: {fileID: 5038114218247962416, guid: f4fd91e0a32543f49ad4a95349102739, type: 3}

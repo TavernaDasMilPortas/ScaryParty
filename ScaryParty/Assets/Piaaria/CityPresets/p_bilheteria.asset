@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65b248611866485db8db2dc55fe5c1b1, type: 3}
+  m_Name: p_bilheteria
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.Structures.CityPiece
+  id: bilheteria
+  available: 1
+  artState: 2
+  source: {fileID: 919132149155446097, guid: cfbcbcf8da1e96b44a3a86e87d82b64a, type: 3}
+  rendererPaths: []
+  referenceSize: {x: 1.5, y: 2.2, z: 1}
+  rotation: {x: 0, y: 180, z: 0}
+  scale: 0.61115336
+  offset: {x: 0, y: 0, z: 0.07}
+  placeholderShape: 3
+  placeholderMaterial: {fileID: 2100000, guid: e27a19e42dc82cd42b322f92f00ae247, type: 2}
+  materials:
+  - rendererPath: 
+    slot: 0
+    source: {fileID: -2813467912831258332, guid: cfbcbcf8da1e96b44a3a86e87d82b64a, type: 3}
+    material: {fileID: 2100000, guid: 8f1d413b90268ce408e1fabcbf16c1ff, type: 2}
+    role: 130
+  - rendererPath: 
+    slot: 1
+    source: {fileID: -876546973899608171, guid: cfbcbcf8da1e96b44a3a86e87d82b64a, type: 3}
+    material: {fileID: 2100000, guid: 05d4705ab8adf4d4c999c99db643ae5d, type: 2}
+    role: 130
+  - rendererPath: 
+    slot: 2
+    source: {fileID: -6629797300637803691, guid: cfbcbcf8da1e96b44a3a86e87d82b64a, type: 3}
+    material: {fileID: 2100000, guid: 98cccc1e19d7518469139c3236082a51, type: 2}
+    role: 130
+  - rendererPath: 
+    slot: 3
+    source: {fileID: -8274133419916619345, guid: cfbcbcf8da1e96b44a3a86e87d82b64a, type: 3}
+    material: {fileID: 2100000, guid: d349fecd036e4154e9cfd6740503f257, type: 2}
+    role: 130
+  colliders:
+  - name: Body
+    kind: 1
+    localCenter: {x: 0, y: 1.1, z: 0}
+    localSize: {x: 1.5, y: 2.2, z: 1}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  anchors: []
+  physics: 0
+  mass: 10
+  bakedPrefab: {fileID: 5315085530821680195, guid: ab0804b5b9c6c20478a61bca3d271d5a, type: 3}

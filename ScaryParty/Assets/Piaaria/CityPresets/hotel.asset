@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91210e5cd6384332830a9379b2491e74, type: 3}
+  m_Name: hotel
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.Structures.CityStructurePreset
+  id: hotel
+  displayName: hotel
+  generate: 1
+  allowOwnPlaceholders: 0
+  kind: 0
+  assembly: 3
+  adaptToLot: 1
+  lotSize: {x: 8, y: 8}
+  frontRecess: 1.8
+  floors: 3
+  minFloors: 2
+  maxFloors: 5
+  requireShopfront: 1
+  awningMode: 1
+  reserveSolidWallForAttachment: 0
+  preferGarage: 0
+  preferDoubleDoor: 1
+  modularProfile: {fileID: 0}
+  modularCatalog: {fileID: 0}
+  zones: 0100000000000000
+  weight: 1
+  maxPerCity: 3
+  deliveries: 1
+  roofAnchor: {x: 0, y: 3.25, z: -4}
+  entrance: {x: 0, y: 0, z: -4}
+  delivery: {x: 0, y: 0, z: -3.5}
+  parts:
+  - id: vaso
+    piece: {fileID: 11400000, guid: 838f3e5c41dd95c42892f5ad3f21c2fe, type: 2}
+    required: 1
+    placementMode: 2
+    inheritBuildingPalette: 0
+    minCount: 2
+    maxCount: 2
+    repeatSpacing: 2
+    positionJitter: 0.14
+    yawJitter: 10
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    materialOverrides: []

@@ -269,6 +269,11 @@ namespace ScaryParty.City.UrbanProps
         private static void ApplyMaterialsToRenderers(GameObject target, UrbanPropDefinition def, bool resolveWithVisualStyle)
         {
             Renderer[] renderers = target.GetComponentsInChildren<Renderer>(true);
+            var propBlock = new MaterialPropertyBlock();
+            var activeLib = resolveWithVisualStyle && VisualStyleManager.HasActiveStyle
+                ? VisualStyleManager.Active.activeLibrary
+                : null;
+
             for (int r = 0; r < renderers.Length; r++)
             {
                 Renderer rend = renderers[r];
@@ -277,24 +282,59 @@ namespace ScaryParty.City.UrbanProps
                 Material[] currentMats = rend.sharedMaterials;
                 int slotCount = Mathf.Max(1, currentMats != null ? currentMats.Length : 1);
                 Material[] nextMats = new Material[slotCount];
+                Color?[] fallbackTints = null;
 
                 for (int s = 0; s < slotCount; s++)
                 {
                     Material existing = (currentMats != null && s < currentMats.Length) ? currentMats[s] : null;
                     Material chosen = SelectSlotMaterial(def, rend.name, existing, s);
                     if (chosen == null) chosen = existing;
+                    Material sourceBeforeStyle = chosen;
 
                     if (resolveWithVisualStyle && VisualStyleManager.HasActiveStyle)
                     {
                         VisualSemanticRole slotRole = ResolveSlotSemanticRole(def, rend.name, existing);
                         chosen = VisualStyleManager.ResolveMaterialOrFallback(chosen, slotRole, def.visualCategoryId);
+
+                        // Se caiu no material genérico/role do preset (sem mapeamento específico na biblioteca),
+                        // preserva a cor original do material fonte (tronco, folhagem, placa, madeira, lente, etc.)
+                        // via MaterialPropertyBlock para não perder as cores no PlayMode.
+                        if (chosen != null && sourceBeforeStyle != null && chosen != sourceBeforeStyle &&
+                            activeLib != null && !activeLib.ContainsTargetMaterial(sourceBeforeStyle) &&
+                            !activeLib.TryGetMappedMaterial(sourceBeforeStyle, out _))
+                        {
+                            if (TryExtractMaterialColor(sourceBeforeStyle, out Color sourceColor))
+                            {
+                                if (fallbackTints == null) fallbackTints = new Color?[slotCount];
+                                fallbackTints[s] = sourceColor;
+                            }
+                        }
                     }
 
                     nextMats[s] = chosen;
                 }
 
                 rend.sharedMaterials = nextMats;
+                if (fallbackTints != null)
+                {
+                    for (int s = 0; s < fallbackTints.Length; s++)
+                    {
+                        if (fallbackTints[s].HasValue)
+                        {
+                            VisualStyleShaderUtility.ApplyColorBlockToSlot(rend, s, fallbackTints[s].Value, propBlock);
+                        }
+                    }
+                }
             }
+        }
+
+        private static bool TryExtractMaterialColor(Material mat, out Color color)
+        {
+            color = Color.white;
+            if (mat == null) return false;
+            if (mat.HasProperty("_BaseColor")) { color = mat.GetColor("_BaseColor"); return true; }
+            if (mat.HasProperty("_Color")) { color = mat.GetColor("_Color"); return true; }
+            return false;
         }
 
         private static Material SelectSlotMaterial(UrbanPropDefinition def, string rendererName, Material existingMat, int slotIndex)
@@ -368,7 +408,10 @@ namespace ScaryParty.City.UrbanProps
                 case UrbanPropCategory.CourtGoal:
                     return VisualSemanticRole.Metal;
                 case UrbanPropCategory.Tree:
-                    return def.materialRole;
+                    string mName = existingMat != null ? existingMat.name.ToLowerInvariant() : string.Empty;
+                    if (rName.Contains("sphere") || mName.Contains("material.001") || mName.Contains("foliage") || mName.Contains("leaf"))
+                        return VisualSemanticRole.GenericOpaque;
+                    return VisualSemanticRole.Wood;
                 default:
                     return def.materialRole;
             }

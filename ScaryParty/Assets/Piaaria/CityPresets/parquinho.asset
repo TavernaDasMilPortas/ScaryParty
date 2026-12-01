@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91210e5cd6384332830a9379b2491e74, type: 3}
+  m_Name: parquinho
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.Structures.CityStructurePreset
+  id: parquinho
+  displayName: parquinho
+  generate: 0
+  allowOwnPlaceholders: 0
+  kind: 2
+  assembly: 1
+  adaptToLot: 0
+  lotSize: {x: 8, y: 8}
+  frontRecess: 4
+  floors: 1
+  minFloors: 1
+  maxFloors: 1
+  requireShopfront: 0
+  awningMode: 0
+  reserveSolidWallForAttachment: 0
+  preferGarage: 0
+  preferDoubleDoor: 0
+  modularProfile: {fileID: 0}
+  modularCatalog: {fileID: 0}
+  zones: 0100000000000000
+  weight: 1
+  maxPerCity: 3
+  deliveries: 0
+  roofAnchor: {x: 0, y: 3.25, z: -4}
+  entrance: {x: 0, y: 0, z: -4}
+  delivery: {x: 0, y: 0, z: -3.5}
+  parts:
+  - id: identidade
+    piece: {fileID: 11400000, guid: 5228b656654c4f544b583edb47273ccc, type: 2}
+    required: 1
+    placementMode: 0
+    inheritBuildingPalette: 0
+    minCount: 1
+    maxCount: 1
+    repeatSpacing: 1.6
+    positionJitter: 0.15
+    yawJitter: 12
+    position: {x: -2.5, y: 0, z: -2}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    materialOverrides: []

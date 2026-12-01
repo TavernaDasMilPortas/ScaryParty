@@ -7,6 +7,7 @@ using System.Collections.Generic;
 /// </summary>
 public class BlockFiller : MonoBehaviour
 {
+    private readonly Dictionary<string, int> _structureCounts = new Dictionary<string, int>(System.StringComparer.Ordinal);
     /// <summary>
     /// Fills a block with procedurally generated buildings.
     /// Supports both modular 12-piece kit assembly and legacy stretched primitives.
@@ -45,6 +46,7 @@ public class BlockFiller : MonoBehaviour
 
         for (int i = 0; i < layouts.Count; i++)
         {
+            if (ScaryParty.City.Structures.CityStructurePlacement.TryBuild(layouts[i], config, blockParent.transform, _structureCounts)) continue;
             ScaryParty.City.Modular.ModularBuildingAssembler.AssembleBuilding(
                 layouts[i], config.modularCatalog, blockParent.transform);
         }

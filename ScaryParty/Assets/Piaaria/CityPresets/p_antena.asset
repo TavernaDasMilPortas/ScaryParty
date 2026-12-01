@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65b248611866485db8db2dc55fe5c1b1, type: 3}
+  m_Name: p_antena
+  m_EditorClassIdentifier: Assembly-CSharp::ScaryParty.City.Structures.CityPiece
+  id: antena
+  available: 1
+  artState: 2
+  source: {fileID: 919132149155446097, guid: a235c00be1cb58e4998e00085c4ca6e8, type: 3}
+  rendererPaths: []
+  referenceSize: {x: 1, y: 1, z: 1}
+  rotation: {x: 0, y: 0, z: 0}
+  scale: 0.104225785
+  offset: {x: 0, y: 0, z: 0}
+  placeholderShape: 3
+  placeholderMaterial: {fileID: 2100000, guid: e27a19e42dc82cd42b322f92f00ae247, type: 2}
+  materials:
+  - rendererPath: antena
+    slot: 0
+    source: {fileID: 6699446615349125189, guid: a235c00be1cb58e4998e00085c4ca6e8, type: 3}
+    material: {fileID: 2100000, guid: d541faf841a799440bf03b457dd290f5, type: 2}
+    role: 130
+  - rendererPath: antena
+    slot: 1
+    source: {fileID: -8274133419916619345, guid: a235c00be1cb58e4998e00085c4ca6e8, type: 3}
+    material: {fileID: 2100000, guid: 10cc3c9db8affc84894044bd485e907c, type: 2}
+    role: 130
+  - rendererPath: escada
+    slot: 0
+    source: {fileID: -876546973899608171, guid: a235c00be1cb58e4998e00085c4ca6e8, type: 3}
+    material: {fileID: 2100000, guid: 234f82c9f57c66448bb10ad07c086e85, type: 2}
+    role: 130
+  - rendererPath: torre
+    slot: 0
+    source: {fileID: 99656467281103303, guid: a235c00be1cb58e4998e00085c4ca6e8, type: 3}
+    material: {fileID: 2100000, guid: 72aaca51e03c45e40b653e8f17c55b46, type: 2}
+    role: 130
+  colliders:
+  - name: Body
+    kind: 1
+    localCenter: {x: 0, y: 0.5, z: 0}
+    localSize: {x: 1, y: 1, z: 1}
+    radius: 0
+    height: 0
+    isTrigger: 0
+  anchors: []
+  physics: 0
+  mass: 10
+  bakedPrefab: {fileID: 968209041474919966, guid: 6c73daa0b359d9042a53d0647b6cbafc, type: 3}
