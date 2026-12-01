@@ -79,8 +79,8 @@ namespace ScaryParty.Audio.Editor
                         if (cue == null || cue.animation == null) continue;
                         string state = cue.animation.name;
                         if (state == "Hit") { cue.enabled = false; continue; } // actual damage uses same bank for all
-                        if (state == "Death" && !cue.id.StartsWith("approved-")) Set(cue, death, .42f, 1f, AnimationAudioCategory.Voz);
-                        if (state == "Attack" && !cue.id.StartsWith("approved-"))
+                        if (state == "Death" && !(cue.id ?? "").StartsWith("approved-")) Set(cue, death, .42f, 1f, AnimationAudioCategory.Voz);
+                        if (state == "Attack" && !(cue.id ?? "").StartsWith("approved-"))
                         {
                             if (cue.category == AnimationAudioCategory.Voz)
                                 Set(cue, zombie ? undead : snarls, .24f, wolf ? .83f : 1f, AnimationAudioCategory.Voz);
@@ -95,7 +95,7 @@ namespace ScaryParty.Audio.Editor
                         if (vamp && state == "Land") Set(cue, land, .42f, .88f, AnimationAudioCategory.Foley);
                         if (ghost && state == "BlinkOut") Set(cue, ghostOut, .42f, 1f, AnimationAudioCategory.Foley);
                         if (ghost && state == "BlinkIn") Set(cue, ghostIn, .38f, 1f, AnimationAudioCategory.Foley);
-                        if (ghost && state == "Run") Set(cue, ghostBreath, .08f, 1f, AnimationAudioCategory.Foley);
+                        if (ghost && state == "Run") { Set(cue, ghostBreath, .08f, 1f, AnimationAudioCategory.Foley); cue.minimumInterval = 4f; cue.probability = .25f; }
                     }
                     if (vamp) Add(profile, entry.controller, "Attack", "vamp-snarl", snarls, .16f, 1.17f, .18f, AnimationAudioCategory.Voz);
                     if (!ghost) Add(profile, entry.controller, "Death", "fall", land, .29f, .76f, .8f, AnimationAudioCategory.Foley);

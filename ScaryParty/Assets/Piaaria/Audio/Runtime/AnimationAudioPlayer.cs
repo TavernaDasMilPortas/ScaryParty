@@ -53,6 +53,7 @@ namespace ScaryParty.Audio
             if (profile == null || !profile.playbackEnabled || profile.cues == null || profile.cues.Count == 0 ||
                 (networkObject != null && (!networkObject.IsSpawned || NetworkManager.Singleton == null || !NetworkManager.Singleton.IsClient)))
             {
+                _groundKnown = false;
                 ResetClock();
                 StopVoices();
                 return;

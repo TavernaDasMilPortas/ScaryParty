@@ -307,10 +307,15 @@ namespace ScaryParty.Combat.Monsters
             Revision++;
         }
 
+        private float _nextSharedPainAt;
         private void TriggerDamageFlash()
         {
             _damageFlashTimer = 0.18f;
-            if (IsAlive) ScaryParty.Audio.GameplaySoundLibrary.PlayPain(transform.position + Vector3.up);
+            if (IsAlive && Time.unscaledTime >= _nextSharedPainAt)
+            {
+                _nextSharedPainAt = Time.unscaledTime + .18f;
+                ScaryParty.Audio.GameplaySoundLibrary.PlayPain(transform.position + Vector3.up);
+            }
             AnimationCue?.Invoke("Hit");
         }
 
@@ -974,7 +979,8 @@ namespace ScaryParty.Combat.Monsters
                     HitNormal = (target.position - transform.position).normalized
                 });
                 if (SimulationContext != null) ScaryParty.Audio.GameplaySoundLibrary.PlayImpact(target.position + Vector3.up);
-                else PizzeriaCommandHandler.Instance?.PlayMonsterImpactClientRpc(target.position + Vector3.up);
+                else if (PizzeriaCommandHandler.Instance != null && PizzeriaCommandHandler.Instance.IsSpawned)
+                    PizzeriaCommandHandler.Instance.PlayMonsterImpactClientRpc(target.position + Vector3.up);
                 return;
             }
 
