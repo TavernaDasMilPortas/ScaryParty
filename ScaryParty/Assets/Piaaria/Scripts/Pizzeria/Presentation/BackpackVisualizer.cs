@@ -29,10 +29,12 @@ namespace ScaryParty.Pizzeria.Presentation
         private float _smoothedSpeed;
         private float _swayPhase;
         private bool _wasMovingWithCargo;
+        private ItemPresentationProfile _backProfile;
 
         private void Awake()
         {
             _player = GetComponent<NetworkObject>();
+            _backProfile = Resources.Load<ItemPresentationProfile>(BackAttachmentUtility.BackpackResource);
             _lastPlayerPos = transform.position;
         }
 
@@ -74,6 +76,7 @@ namespace ScaryParty.Pizzeria.Presentation
             {
                 Vector3 visualScale = mountScale;
                 Quaternion visualRotation = Quaternion.Euler(mountEuler);
+                bool calibratedBack = _backProfile != null && _backProfile.useBackPose;
                 _displayedBagId = bag.BackpackId;
                 Transform mount = backpackMount;
                 if (mount == null)
@@ -108,6 +111,20 @@ namespace ScaryParty.Pizzeria.Presentation
                     if (authoredBag.BagRenderer == null || authoredBag.BackpackId != _displayedBagId) continue;
                     var mesh = authoredBag.BagRenderer.GetComponent<MeshFilter>();
                     if (mesh == null || mesh.sharedMesh == null) break;
+                    if (calibratedBack)
+                    {
+                        var model = BackAttachmentUtility.CreateBackpackModel(authoredBag);
+                        if (model == null) break;
+                        _visual = new GameObject("EquippedDeliveryBag");
+                        var wrapper = _visual.AddComponent<ItemVisualWrapper>();
+                        wrapper.BindVisual(_backProfile, model);
+                        var pose = _backProfile.backPose;
+                        var socket = BackAttachmentUtility.Resolve(transform, mount != null ? mount : transform,
+                            _backProfile.backAttachment, ref pose);
+                        wrapper.AttachTo(socket, pose, 0);
+                        _cosmeticPivot = wrapper.FeelPivot;
+                        break;
+                    }
                     _visual = new GameObject("EquippedDeliveryBag");
                     _visual.transform.SetParent(mount != null ? mount : transform, false);
 
@@ -138,9 +155,12 @@ namespace ScaryParty.Pizzeria.Presentation
                 }
                 if (_visual == null) return;
                 _visual.name = "EquippedDeliveryBag";
-                _visual.transform.localPosition = mountOffset;
-                _visual.transform.localRotation = visualRotation;
-                _visual.transform.localScale = visualScale;
+                if (!calibratedBack)
+                {
+                    _visual.transform.localPosition = mountOffset;
+                    _visual.transform.localRotation = visualRotation;
+                    _visual.transform.localScale = visualScale;
+                }
                 foreach (var col in _visual.GetComponentsInChildren<Collider>(true)) Destroy(col);
                 int localLayer = LayerMask.NameToLayer("LocalPlayerModel");
                 if (_player != null && _player.IsOwner && localLayer >= 0)

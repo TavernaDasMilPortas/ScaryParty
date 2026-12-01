@@ -196,6 +196,13 @@ public class WeaponController : MonoBehaviour
             slingRig.ResolveAnchor(ref slingRig.slingAnchor, "SlingAnchor", Vector3.zero, Vector3.zero);
 
             var slungProfile = CombatVisuals.LoadProfile(2);
+            if (slungProfile != null && slungProfile.useBackPose)
+            {
+                var backPose = slungProfile.backPose;
+                var backMount = BackAttachmentUtility.Resolve(transform, slingBackAttachment, slungProfile.backAttachment, ref backPose);
+                slungShotgunVisual.transform.SetParent(backMount, false);
+                backPose.ApplyTo(slungShotgunVisual.transform);
+            }
             if (slungProfile != null && slungProfile.visualPrefab != null)
             {
                 var slingWrapper = new GameObject("ShotgunVisual").AddComponent<ItemVisualWrapper>();

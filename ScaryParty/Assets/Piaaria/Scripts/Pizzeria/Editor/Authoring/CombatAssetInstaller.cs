@@ -62,11 +62,14 @@ namespace ScaryParty.Combat.Editor
                 EditorGUILayout.LabelField(key, GUILayout.Width(100));
                 if (GUILayout.Button("Encaixe / rig")) { if (p != null) AttachmentStudioWindow.OpenFor(p); else Debug.LogWarning("Instale os assets primeiro."); }
                 if (GUILayout.Button("Pose no rack")) { Selection.activeObject = p; if (p != null) EditorGUIUtility.PingObject(p); }
+                if (GUILayout.Button("Nas costas")) AttachmentStudioWindow.OpenBack(p);
                 EditorGUILayout.EndHorizontal();
             }
+            if (GUILayout.Button("Mochila de entregas — ajustar nas costas")) AttachmentStudioWindow.OpenBackpack();
             if (GUILayout.Button("Pizza — ajustar na mão esquerda ou direita"))
                 AttachmentStudioWindow.OpenFor(AssetDatabase.LoadAssetAtPath<ItemPresentationProfile>("Assets/Piaaria/ScriptableObjects/Pizzeria/Profiles/Profile_Pizza.asset"));
             EditorGUILayout.HelpBox("No Attachment Studio selecione o contexto Remote Right/Left ou First Person, escolha o bone Head/Tail/Socket, selecione o clip e arraste os gizmos. Salve o perfil. O jogo usa os mesmos offsets. Para o rack edite stationSlotPose e os filhos Slot_1…Slot_4 no prefab.", MessageType.None);
+            EditorGUILayout.HelpBox("Nas costas: ajuste o bone, posição, rotação e escala e salve o perfil. A escopeta usa esse encaixe ao guardar com G. A mochila usa a malha da mochila equipada. O ajuste não libera bandoleira para pistola/porrete.", MessageType.None);
             EditorGUILayout.EndScrollView();
         }
 

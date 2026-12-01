@@ -5,6 +5,12 @@ Para alterações rotineiras de código, consulte o histórico do Git (`git log`
 
 ---
 
+## [2026-12-01] — Attachment Studio: armas e mochila nas costas
+- Contexto Costas com bone/Head/Tail/Socket, pose independente das mãos, gizmos e vista traseira.
+- Escopeta na bandoleira e mochila equipada consomem a pose salva; assets antigos mantêm o comportamento anterior até salvar. Sem alteração de RPCs/DTOs, inventário ou regras de bandoleira.
+- Mochila usa a malha/material da instância real, com normalização compartilhada entre prévia e runtime; perfil e referência são criados pelo Editor em `Resources/Attachments`.
+- Arquivos principais: `AttachmentStudioWindow`, `BackAttachmentProfileEditor`, `CombatAssetInstaller`, `ItemPresentationProfile`, `BackAttachmentUtility`, `BackpackVisualizer`, `WeaponController`; testes EditMode em `BackAttachmentTests` (execução Unity pendente).
+
 ## [2026-11-28] — Expansão Procedural da Cidade (Quadras, Praças e Mobiliário Urbano)
 - **Escopo:** `Assets/Piaaria/Scripts/City/{SpecialLots,UrbanProps,Editor}`, `CityGenerator.cs`, `CityConfig.cs`, `IntersectionBuilder.cs`, `TrafficLight.cs`, `MinimapPresenter.cs`, `MinimapRouteManager.cs`, `TrailerStudio/`, `ScaryPartyStudioWindow.cs`, `ModularCityPreviewWindow.Urban.cs`, `Art/City/Urban/`, `ScriptableObjects/City/Urban/` e `Assets/Piaaria/Scripts/City/Editor/Tests/`.
 - **Resumo:**
