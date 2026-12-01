@@ -331,46 +331,65 @@ namespace ScaryParty.Pizzeria.Composition
             var rackGo = new GameObject("WeaponRackStation");
             rackGo.transform.SetParent(parent, false);
             rackGo.transform.localPosition = localPos;
-            rackGo.transform.localRotation = Quaternion.identity;
-
-            var rackCol = rackGo.AddComponent<BoxCollider>();
-            rackCol.center = new Vector3(0f, 0.9f, 0f);
-            rackCol.size = new Vector3(1.5f, 1.8f, 0.5f);
-
-            var frame = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            frame.name = "RackBoard";
-            frame.transform.SetParent(rackGo.transform, false);
-            frame.transform.localPosition = new Vector3(0f, 0.95f, 0f);
-            frame.transform.localScale = new Vector3(1.45f, 1.75f, 0.14f);
-            DestroyCollider(frame);
-            TintObject(frame, new Color(0.24f, 0.17f, 0.12f));
-
-            // Slot Pistola
-            var pistolSlot = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            pistolSlot.name = "RackSlot_Pistol";
-            pistolSlot.transform.SetParent(rackGo.transform, false);
-            pistolSlot.transform.localPosition = new Vector3(-0.36f, 1.15f, 0.12f);
-            pistolSlot.transform.localScale = new Vector3(0.35f, 0.22f, 0.14f);
-            TintObject(pistolSlot, new Color(0.18f, 0.22f, 0.28f));
-
-            // Slot Escopeta
-            var shotgunSlot = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            shotgunSlot.name = "RackSlot_Shotgun";
-            shotgunSlot.transform.SetParent(rackGo.transform, false);
-            shotgunSlot.transform.localPosition = new Vector3(0.32f, 1.15f, 0.12f);
-            shotgunSlot.transform.localScale = new Vector3(0.55f, 0.24f, 0.14f);
-            TintObject(shotgunSlot, new Color(0.32f, 0.24f, 0.18f));
-
+            var rack = rackGo.AddComponent<WeaponRackStation>();
             var rackRig = rackGo.AddComponent<ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig>();
             rackRig.rigRole = ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig.RigRole.Station;
             rackRig.placeholderId = "weapon_rack";
-            rackRig.stationSlots = new[] { pistolSlot.transform, shotgunSlot.transform };
+            var model = Resources.Load<GameObject>("CombatAssets/Armory");
+            if (model != null)
+            {
+                var inst = Object.Instantiate(model, rackGo.transform, false);
+                inst.name = "Armory_Mesh";
+                foreach (var c in inst.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+            }
+            else
+            {
+                var frame = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                frame.name = "RackBoard";
+                frame.transform.SetParent(rackGo.transform, false);
+                frame.transform.localPosition = new Vector3(0f, .95f, 0f);
+                frame.transform.localScale = new Vector3(1.45f, 1.75f, .14f);
+                DestroyCollider(frame);
+                TintObject(frame, new Color(.24f, .17f, .12f));
+            }
+            // Colliders stay active when the item is removed. Visuals are separate children.
+            rackRig.stationSlots = new[]
+            {
+                BuildRackSlot(rack, 1, WeaponType.Pistol, new Vector3(-.37f, 1.42f, .23f), new Vector3(.55f,.30f,.35f)),
+                BuildRackSlot(rack, 2, WeaponType.Pistol, new Vector3(.37f, 1.42f, .23f), new Vector3(.55f,.30f,.35f)),
+                BuildRackSlot(rack, 3, WeaponType.Shotgun, new Vector3(0f, .96f, .23f), new Vector3(1.35f,.30f,.35f)),
+                BuildRackSlot(rack, 4, WeaponType.Club, new Vector3(0f, .50f, .23f), new Vector3(1.35f,.30f,.35f))
+            };
+        }
 
-            var rack = rackGo.AddComponent<WeaponRackStation>();
-            rack.ConfigureVisuals(pistolSlot, shotgunSlot);
-
-            pistolSlot.AddComponent<WeaponRackSlotInteractable>().Configure(rack, WeaponType.Pistol);
-            shotgunSlot.AddComponent<WeaponRackSlotInteractable>().Configure(rack, WeaponType.Shotgun);
+        private static Transform BuildRackSlot(WeaponRackStation rack, uint id, WeaponType type, Vector3 position, Vector3 size)
+        {
+            var slot = new GameObject("RackSlot_" + id + "_" + type);
+            slot.transform.SetParent(rack.transform, false);
+            var authored = ScaryParty.Pizzeria.Presentation.ItemVisualWrapper.FindDeepChild(rack.transform, "Slot_" + id);
+            slot.transform.localPosition = authored != null ? rack.transform.InverseTransformPoint(authored.position) : position;
+            if (authored != null) slot.transform.rotation = authored.rotation;
+            var col = slot.AddComponent<BoxCollider>();
+            col.size = size;
+            var profile = CombatVisuals.LoadProfile((byte)type);
+            GameObject visual;
+            if (profile != null && profile.visualPrefab != null)
+            {
+                visual = new GameObject("Weapon_Visual");
+                var wrapper = visual.AddComponent<ScaryParty.Pizzeria.Presentation.ItemVisualWrapper>();
+                wrapper.BindVisual(profile, Object.Instantiate(profile.visualPrefab));
+                wrapper.AttachTo(slot.transform, profile.stationSlotPose, slot.layer);
+            }
+            else
+            {
+                visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                visual.transform.SetParent(slot.transform, false);
+                visual.transform.localScale = type == WeaponType.Pistol ? new Vector3(.35f,.12f,.10f) : new Vector3(.85f,.10f,.10f);
+                DestroyCollider(visual);
+                TintObject(visual, new Color(.23f,.24f,.27f));
+            }
+            slot.AddComponent<WeaponRackSlotInteractable>().Configure(rack, type, id, visual);
+            return slot.transform;
         }
 
         private static void BuildPracticeDummy(Transform parent, Vector3 localPos)

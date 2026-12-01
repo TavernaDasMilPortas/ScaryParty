@@ -97,7 +97,7 @@ public class WeaponController : MonoBehaviour
 
         if (isLocal && ScaryParty.Player.FirstPersonCameraController.LocalInstance != null)
         {
-            targetAttachment = ScaryParty.Player.FirstPersonCameraController.LocalInstance.RightHandAnchor;
+            targetAttachment = ScaryParty.Player.FirstPersonCameraController.LocalInstance.RightHandAnchor ?? rightHandAttachment;
         }
         if (targetAttachment == null) targetAttachment = transform;
 
@@ -145,8 +145,25 @@ public class WeaponController : MonoBehaviour
 
         clubInstance = CreatePlaceholderWeapon<ClubWeapon>(targetAttachment, "PlaceholderClub", false);
         clubInstance.OnUnequip();
+        BindAuthoredVisual(pistolInstance, 1, isLocal, targetAttachment);
+        BindAuthoredVisual(shotgunInstance, 2, isLocal, targetAttachment);
+        BindAuthoredVisual(clubInstance, 3, isLocal, targetAttachment);
         SetWeaponMode(WeaponMode.Unarmed, forceFromReplication: true);
         EnsureSlingVisualInitialized(visualCtrl, isLocal);
+    }
+
+    private void BindAuthoredVisual(WeaponBase weapon, byte type, bool local, Transform socket)
+    {
+        var profile = CombatVisuals.LoadProfile(type);
+        if (weapon == null || profile == null || profile.visualPrefab == null || socket == null) return;
+        foreach (var renderer in weapon.GetComponentsInChildren<Renderer>(true)) if (!(renderer is ParticleSystemRenderer)) renderer.enabled = false;
+        foreach (var collider in weapon.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+        var wrapper = new GameObject("AuthoredWeaponVisual").AddComponent<ItemVisualWrapper>();
+        wrapper.BindVisual(profile, Instantiate(profile.visualPrefab));
+        var pose = local ? profile.fpRightHandPose : profile.remoteRightHandPose;
+        if (!local) socket = BoneAttachmentBinding.ResolveRemote(socket, profile.remoteRightAttachment, ref pose);
+        wrapper.AttachTo(socket, pose, weapon.gameObject.layer);
+        wrapper.transform.SetParent(weapon.transform, true);
     }
 
     private void EnsureSlingVisualInitialized(ScaryParty.Player.CharacterVisualController visualCtrl, bool isLocal)
@@ -433,7 +450,7 @@ public class WeaponController : MonoBehaviour
             return true;
         }
         lastFireTime = Time.time;
-        Camera cam = Camera.main;
+        Camera cam = ScaryParty.Player.FirstPersonCameraController.LocalInstance != null ? ScaryParty.Player.FirstPersonCameraController.LocalInstance.PlayerCamera : Camera.main;
         Vector3 origin = cam != null ? cam.transform.position : transform.position + Vector3.up * 1.55f;
         Vector3 dir = cam != null ? cam.transform.forward : transform.forward;
         PizzeriaCommandHandler.Instance?.FireWeaponServerRpc(origin, dir);
@@ -445,7 +462,8 @@ public class WeaponController : MonoBehaviour
         if (animator != null && animator.runtimeAnimatorController != null) animator.SetTrigger(AnimFire);
         if (weaponType == 3) return;
         currentWeaponInstance?.Shoot();
-        SpawnShotTracer(currentWeaponInstance != null ? currentWeaponInstance.transform.position : origin, hitPoint);
+        var muzzle = currentWeaponInstance != null ? ItemVisualWrapper.FindDeepChild(currentWeaponInstance.transform, "MuzzleAnchor") : null;
+        SpawnShotTracer(muzzle != null ? muzzle.position : origin, hitPoint);
     }
 
     private void SpawnShotTracer(Vector3 start, Vector3 end)

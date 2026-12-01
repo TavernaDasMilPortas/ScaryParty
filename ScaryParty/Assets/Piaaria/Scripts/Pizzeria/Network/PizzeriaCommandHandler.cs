@@ -3153,6 +3153,14 @@ namespace ScaryParty.Pizzeria.Network
 
             combat.CurrentHp = Mathf.Max(0, combat.CurrentHp - evt.Amount);
             combat.Revision++;
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.ConnectedClients.TryGetValue(targetClientId, out var damagedClient) && damagedClient.PlayerObject != null)
+            {
+                var moto = PizzeriaNetworkState.Instance != null ? PizzeriaNetworkState.Instance.MotorcycleState.Value : default;
+                Vector3 back = -damagedClient.PlayerObject.transform.forward;
+                back.y = 0f;
+                float distance = combat.CurrentHp > 0 && !(moto.IsMounted && moto.RiderClientId == targetClientId) ? .35f : 0f;
+                PlayerDamageFeedbackClientRpc(targetClientId, back.normalized * distance, TargetSender(targetClientId));
+            }
 
             var targetParams = new ClientRpcParams { Send = new ClientRpcSendParams { TargetClientIds = new[] { targetClientId } } };
             var root = PizzeriaRoot.Instance;
@@ -3247,6 +3255,15 @@ namespace ScaryParty.Pizzeria.Network
             }
 
             SyncPlayerCombatListServer();
+        }
+
+        [ClientRpc]
+        private void PlayerDamageFeedbackClientRpc(ulong target, Vector3 displacement, ClientRpcParams rpcParams = default)
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null || nm.LocalClientId != target) return;
+            var player = nm.SpawnManager?.GetLocalPlayerObject();
+            player?.GetComponent<ScaryParty.Combat.PlayerHealth>()?.PlayDamageFeedback(displacement);
         }
 
         private bool AreAllPlayersIncapacitatedServer()

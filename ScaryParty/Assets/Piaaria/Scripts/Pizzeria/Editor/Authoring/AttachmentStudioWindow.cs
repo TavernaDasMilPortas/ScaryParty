@@ -225,6 +225,13 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
 
         [MenuItem("Tools/Scary Party/Wizards/Personagem & Interação/Attachment Studio",false,71)]
         public static void Open()=>OpenFor(null);
+        [MenuItem("Tools/Scary Party/Wizards/Personagem & Interação/Armas e Pizza",false,72)]
+        public static void OpenCombatAndPizza()
+        {
+            var profile = Resources.Load<ItemPresentationProfile>("CombatAssets/Profile_Pistol");
+            if (profile == null) profile = AssetDatabase.LoadAssetAtPath<ItemPresentationProfile>("Assets/Piaaria/ScriptableObjects/Pizzeria/Profiles/Profile_Pizza.asset");
+            OpenFor(profile);
+        }
         public static void OpenFor(ItemPresentationProfile profile)
         {
             var w=GetWindow<AttachmentStudioWindow>("Attachment Studio");
