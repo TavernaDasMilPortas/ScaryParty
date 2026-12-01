@@ -118,6 +118,7 @@ namespace ScaryParty.Pizzeria.Presentation
         private readonly Dictionary<ulong, (Transform left, Transform right)> _playerHandCache = new Dictionary<ulong, (Transform left, Transform right)>();
 
         private ItemPresentationCatalog _authoredCatalog;
+        private PizzeriaNetworkState _boundNetworkState;
         private float _cacheUpdateTimer = 0f;
         private const float CacheUpdateInterval = 2f;
 
@@ -159,29 +160,36 @@ namespace ScaryParty.Pizzeria.Presentation
         public override void OnNetworkSpawn()
         {
             EnsureCatalog();
-            if (PizzeriaNetworkState.Instance != null)
+            BindNetworkStateIfReady();
+        }
+
+        private void BindNetworkStateIfReady()
+        {
+            var state = PizzeriaNetworkState.Instance;
+            if (state == null || !state.IsSpawned || _boundNetworkState == state) return;
+            UnbindNetworkState();
+            _boundNetworkState = state;
+            state.Items.OnListChanged += OnItemsChanged;
+            state.Tools.OnListChanged += OnToolsChanged;
+
+            UpdateCaches();
+            foreach (var item in state.Items) UpdateOrSpawnVisual(item);
+            foreach (var tool in state.Tools) UpdateOrSpawnToolVisual(tool);
+        }
+
+        private void UnbindNetworkState()
+        {
+            if (_boundNetworkState != null)
             {
-                PizzeriaNetworkState.Instance.Items.OnListChanged += OnItemsChanged;
-                PizzeriaNetworkState.Instance.Tools.OnListChanged += OnToolsChanged;
-
-                UpdateCaches();
-
-                foreach (var item in PizzeriaNetworkState.Instance.Items)
-                    UpdateOrSpawnVisual(item);
-
-                foreach (var tool in PizzeriaNetworkState.Instance.Tools)
-                    UpdateOrSpawnToolVisual(tool);
+                _boundNetworkState.Items.OnListChanged -= OnItemsChanged;
+                _boundNetworkState.Tools.OnListChanged -= OnToolsChanged;
             }
+            _boundNetworkState = null;
         }
 
         public override void OnNetworkDespawn()
         {
-            if (PizzeriaNetworkState.Instance != null)
-            {
-                PizzeriaNetworkState.Instance.Items.OnListChanged -= OnItemsChanged;
-                PizzeriaNetworkState.Instance.Tools.OnListChanged -= OnToolsChanged;
-            }
-
+            UnbindNetworkState();
             ClearAllVisuals();
         }
 
@@ -464,17 +472,15 @@ namespace ScaryParty.Pizzeria.Presentation
             return ResolveStagingStationId();
         }
 
-        private void UpdateOrSpawnVisual(NetItemDto item)
+        private ItemPresentationProfile ResolveItemProfile(NetItemDto item, out bool isIngredient)
         {
-            EnsureCatalog();
-
             bool isBoxed = item.PackagingState == (byte)PackagingState.Boxed || item.Category == (byte)ItemCategory.Box;
             ItemPresentationProfile profile = catalog != null
                 ? catalog.FindProfile((ItemCategory)item.Category, item.DefinitionId, false, isBoxed)
                 : null;
 
             var category = (ItemCategory)item.Category;
-            bool isIngredient = !isBoxed && (category == ItemCategory.Dough || category == ItemCategory.Sauce ||
+            isIngredient = !isBoxed && (category == ItemCategory.Dough || category == ItemCategory.Sauce ||
                 category == ItemCategory.Cheese || category == ItemCategory.Topping || category == ItemCategory.Ingredient);
             // Styled catalogs may be generated before an artist replaces a placeholder.
             // Keep the authored geometry/poses; the runtime style resolver handles materials.
@@ -484,6 +490,17 @@ namespace ScaryParty.Pizzeria.Presentation
                 if (authored != null && authored.visualPrefab != null && authored.definitionId == item.DefinitionId)
                     profile = authored;
             }
+
+            if (isIngredient && (profile == null || profile.isPlaceholder) &&
+                FindConfiguredIngredientDef(item.DefinitionId)?.placeholderPrefab != null)
+                return null; // use the configured model, not a generated placeholder
+            return profile;
+        }
+
+        private void UpdateOrSpawnVisual(NetItemDto item)
+        {
+            EnsureCatalog();
+            var profile = ResolveItemProfile(item, out bool isIngredient);
 
             if (!_visualWrappers.TryGetValue(item.ItemId, out var wrapper) || wrapper == null)
             {
@@ -1090,17 +1107,24 @@ namespace ScaryParty.Pizzeria.Presentation
 
         private void Update()
         {
-            if (PizzeriaNetworkState.Instance == null) return;
+            if (!IsSpawned) return;
+            BindNetworkStateIfReady();
+            if (_boundNetworkState == null) return;
 
             _cacheUpdateTimer -= Time.deltaTime;
             if (_cacheUpdateTimer <= 0f)
             {
                 UpdateCaches();
-                // Reconcile once catalogs/root become available after the initial NGO snapshot.
-                if (IsSpawned)
+                // Reconcile late dependencies without resetting the pose or animation of healthy items.
+                EnsureCatalog();
+                foreach (var item in _boundNetworkState.Items)
                 {
-                    foreach (var item in PizzeriaNetworkState.Instance.Items)
-                        if (!_inTransitItems.Contains(item.ItemId)) UpdateOrSpawnVisual(item);
+                    if (_inTransitItems.Contains(item.ItemId)) continue;
+                    var profile = ResolveItemProfile(item, out bool isIngredient);
+                    if (!_visualWrappers.TryGetValue(item.ItemId, out var wrapper) || wrapper == null ||
+                        wrapper.CurrentProfile != profile ||
+                        (isIngredient && wrapper.IsFallbackPrimitive && FindConfiguredIngredientDef(item.DefinitionId)?.placeholderPrefab != null))
+                        UpdateOrSpawnVisual(item);
                 }
                 _cacheUpdateTimer = CacheUpdateInterval;
             }
