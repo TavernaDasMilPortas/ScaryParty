@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b180a73269cb4eaf88e03852e7f6c0e1, type: 3}
+  m_Name: VampireFemale
+  m_EditorClassIdentifier: 
+  playbackEnabled: 1
+  outputGroup: {fileID: -7358378131399025738, guid: 59683e1b93829c3419982632f6a25898, type: 2}
+  masterVolume: 1
+  spatialBlend: 1
+  maxDistance: 28
+  voices: 4
+  cues:
+  - id: e4010000000000000000000000000000
+    animation: {fileID: 2667949614841947897, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 1.3333333333333333
+    authoredFrameRate: 24
+    phase: 0.24
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 260d6fbefbe86324fa05ec939318aa94, type: 3}
+    - {fileID: 8300000, guid: 4430d7a62fa4ec0459ad55f2fb773906, type: 3}
+    - {fileID: 8300000, guid: f3f7f4b1646043d4781a8954610844c6, type: 3}
+    volume: 0.12
+    volumeVariation: 0.025
+    pitch: 1.07
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e4020000000000000000000000000000
+    animation: {fileID: 2667949614841947897, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 1.3333333333333333
+    authoredFrameRate: 24
+    phase: 0.74
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 86e3b718cbb06974393280300f73268b, type: 3}
+    - {fileID: 8300000, guid: 460c3340b83062946b6aae303bdf2fbb, type: 3}
+    - {fileID: 8300000, guid: 774ddae4a09a8cb44b23a8fbc27b0673, type: 3}
+    - {fileID: 8300000, guid: abf683304c096044eb9bc8fa49ad3144, type: 3}
+    - {fileID: 8300000, guid: 2f7ff48d4cefc4b49a077e75f418d8ec, type: 3}
+    volume: 0.12
+    volumeVariation: 0.025
+    pitch: 1.07
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e4030000000000000000000000000000
+    animation: {fileID: 5522812681064789136, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 1.3333333333333333
+    authoredFrameRate: 24
+    phase: 0.24
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 260d6fbefbe86324fa05ec939318aa94, type: 3}
+    - {fileID: 8300000, guid: 4430d7a62fa4ec0459ad55f2fb773906, type: 3}
+    - {fileID: 8300000, guid: f3f7f4b1646043d4781a8954610844c6, type: 3}
+    volume: 0.12
+    volumeVariation: 0.025
+    pitch: 1.07
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e4040000000000000000000000000000
+    animation: {fileID: 5522812681064789136, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 1.3333333333333333
+    authoredFrameRate: 24
+    phase: 0.74
+    enabled: 1
+    category: 0
+    sounds:
+    - {fileID: 8300000, guid: 86e3b718cbb06974393280300f73268b, type: 3}
+    - {fileID: 8300000, guid: 460c3340b83062946b6aae303bdf2fbb, type: 3}
+    - {fileID: 8300000, guid: 774ddae4a09a8cb44b23a8fbc27b0673, type: 3}
+    - {fileID: 8300000, guid: abf683304c096044eb9bc8fa49ad3144, type: 3}
+    - {fileID: 8300000, guid: 2f7ff48d4cefc4b49a077e75f418d8ec, type: 3}
+    volume: 0.12
+    volumeVariation: 0.025
+    pitch: 1.07
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e4050000000000000000000000000000
+    animation: {fileID: 6720303635017113406, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 0.75
+    authoredFrameRate: 24
+    phase: 0.3
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 393d80d1afe88ea4da985be904616972, type: 3}
+    volume: 0.3
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 80
+  - id: e4060000000000000000000000000000
+    animation: {fileID: -1304387373167265313, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 0.3333333333333333
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 3
+    sounds:
+    - {fileID: 8300000, guid: 0e884f73d6351d545b6c5e6fc1e8016d, type: 3}
+    volume: 0.16
+    volumeVariation: 0.025
+    pitch: 0.95
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 100
+  - id: e4070000000000000000000000000000
+    animation: {fileID: 4348485665485846014, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 1.1666666666666667
+    authoredFrameRate: 24
+    phase: 0.35
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: f3f7f4b1646043d4781a8954610844c6, type: 3}
+    - {fileID: 8300000, guid: abf683304c096044eb9bc8fa49ad3144, type: 3}
+    volume: 0.23
+    volumeVariation: 0.025
+    pitch: 0.65
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 100
+  - id: e4080000000000000000000000000000
+    animation: {fileID: -623603649343465320, guid: b5603d9e0cae7a042abd42d9830a0232, type: 3}
+    sourcePath: Assets/Piaaria/Art/Characters/Generated/Character_SitDown.fbx
+    authoredLength: 0.7916667
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: c19ef9fa9a2b43748b049d640c09ffd1, type: 3}
+    volume: 0.19
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e4090000000000000000000000000000
+    animation: {fileID: -623603649343465320, guid: 496c5796a4920b042aa3a4e00abc20b0, type: 3}
+    sourcePath: Assets/Piaaria/Art/Characters/Generated/Character_StandUp.fbx
+    authoredLength: 0.7916667
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: c19ef9fa9a2b43748b049d640c09ffd1, type: 3}
+    volume: 0.17
+    volumeVariation: 0.025
+    pitch: 1.05
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 150
+  - id: e40a0000000000000000000000000000
+    animation: {fileID: -1141199722767562955, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 0.8333333333333334
+    authoredFrameRate: 24
+    phase: 0.22
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 52356cd2da9047b8a0bf2fbc5e9a820f, type: 3}
+    volume: 0.65
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 65
+  - id: e40b0000000000000000000000000000
+    animation: {fileID: -7497848331705974981, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 0.4583333333333333
+    authoredFrameRate: 24
+    phase: 0.28
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 393d80d1afe88ea4da985be904616972, type: 3}
+    volume: 0.4
+    volumeVariation: 0.025
+    pitch: 0.9
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 70
+  - id: e40c0000000000000000000000000000
+    animation: {fileID: 349843432767556928, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 0.4583333333333333
+    authoredFrameRate: 24
+    phase: 0.26
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 52356cd2da9047b8a0bf2fbc5e9a820f, type: 3}
+    volume: 0.55
+    volumeVariation: 0.025
+    pitch: 1
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 70
+  - id: e40d0000000000000000000000000000
+    animation: {fileID: -9152311150170401366, guid: 7285e3fb64444ce89cee7b50366c73ee, type: 3}
+    sourcePath: Assets/Piaaria/EnemyArena/Models/VampireFemale.fbx
+    authoredLength: 0.3333333333333333
+    authoredFrameRate: 24
+    phase: 0.32
+    enabled: 1
+    category: 1
+    sounds:
+    - {fileID: 8300000, guid: 393d80d1afe88ea4da985be904616972, type: 3}
+    volume: 0.32
+    volumeVariation: 0.025
+    pitch: 1.15
+    pitchVariation: 0.05
+    probability: 1
+    minimumInterval: 0.08
+    priority: 80
