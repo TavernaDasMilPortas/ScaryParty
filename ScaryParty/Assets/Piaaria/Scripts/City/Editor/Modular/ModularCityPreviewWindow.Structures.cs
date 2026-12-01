@@ -148,7 +148,7 @@ namespace ScaryParty.City.Editor.Modular
                 CityStructureAuthoring.ScanSlots(_pieceDraft); CityStructureAuthoring.Folder(CityStructureAuthoring.Root + "/Materials");
                 string id = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(_pieceSource)).Substring(0, 10);
                 for (int i = 0; i < _pieceDraft.materials.Count; i++)
-                { var b = _pieceDraft.materials[i]; if (b.source == null) continue; AssetDatabase.TryGetGUIDAndLocalFileIdentifier(b.source, out string sourceGuid, out long sourceLocalId); string key = Hash128.Compute(sourceGuid + ":" + sourceLocalId + ":" + b.rendererPath + ":" + b.slot).ToString().Substring(0, 12); string path = CityStructureAuthoring.Root + "/Materials/" + id + "_" + key + ".mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(path); if (mat == null) { mat = new Material(b.source); AssetDatabase.CreateAsset(mat, path); } b.material = mat; }
+                { var b = _pieceDraft.materials[i]; if (b.source == null) continue; AssetDatabase.TryGetGUIDAndLocalFileIdentifier(b.source, out string sourceGuid, out long sourceLocalId); string key = Hash128.Compute(sourceGuid + ":" + sourceLocalId + ":" + b.rendererPath + ":" + b.slot).ToString().Substring(0, 12); string path = CityStructureAuthoring.Root + "/Materials/" + id + "_" + (incoming ? key : i.ToString()) + ".mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(path); if (mat == null) { mat = new Material(b.source); AssetDatabase.CreateAsset(mat, path); } b.material = mat; }
                 AssetDatabase.SaveAssets();
             });
             if (incoming)
@@ -348,6 +348,7 @@ namespace ScaryParty.City.Editor.Modular
                 if(GUILayout.Button("Vincular modelo e encaixar (rascunho)")) RunStructureAction(StageIncomingModel);
             EditorGUILayout.LabelField("Estado salvo: "+_pieceSource.artState+" | Rascunho: "+_pieceDraft.artState,EditorStyles.boldLabel);
             EditorGUILayout.LabelField("Referência preservada (m): "+_pieceDraft.referenceSize.ToString("F2"));
+            if(!_pieceDraft.available) EditorGUILayout.HelpBox("Peça indisponível no catálogo. Ready não modifica esta flag; altere-a na aba Estruturas quando desejado.",MessageType.Warning);
             EditorGUILayout.LabelField("Colisores: "+_pieceDraft.colliders.Count+" | Anchors: "+_pieceDraft.anchors.Count+" | Física: "+_pieceDraft.physics);
             using(new EditorGUILayout.HorizontalScope())
             {
@@ -358,7 +359,7 @@ namespace ScaryParty.City.Editor.Modular
             _showCollision=EditorGUILayout.ToggleLeft("Mostrar colisores e anchors",_showCollision);
             // Rebuild only when the selected draft or the before/after mode changes.
             string key=IncomingPreviewKey();
-            if(!_incomingPreviewActive || key!=_incomingPreviewKey) RunStructureAction(RebuildIncomingPreview);
+            if(!_incomingPreviewActive || key!=_incomingPreviewKey) { try { RebuildIncomingPreview(); } catch(Exception ex) { _structureStatus="Prévia: "+ex.Message; } }
             DrawStructureViewport(GUILayoutUtility.GetRect(100,340,GUILayout.ExpandWidth(true)));
             DrawStructurePiece(true);
             using(new EditorGUILayout.HorizontalScope())
@@ -411,7 +412,7 @@ namespace ScaryParty.City.Editor.Modular
             {
                 PrepareIncomingDraft(draft,_incomingModel);
                 Undo.RecordObject(_pieceDraft,"Vincular arte urbana");
-                EditorUtility.CopySerialized(draft,_pieceDraft); _pieceDraft.hideFlags=HideFlags.HideAndDontSave;
+                string draftName=_pieceDraft.name; EditorUtility.CopySerialized(draft,_pieceDraft); _pieceDraft.name=draftName; _pieceDraft.hideFlags=HideFlags.HideAndDontSave;
                 _incomingBefore=false; _incomingPreviewKey=null;
             }
             finally { DestroyImmediate(draft); }
