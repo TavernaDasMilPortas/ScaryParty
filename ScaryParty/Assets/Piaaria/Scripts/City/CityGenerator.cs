@@ -849,12 +849,13 @@ public class CityGenerator : NetworkBehaviour
             _populationDirector.Initialize(config, seed + 3000, _pedestriansRoot.transform);
         }
 
-        if (config.maxTrafficVehicles > 0)
+        if (config.enableTraffic && config.maxTrafficVehicles > 0)
         {
             _trafficManager.SetNetworkRelay(this);
             _trafficManager.Initialize(_pathfinder, graph, seed + 1000, config.maxTrafficVehicles, config.trafficBaseSpeed);
         }
-        _eventManager.Initialize(graph, _trafficManager, config, seed + 2000, _eventsRoot.transform, this);
+        if (config.enableUrbanEvents)
+            _eventManager?.Initialize(graph, _trafficManager, config, seed + 2000, _eventsRoot.transform, this);
         if (IsSpawned && !IsServer && ClosuresSynchronized && _snapshotEdges != null)
             _eventManager.SynchronizeVisuals(new HashSet<int>(_snapshotEdges));
     }
@@ -1475,8 +1476,8 @@ public class CityGenerator : NetworkBehaviour
         _deliveryPointPlacer = _cityRoot.AddComponent<DeliveryPointPlacer>();
         _pathfinder = _cityRoot.AddComponent<CityGraphPathfinder>();
         _enemySpawnGen = _cityRoot.AddComponent<EnemySpawnPointGenerator>();
-        _trafficManager = _cityRoot.AddComponent<TrafficManager>();
-        _eventManager = _cityRoot.AddComponent<CityEventManager>();
+        _trafficManager = config.enableTraffic && config.maxTrafficVehicles > 0 ? _cityRoot.AddComponent<TrafficManager>() : null;
+        _eventManager = config.enableUrbanEvents ? _cityRoot.AddComponent<CityEventManager>() : null;
     }
 
     private Vector3[] CleanPolygon(Vector3[] poly)
