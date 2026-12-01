@@ -211,6 +211,22 @@ namespace ScaryParty.VisualStyles.Editor
             InspectPrefabByPath(VisualStyleAuditService.CharacterResourcesPrefabPath, "Resources:CharacterVisual", profile, ruleSet, result, uniqueMap, visitedAssets, VisualCategoryIds.Characters, VisualSemanticRole.NpcBody, true);
             InspectPrefabByPath(VisualStyleAuditService.PlayerArmaturePrefabPath, "Gameplay:PlayerArmature", profile, ruleSet, result, uniqueMap, visitedAssets, VisualCategoryIds.Characters, VisualSemanticRole.PlayerBody, true);
 
+            // Runtime enemy catalog instantiates the generated visual prefabs rather than
+            // the human rig. Discover their actual renderer materials, not FBX names.
+            const string enemyVisualFolder = "Assets/Piaaria/EnemyArena/Generated";
+            if (AssetDatabase.IsValidFolder(enemyVisualFolder))
+            {
+                foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { enemyVisualFolder }))
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (!Path.GetFileNameWithoutExtension(path).StartsWith("Visual_", StringComparison.Ordinal)) continue;
+                    var visual = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    InspectPrefabObject(visual, path, "Gameplay:Monster:" + Path.GetFileNameWithoutExtension(path),
+                        profile, ruleSet, result, uniqueMap, visitedAssets,
+                        VisualCategoryIds.Characters, VisualSemanticRole.NpcBody, false);
+                }
+            }
+
             // City Module Catalog (includes any future 13th+ pieces!)
             var moduleCatalog = AssetDatabase.LoadAssetAtPath<CityModuleCatalog>(VisualStyleAuditService.CityModuleCatalogPath);
             if (moduleCatalog != null && moduleCatalog.definitions != null)

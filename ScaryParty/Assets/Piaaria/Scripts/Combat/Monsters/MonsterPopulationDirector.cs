@@ -436,8 +436,15 @@ namespace ScaryParty.Combat.Monsters
             if (entry == null) return null;
             var root = new GameObject("VisualRoot");
             root.transform.SetParent(go.transform, false);
+            // Configure the binder before Awake so no generic slot fallback can repaint the rig.
+            root.SetActive(false);
             animator = EnemyArenaCatalog.InstantiateVisual(entry, root.transform);
             if (animator == null) { root.name = "FailedVisual"; DestroyObjectSafe(root); return null; }
+            var binder = root.AddComponent<ScaryParty.VisualStyles.VisualStyleBinder>();
+            binder.contextKey = "monster_visual:" + entry.id;
+            binder.defaultCategoryId = ScaryParty.VisualStyles.VisualCategoryIds.Characters;
+            binder.defaultRole = ScaryParty.VisualStyles.VisualSemanticRole.Unclassified;
+            root.SetActive(true);
             var rig = go.GetComponent<EntityVisualAnchorRig>() ?? go.AddComponent<EntityVisualAnchorRig>();
             rig.rigRole = EntityVisualAnchorRig.RigRole.Monster;
             rig.placeholderId = $"monster_{species}";

@@ -63,11 +63,13 @@ namespace ScaryParty.VisualStyles
 
             if (_library == null) return sourceMaterial;
 
-            // Authored food models may have several renderers and identically named FBX materials.
-            // Resolve each actual asset reference first; a shared role or name fallback would repaint
-            // their distinct colors/textures. Missing mappings remain original until editor sync.
-            if (sourceMaterial != null && roleHint == VisualSemanticRole.FoodGeneric &&
-                categoryHint == VisualCategoryIds.Food)
+            // Authored food and monster rigs require exact source-asset mappings. A generic
+            // role or name fallback would repaint distinct skin, clothing and eye slots.
+            // Preserve the original until the editor has generated a matching preset material.
+            bool authoredMonster = !string.IsNullOrEmpty(contextKey) &&
+                contextKey.StartsWith("monster_visual:", StringComparison.Ordinal);
+            if (sourceMaterial != null && (authoredMonster ||
+                (roleHint == VisualSemanticRole.FoodGeneric && categoryHint == VisualCategoryIds.Food)))
             {
                 if (_library.ContainsTargetMaterial(sourceMaterial)) return sourceMaterial;
                 if (_library.TryGetMappedMaterial(sourceMaterial, out MappedMaterialEntry foodMapping) &&
