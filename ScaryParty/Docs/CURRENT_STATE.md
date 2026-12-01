@@ -9,6 +9,8 @@
 **Última Revisão:** 28/11/2026
 **Branch Atual:** `main` (Expansão Procedural da Cidade + Pizza Studio 2.0 + Blindagem `[E]`/NetworkPrefabs)
 **Último Bloco Concluído:** **Expansão Procedural da Cidade (`Assets/Piaaria/Scripts/City/{SpecialLots,UrbanProps}`, `Art/City/Urban/`, `ScriptableObjects/City/Urban/`): importação verificada dos 13 modelos urbanos (incluindo recuperação de `arvore1.fbx` via Blender 4.5), reserva determinística de quadras e praças, mobiliário de calçada com mapa de ocupação, semáforo multilentes, manifesto FNV-1a + sincronização NGO, minimapa, trailer, extensão Odin no Studio e bateria de 120 seeds validada em `.NET` (`0` erros), integrada com Pizza Studio 2.0 e blindagem de interações `[E]`/NavMesh.**
+**Encaixes nas costas (01/12/2026, branch `fix/armory-combat-integration`):** Attachment Studio ganhou contexto Costas e atalhos para escopeta/mochila. Perfis só substituem os encaixes legados após Salvar; runtime preserva identidade, materiais e efeitos da mochila. Prévia e montagem usam a mesma normalização. Validação Unity/host-cliente pendente; roteiro em [ArmoryIntegration](Experience/ArmoryIntegration.md).
+
 **Pipeline de Renderização:** Universal Render Pipeline (URP) com Cel Shading / Toon Shader
 
 

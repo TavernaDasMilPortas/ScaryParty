@@ -40,14 +40,20 @@ namespace ScaryParty.Pizzeria.Composition
             Transform existing = root.transform.Find(ContainerName);
             if (existing != null)
             {
-                var existingBike = existing.GetComponentInChildren<DeliveryMotorcycleController>(true);
                 var existingRack = existing.GetComponentInChildren<WeaponRackStation>(true);
                 bool variantMatches = anchors.layoutVariant == targetVariant && anchors.authoredVersion == targetVersion;
                 bool centerMatches = Vector3.Distance(existing.localPosition, localPatioCenter) < 0.25f;
-                if (existingBike != null && existingRack != null &&
+                if (existingRack != null &&
                     anchors.HasCompleteExteriorAnchors() && anchors.HasCompleteSpawnAnchors() &&
                     variantMatches && centerMatches)
                 {
+                    if (existingRack.GetComponentsInChildren<WeaponRackSlotInteractable>(true).Length != 4 || (Resources.Load<GameObject>("CombatAssets/Armory") != null && existingRack.transform.Find("Armory_Mesh") == null))
+                    {
+                        Vector3 rackPosition = existing.InverseTransformPoint(existingRack.transform.position);
+                        existingRack.gameObject.SetActive(false);
+                        if (Application.isPlaying) Object.Destroy(existingRack.gameObject); else Object.DestroyImmediate(existingRack.gameObject);
+                        BuildWeaponRack(existing, rackPosition);
+                    }
                     return;
                 }
 
@@ -86,16 +92,11 @@ namespace ScaryParty.Pizzeria.Composition
 
             // 2. Garagem + Moto (no frame orientado para a rua)
             Vector3 bikeLocalOffset = new Vector3(-2.6f, 0.05f, 1.8f);
-            Vector3 bikeWorldPos = exitFrame.transform.TransformPoint(bikeLocalOffset);
             anchors.motorcycleSpawn_01 = ResolveOrCreateAnchor(exitFrame.transform, "MotorcycleSpawn_01", bikeLocalOffset, Quaternion.identity);
             anchors.motorcycleRecovery = ResolveOrCreateAnchor(exitFrame.transform, "MotorcycleRecovery", bikeLocalOffset + new Vector3(0f, 0.05f, -0.5f), Quaternion.identity);
             anchors.dismountLeft = ResolveOrCreateAnchor(exitFrame.transform, "DismountLeft", bikeLocalOffset + new Vector3(-1.35f, 0.05f, 0f), Quaternion.identity);
             anchors.dismountRight = ResolveOrCreateAnchor(exitFrame.transform, "DismountRight", bikeLocalOffset + new Vector3(1.35f, 0.05f, 0f), Quaternion.identity);
             BuildParkingStripes(exitFrame.transform, bikeLocalOffset);
-
-            // R08: Bounds mundiais computados pelos 4 cantos transformados do patioRect (suporta 0°, 90°, 180°, 270°)
-            Bounds lotBounds = ComputeWorldBoundsFromLocalRect(root.transform, patioRect, floorLocalY, 4f);
-            BuildMotorcycle(exitFrame.transform, bikeWorldPos, exitRot, lotBounds, anchors.streetExit);
 
             // 3. Expedição e Recebimento
             anchors.dispatch = ResolveOrCreateAnchor(container.transform, "Dispatch", new Vector3(-3.8f, 0.05f, -3.5f), Quaternion.identity);
@@ -115,21 +116,6 @@ namespace ScaryParty.Pizzeria.Composition
 
             // 5. R03: Instalar âncoras de spawn de jogadores e funcionários a partir do profile/padrões
             InstallSpawnAnchors(root, anchors, profile, floorLocalY);
-        }
-
-        private static Bounds ComputeWorldBoundsFromLocalRect(Transform rootTransform, Rect localRect, float floorLocalY, float height)
-        {
-            Vector3[] corners =
-            {
-                rootTransform.TransformPoint(new Vector3(localRect.xMin, floorLocalY, localRect.yMin)),
-                rootTransform.TransformPoint(new Vector3(localRect.xMax, floorLocalY, localRect.yMin)),
-                rootTransform.TransformPoint(new Vector3(localRect.xMin, floorLocalY, localRect.yMax)),
-                rootTransform.TransformPoint(new Vector3(localRect.xMax, floorLocalY, localRect.yMax))
-            };
-            Bounds b = new Bounds(corners[0], Vector3.zero);
-            for (int i = 1; i < corners.Length; i++) b.Encapsulate(corners[i]);
-            b.Encapsulate(b.center + Vector3.up * height);
-            return b;
         }
 
         private static void InstallSpawnAnchors(PizzeriaRoot root, PizzeriaExteriorAnchors anchors, PizzeriaLayoutProfile profile, float floorLocalY)
@@ -237,140 +223,72 @@ namespace ScaryParty.Pizzeria.Composition
             TintObject(backstop, new Color(0.28f, 0.24f, 0.22f));
         }
 
-        private static void BuildMotorcycle(Transform parent, Vector3 worldPos, Quaternion rot, Bounds lotBounds, Transform streetExitAnchor = null)
-        {
-            var bike = new GameObject("DeliveryMotorcycle");
-            bike.transform.SetParent(parent, false);
-            bike.transform.SetPositionAndRotation(worldPos, rot);
-
-            var collider = bike.AddComponent<BoxCollider>();
-            collider.center = new Vector3(0f, 0.6f, 0f);
-            collider.size = new Vector3(0.9f, 1.15f, 2.1f);
-
-            var sensorGo = new GameObject("ImpactSensor");
-            sensorGo.transform.SetParent(bike.transform, false);
-            var triggerSensor = sensorGo.AddComponent<BoxCollider>();
-            triggerSensor.isTrigger = true;
-            triggerSensor.center = new Vector3(0f, 0.65f, 0.05f);
-            triggerSensor.size = new Vector3(1.05f, 1.15f, 2.25f);
-
-            var rb = bike.AddComponent<Rigidbody>();
-            rb.isKinematic = true;
-            rb.useGravity = false;
-            rb.interpolation = RigidbodyInterpolation.Interpolate;
-
-            var bikeRig = bike.AddComponent<ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig>();
-            bikeRig.rigRole = ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig.RigRole.Motorcycle;
-            bikeRig.placeholderId = "delivery_motorcycle";
-
-            var manifest = ScaryParty.Pizzeria.Authoring.PlaytestReferenceManifest.LoadDefault();
-            Transform seat = null;
-            Transform hbLeft = null;
-            Transform hbRight = null;
-            Transform leftExit = null;
-            Transform rightExit = null;
-            Transform cargoRack = null;
-
-            if (manifest != null && manifest.motorcycleVisualPrefab != null)
-            {
-                var inst = Object.Instantiate(manifest.motorcycleVisualPrefab, bike.transform, false);
-                inst.name = "MotorcycleVisual";
-                inst.transform.localPosition = Vector3.zero;
-                inst.transform.localRotation = Quaternion.identity;
-                foreach (var visualCollider in inst.GetComponentsInChildren<Collider>(true))
-                {
-                    visualCollider.enabled = false;
-                    Object.Destroy(visualCollider);
-                }
-
-                var prefabRig = inst.GetComponentInChildren<ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig>(true);
-                if (prefabRig != null)
-                {
-                    seat = prefabRig.seatAnchor;
-                    hbLeft = prefabRig.handlebarLeftAnchor;
-                    hbRight = prefabRig.handlebarRightAnchor;
-                    leftExit = prefabRig.leftDismountAnchor;
-                    rightExit = prefabRig.rightDismountAnchor;
-                    cargoRack = prefabRig.cargoAnchor;
-                }
-            }
-            else
-            {
-                Debug.LogError("Motorcycle visual prefab missing. Import the final model using the motorcycle setup tool.");
-            }
-
-            if (seat == null) seat = bikeRig.ResolveAnchor(ref bikeRig.seatAnchor, "RiderSeatAnchor", new Vector3(0f, 0.78f, -0.1f), Vector3.zero);
-            else bikeRig.seatAnchor = seat;
-            if (hbLeft == null) hbLeft = bikeRig.ResolveAnchor(ref bikeRig.handlebarLeftAnchor, "HandlebarLeftAnchor", new Vector3(-0.32f, 1.02f, 0.52f), Vector3.zero);
-            else bikeRig.handlebarLeftAnchor = hbLeft;
-            if (hbRight == null) hbRight = bikeRig.ResolveAnchor(ref bikeRig.handlebarRightAnchor, "HandlebarRightAnchor", new Vector3(0.32f, 1.02f, 0.52f), Vector3.zero);
-            else bikeRig.handlebarRightAnchor = hbRight;
-            if (leftExit == null) leftExit = bikeRig.ResolveAnchor(ref bikeRig.leftDismountAnchor, "LeftExitAnchor", new Vector3(-1.35f, 0.05f, 0f), Vector3.zero);
-            else bikeRig.leftDismountAnchor = leftExit;
-            if (rightExit == null) rightExit = bikeRig.ResolveAnchor(ref bikeRig.rightDismountAnchor, "RightExitAnchor", new Vector3(1.35f, 0.05f, 0f), Vector3.zero);
-            else bikeRig.rightDismountAnchor = rightExit;
-            if (cargoRack == null) cargoRack = bikeRig.ResolveAnchor(ref bikeRig.cargoAnchor, "CargoRackAnchor", new Vector3(0f, 0.86f, -0.78f), Vector3.zero);
-            else bikeRig.cargoAnchor = cargoRack;
-
-            var ctrl = bike.AddComponent<DeliveryMotorcycleController>();
-            ctrl.ConfigureParking(
-                worldPos,
-                rot,
-                lotBounds,
-                seat,
-                hbLeft,
-                hbRight,
-                leftExit,
-                rightExit,
-                cargoRack,
-                streetExitAnchor);
-        }
-
         private static void BuildWeaponRack(Transform parent, Vector3 localPos)
         {
             var rackGo = new GameObject("WeaponRackStation");
             rackGo.transform.SetParent(parent, false);
             rackGo.transform.localPosition = localPos;
-            rackGo.transform.localRotation = Quaternion.identity;
-
-            var rackCol = rackGo.AddComponent<BoxCollider>();
-            rackCol.center = new Vector3(0f, 0.9f, 0f);
-            rackCol.size = new Vector3(1.5f, 1.8f, 0.5f);
-
-            var frame = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            frame.name = "RackBoard";
-            frame.transform.SetParent(rackGo.transform, false);
-            frame.transform.localPosition = new Vector3(0f, 0.95f, 0f);
-            frame.transform.localScale = new Vector3(1.45f, 1.75f, 0.14f);
-            DestroyCollider(frame);
-            TintObject(frame, new Color(0.24f, 0.17f, 0.12f));
-
-            // Slot Pistola
-            var pistolSlot = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            pistolSlot.name = "RackSlot_Pistol";
-            pistolSlot.transform.SetParent(rackGo.transform, false);
-            pistolSlot.transform.localPosition = new Vector3(-0.36f, 1.15f, 0.12f);
-            pistolSlot.transform.localScale = new Vector3(0.35f, 0.22f, 0.14f);
-            TintObject(pistolSlot, new Color(0.18f, 0.22f, 0.28f));
-
-            // Slot Escopeta
-            var shotgunSlot = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            shotgunSlot.name = "RackSlot_Shotgun";
-            shotgunSlot.transform.SetParent(rackGo.transform, false);
-            shotgunSlot.transform.localPosition = new Vector3(0.32f, 1.15f, 0.12f);
-            shotgunSlot.transform.localScale = new Vector3(0.55f, 0.24f, 0.14f);
-            TintObject(shotgunSlot, new Color(0.32f, 0.24f, 0.18f));
-
+            var rack = rackGo.AddComponent<WeaponRackStation>();
+            var solid = new GameObject("RackBodyCollider"); solid.transform.SetParent(rackGo.transform, false);
+            var bodyCollider = solid.AddComponent<BoxCollider>(); bodyCollider.center = new Vector3(0f,.9f,-.08f); bodyCollider.size = new Vector3(1.45f,1.8f,.14f);
             var rackRig = rackGo.AddComponent<ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig>();
             rackRig.rigRole = ScaryParty.Pizzeria.Presentation.EntityVisualAnchorRig.RigRole.Station;
             rackRig.placeholderId = "weapon_rack";
-            rackRig.stationSlots = new[] { pistolSlot.transform, shotgunSlot.transform };
+            var model = Resources.Load<GameObject>("CombatAssets/Armory");
+            if (model != null)
+            {
+                var inst = Object.Instantiate(model, rackGo.transform, false);
+                inst.name = "Armory_Mesh";
+                foreach (var c in inst.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+            }
+            else
+            {
+                var frame = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                frame.name = "RackBoard";
+                frame.transform.SetParent(rackGo.transform, false);
+                frame.transform.localPosition = new Vector3(0f, .95f, 0f);
+                frame.transform.localScale = new Vector3(1.45f, 1.75f, .14f);
+                DestroyCollider(frame);
+                TintObject(frame, new Color(.24f, .17f, .12f));
+            }
+            // Colliders stay active when the item is removed. Visuals are separate children.
+            rackRig.stationSlots = new[]
+            {
+                BuildRackSlot(rack, 1, WeaponType.Pistol, new Vector3(-.37f, 1.42f, .23f), new Vector3(.55f,.30f,.35f)),
+                BuildRackSlot(rack, 2, WeaponType.Pistol, new Vector3(.37f, 1.42f, .23f), new Vector3(.55f,.30f,.35f)),
+                BuildRackSlot(rack, 3, WeaponType.Shotgun, new Vector3(0f, .96f, .23f), new Vector3(1.35f,.30f,.35f)),
+                BuildRackSlot(rack, 4, WeaponType.Club, new Vector3(0f, .50f, .23f), new Vector3(1.35f,.30f,.35f))
+            };
+        }
 
-            var rack = rackGo.AddComponent<WeaponRackStation>();
-            rack.ConfigureVisuals(pistolSlot, shotgunSlot);
-
-            pistolSlot.AddComponent<WeaponRackSlotInteractable>().Configure(rack, WeaponType.Pistol);
-            shotgunSlot.AddComponent<WeaponRackSlotInteractable>().Configure(rack, WeaponType.Shotgun);
+        private static Transform BuildRackSlot(WeaponRackStation rack, uint id, WeaponType type, Vector3 position, Vector3 size)
+        {
+            var slot = new GameObject("RackSlot_" + id + "_" + type);
+            slot.transform.SetParent(rack.transform, false);
+            var authored = ScaryParty.Pizzeria.Presentation.ItemVisualWrapper.FindDeepChild(rack.transform, "Slot_" + id);
+            slot.transform.localPosition = authored != null ? rack.transform.InverseTransformPoint(authored.position) : position;
+            if (authored != null) slot.transform.rotation = authored.rotation;
+            var col = slot.AddComponent<BoxCollider>();
+            col.size = size;
+            var profile = CombatVisuals.LoadProfile((byte)type);
+            GameObject visual;
+            if (profile != null && profile.visualPrefab != null)
+            {
+                visual = new GameObject("Weapon_Visual");
+                var wrapper = visual.AddComponent<ScaryParty.Pizzeria.Presentation.ItemVisualWrapper>();
+                wrapper.BindVisual(profile, Object.Instantiate(profile.visualPrefab));
+                wrapper.AttachTo(slot.transform, profile.stationSlotPose, slot.layer);
+            }
+            else
+            {
+                visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                visual.transform.SetParent(slot.transform, false);
+                visual.transform.localScale = type == WeaponType.Pistol ? new Vector3(.35f,.12f,.10f) : new Vector3(.85f,.10f,.10f);
+                DestroyCollider(visual);
+                TintObject(visual, new Color(.23f,.24f,.27f));
+            }
+            slot.AddComponent<WeaponRackSlotInteractable>().Configure(rack, type, id, visual);
+            return slot.transform;
         }
 
         private static void BuildPracticeDummy(Transform parent, Vector3 localPos)

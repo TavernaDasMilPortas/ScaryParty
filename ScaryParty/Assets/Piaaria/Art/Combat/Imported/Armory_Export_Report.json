@@ -1,0 +1,117 @@
+[
+  {
+    "source": "armory.blend",
+    "output": "Armory.fbx",
+    "object": "Cube",
+    "evaluated_vertices": 956,
+    "bytes": 38972
+  },
+  {
+    "source": "pistola.blend",
+    "output": "Pistol.fbx",
+    "object": "Cube",
+    "evaluated_vertices": 583,
+    "bytes": 39596
+  },
+  {
+    "source": "espingarda.blend",
+    "output": "Shotgun.fbx",
+    "object": "Cube",
+    "evaluated_vertices": 497,
+    "bytes": 37388
+  },
+  {
+    "source": "porrete.blend",
+    "output": "Club.fbx",
+    "object": "porrete",
+    "evaluated_vertices": 368,
+    "bytes": 24988
+  },
+  {
+    "source": "personagem_pistola.blend",
+    "output": "Pistol_Fire.fbx",
+    "action": "Pistol_Fire",
+    "frames": [
+      1,
+      9
+    ],
+    "fps": 24.0,
+    "bones": [
+      "central",
+      "chest",
+      "neck",
+      "head",
+      "shoulder.l",
+      "arm1.l",
+      "arm2.l",
+      "shoulder.r",
+      "arm1.r",
+      "arm2.r",
+      "hip.l",
+      "leg1.l",
+      "leg2.l",
+      "hip.r",
+      "leg1.r",
+      "leg2.r"
+    ],
+    "bytes": 261260
+  },
+  {
+    "source": "personagem_espingarda.blend",
+    "output": "Shotgun_Fire.fbx",
+    "action": "Shotgun_Fire",
+    "frames": [
+      1,
+      17
+    ],
+    "fps": 24.0,
+    "bones": [
+      "central",
+      "chest",
+      "neck",
+      "head",
+      "shoulder.l",
+      "arm1.l",
+      "arm2.l",
+      "shoulder.r",
+      "arm1.r",
+      "arm2.r",
+      "hip.l",
+      "leg1.l",
+      "leg2.l",
+      "hip.r",
+      "leg1.r",
+      "leg2.r"
+    ],
+    "bytes": 272732
+  },
+  {
+    "source": "personagem_porrete.blend",
+    "output": "Club_Attack.fbx",
+    "action": "Club_Attack",
+    "frames": [
+      1,
+      14
+    ],
+    "fps": 24.0,
+    "bones": [
+      "central",
+      "chest",
+      "neck",
+      "head",
+      "shoulder.l",
+      "arm1.l",
+      "arm2.l",
+      "shoulder.r",
+      "arm1.r",
+      "arm2.r",
+      "hip.l",
+      "leg1.l",
+      "leg2.l",
+      "hip.r",
+      "leg1.r",
+      "leg2.r"
+    ],
+    "bytes": 270428
+  }
+]

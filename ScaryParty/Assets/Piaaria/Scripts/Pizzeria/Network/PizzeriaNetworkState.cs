@@ -97,7 +97,7 @@ namespace ScaryParty.Pizzeria.Network
                 var w = Weapons[i];
                 if (w.IsAvailableOnRack || w.OwnerClientId != playerId || w.IsSlinged) continue;
                 if (w.WeaponType == 2) return true; // Shotgun (2 maos)
-                if (w.WeaponType == 1 && slotId == (int)ScaryParty.Pizzeria.Domain.Types.HandSlotIndex.Right) return true; // Pistola na mao direita
+                if ((w.WeaponType == 1 || w.WeaponType == 3) && slotId == (int)ScaryParty.Pizzeria.Domain.Types.HandSlotIndex.Right) return true; // Pistola na mao direita
             }
             return false;
         }

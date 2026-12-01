@@ -158,6 +158,7 @@ namespace ScaryParty.Pizzeria.Player
                     {
                         rightDesc = $"Pistola #{weapon.WeaponId} (1 mão)";
                     }
+                    else if (weapon.WeaponType == 3) rightDesc = "Porrete (1 mão)";
                 }
                 else if (netState.TryGetSlingedWeapon(myId, out _))
                 {

@@ -30,6 +30,32 @@ namespace ScaryParty.Combat
         private bool _wasIncapacitatedSpeedOverride;
         private bool _hasAudioSnapshot, _audioWasDead;
         private int _audioHp;
+        private float _damageFlashUntil;
+        private Vector3 _damageDisplacement;
+        public void PlayDamageFeedback(Vector3 displacement)
+        {
+            if (_netObj == null || !_netObj.IsOwner) return;
+            _damageFlashUntil = Time.unscaledTime + .32f;
+            _damageDisplacement = Vector3.ClampMagnitude(displacement, .35f);
+        }
+        private void OnGUI()
+        {
+            if (_netObj == null || !_netObj.IsOwner || Event.current.type != EventType.Repaint || Time.unscaledTime >= _damageFlashUntil) return;
+            var old = GUI.color; int depth = GUI.depth;
+            GUI.depth = -100;
+            GUI.color = new Color(1f, .05f, .05f, .30f * Mathf.Clamp01((_damageFlashUntil - Time.unscaledTime) / .32f));
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = old; GUI.depth = depth;
+        }
+        private void LateUpdate()
+        {
+            if (_netObj == null || !_netObj.IsOwner || IsDead || IsIncapacitated) { _damageDisplacement = Vector3.zero; return; }
+            if (_damageDisplacement.sqrMagnitude < .00001f) return;
+            var cc = GetComponent<CharacterController>();
+            if (cc == null || !cc.enabled || WeaponController.LocalDrivingMotorcycle) { _damageDisplacement = Vector3.zero; return; }
+            Vector3 step = Vector3.MoveTowards(Vector3.zero, _damageDisplacement, 3f * Time.deltaTime);
+            cc.Move(step); _damageDisplacement -= step;
+        }
 
         public const ulong NoSpectatorTarget = ulong.MaxValue;
 
@@ -145,7 +171,6 @@ namespace ScaryParty.Combat
             bool incap = hasState && dto.IsIncapacitated && !isDead;
             float rescue = hasState ? dto.RescueRemainingSeconds : 0f;
 
-            // Observe replicated combat state on every peer, not just the owner.
             if (hasState && _netObj != null && _netObj.IsSpawned)
             {
                 if (_hasAudioSnapshot)

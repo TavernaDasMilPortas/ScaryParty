@@ -59,6 +59,13 @@ namespace ScaryParty.Pizzeria.Presentation
         public BoneAttachmentBinding remoteLeftAttachment;
         public BoneAttachmentBinding remoteRightAttachment;
 
+        [Header("Costas (bandoleira / mochila)")]
+        [Tooltip("Ativado ao salvar o contexto Costas no Attachment Studio. Desativado mantém o encaixe anterior da gameplay.")]
+        public bool useBackPose;
+        public ItemPoseOffset backPose = ItemPoseOffset.Identity;
+        [Tooltip("Âncora exclusiva das costas. Não utiliza o padrão global das mãos.")]
+        public BoneAttachmentBinding backAttachment;
+
         public BoneAttachmentBinding RemoteAttachment(int handIndex) =>
             handIndex == 0 ? remoteLeftAttachment : remoteRightAttachment;
 

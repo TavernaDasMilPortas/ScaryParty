@@ -4,8 +4,8 @@ public class PistolWeapon : WeaponBase
 {
     private void Awake()
     {
-        fireRate = 0.3f;
-        damage = 25;
+        fireRate = ScaryParty.Combat.WeaponRules.Cadence(1);
+        damage = ScaryParty.Combat.WeaponRules.Damage(1);
     }
 
     public override void Shoot()

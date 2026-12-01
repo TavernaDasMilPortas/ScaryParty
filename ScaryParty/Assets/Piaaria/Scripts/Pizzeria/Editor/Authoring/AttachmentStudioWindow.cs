@@ -13,7 +13,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
     public class AttachmentStudioWindow : OdinEditorWindow
     {
         private const string CharacterPath = "Assets/Piaaria/Prefabs/Characters/CharacterVisual.prefab";
-        private enum Context { RemoteRight, RemoteLeft, FirstPersonRight, FirstPersonLeft }
+        private enum Context { RemoteRight, RemoteLeft, FirstPersonRight, FirstPersonLeft, [LabelText("Costas / bandoleira / mochila")] Back }
         private enum Manipulator { None, Move, Rotate, Scale }
 
         [HorizontalGroup("Main", Width=330), VerticalGroup("Main/Controls"), Title("1. Conteúdo")]
@@ -21,8 +21,25 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         public ItemPresentationProfile Profile;
         [VerticalGroup("Main/Controls"), AssetsOnly, OnValueChanged(nameof(ChangeCharacter)), Tooltip("Prefab original não é alterado.")]
         public GameObject Character;
+        [VerticalGroup("Main/Controls"), Button("Escopeta — encaixe nas costas")]
+        private void EditSlungWeapon()=>OpenSlungWeapon();
+        [VerticalGroup("Main/Controls"), Button("Mochila — encaixe nas costas")]
+        private void EditBackpack()=>OpenBackpack();
         [VerticalGroup("Main/Controls"), OnValueChanged(nameof(LoadDraft)), SerializeField]
         private Context context;
+        [VerticalGroup("Main/Controls"), ShowIf(nameof(IsBackpack)), OnValueChanged(nameof(Rebuild)), SerializeField]
+        [LabelText("Mochila de referência"), Tooltip("Arraste a mochila com DeliveryBagAuthoring da cena ou prefab. A prévia usa a mesma normalização da gameplay.")]
+        private ScaryParty.Pizzeria.Authoring.DeliveryBagAuthoring backpackSource;
+        [VerticalGroup("Main/Controls"), ShowIf(nameof(IsBackpack)), Button("Atualizar referência da mochila")]
+        private void RefreshBackpackReference()
+        {
+            if (backpackSource == null) backpackSource = BackAttachmentProfileEditor.FindSource();
+            BackAttachmentProfileEditor.CaptureReference(Profile, backpackSource);
+            Rebuild();
+        }
+        [VerticalGroup("Main/Controls"), ShowIf(nameof(IsBack)), InfoBox("Salvar ativa o encaixe nas costas na gameplay. Escopeta: guardar com G. Mochila: vestir com E. Poses das mãos ficam independentes. Outras armas só aparecem nas costas se a gameplay permitir guardá-las.")]
+        [ShowInInspector, ReadOnly, DisplayAsString]
+        private string BackContextLabel => IsBackpack ? "Mochila de entregas" : "Arma nas costas";
         [VerticalGroup("Main/Controls"), Title("2. Calibração do rig"), ValueDropdown(nameof(EndpointProfiles)), OnValueChanged(nameof(SelectCalibration))]
         [Tooltip("Perfil compartilhado por personagem. Crie uma vez e reutilize em todos os itens."), SerializeField]
         private BoneEndpointProfile endpointProfile;
@@ -129,6 +146,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         private void SaveProfile()
         {
             if(!CanSave)return;
+            if(IsBackpack && backpackSource!=null)BackAttachmentProfileEditor.CaptureReference(Profile,backpackSource);
             var targets=string.IsNullOrEmpty(Profile.presentationKey)
                 ? new[]{Profile}
                 : StudioAssetPicker.Find(typeof(ItemPresentationProfile)).OfType<ItemPresentationProfile>()
@@ -143,6 +161,7 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
                     case Context.RemoteLeft: p.remoteLeftHandPose=pose;p.remoteLeftAttachment=CurrentBinding;break;
                     case Context.FirstPersonRight: p.fpRightHandPose=pose;break;
                     case Context.FirstPersonLeft: p.fpLeftHandPose=pose;break;
+                    case Context.Back: p.backPose=pose;p.backAttachment=CurrentBinding;p.useBackPose=true;break;
                 }
                 EditorUtility.SetDirty(p);
             }
@@ -151,16 +170,18 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         [VerticalGroup("Main/Controls"), Button("Recarregar do asset"), Tooltip("Descarta alterações ainda não salvas no item.")]
         private void LoadDraft()
         {
-            var b=Profile!=null && IsRemote?Profile.RemoteAttachment(IsLeft?0:1):default;
+            var b=Profile==null?default:IsBack?Profile.backAttachment:IsRemote?Profile.RemoteAttachment(IsLeft?0:1):default;
             overrideBone=b.enabled;
             endpointProfile=b.endpointProfile!=null && b.endpointProfile.characterPrefab==Character?b.endpointProfile:BoneEndpointBaker.FindProfile(Character);
             var active=!overrideBone && IsRemote && HasCalibration?endpointProfile.DefaultHand(IsLeft?0:1):b;
             bonePath=active.bonePath;endpoint=active.endpoint;tailLocal=active.tailLocal;customLocal=active.customLocal;
             useSharedTail=active.useSharedTail && HasCalibration;socketName=active.socketName;
-            pose=Profile==null?ItemPoseOffset.Identity:IsRemote?(IsLeft?Profile.remoteLeftHandPose:Profile.remoteRightHandPose):
+            pose=IsBack ? (Profile!=null && Profile.useBackPose ? Profile.backPose :
+                IsBackpack ? BackAttachmentUtility.DefaultBackpackPose : BackAttachmentUtility.DefaultWeaponPose) :
+                Profile==null?ItemPoseOffset.Identity:IsRemote?(IsLeft?Profile.remoteLeftHandPose:Profile.remoteRightHandPose):
                 (IsLeft?Profile.fpLeftHandPose:Profile.fpRightHandPose);
             Rebuild();
-            if(IsRemote && (overrideBone || HasCalibration) && ResolveSelectedBone()!=null && tailLocal.sqrMagnitude<1e-10f && !useSharedTail)
+            if(IsCharacter && (IsBack || overrideBone || HasCalibration) && ResolveSelectedBone()!=null && tailLocal.sqrMagnitude<1e-10f && !useSharedTail)
             {
                 var estimate=EstimateFor(bonePath);if(estimate!=null)tailLocal=estimate.tailLocal;
                 useSharedTail=SharedEntry!=null && SharedEntry.source!=BoneEndpointSource.Unknown;
@@ -182,6 +203,8 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         private void Frame(){FrameBounds();Repaint();}
         [ButtonGroup("Main/Preview/Views"), Button("Frente")]
         private void Front(){yaw=180;pitch=0;Repaint();}
+        [ButtonGroup("Main/Preview/Views"), Button("Costas")]
+        private void BackView(){yaw=0;pitch=10;Repaint();}
         [ButtonGroup("Main/Preview/Views"), Button("Lado")]
         private void Side(){yaw=90;pitch=0;Repaint();}
         [ButtonGroup("Main/Preview/Views"), Button("Bone")]
@@ -206,9 +229,12 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         private int activeAxis=-1;
         private Vector2 dragDirection;
         private float dragWorldPerPixel;
+        private bool IsBack=>context==Context.Back;
+        private bool IsBackpack=>Profile!=null && Profile.presentationKey==BackAttachmentUtility.BackpackKey;
+        private bool IsCharacter=>IsRemote || IsBack;
         private bool IsRemote=>context==Context.RemoteLeft || context==Context.RemoteRight;
         private bool IsLeft=>context==Context.RemoteLeft || context==Context.FirstPersonLeft;
-        private bool ShowBones=>IsRemote && (overrideBone || HasCalibration);
+        private bool ShowBones=>IsBack || (IsRemote && (overrideBone || HasCalibration));
         private bool ShowGlobalHandSave=>IsRemote && !overrideBone && HasCalibration;
         private bool ShowTail=>ShowBones && (endpoint==AttachmentEndpoint.Tail || endpoint==AttachmentEndpoint.Center);
         private bool ShowManualTail=>ShowTail && (!useSharedTail || SharedEntry==null || SharedEntry.source==BoneEndpointSource.Unknown);
@@ -217,21 +243,50 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         private bool HasCalibration=>endpointProfile!=null && endpointProfile.characterPrefab==Character;
         private BoneEndpointEntry SharedEntry=>HasCalibration?endpointProfile.FindBone(bonePath):null;
         private bool HasTail=>CurrentBinding.ResolvedTail.sqrMagnitude>1e-10f;
-        private bool CanSave=>Profile!=null && (!ShowBones || (ResolveSelectedBone()!=null && rigRoot.GetComponent<CharacterVisualController>()!=null &&
+        private bool CanSave=>Profile!=null && (!IsBack || wrapper!=null) && (!ShowBones || (ResolveSelectedBone()!=null && rigRoot.GetComponent<CharacterVisualController>()!=null &&
             (!ShowTail || HasTail) && (!ShowSocket || (HasCalibration && endpointProfile.FindSocket(socketName,bonePath)!=null)))) &&
             pose.scale.x>0 && pose.scale.y>0 && pose.scale.z>0;
-        private BoneAttachmentBinding CurrentBinding=>new BoneAttachmentBinding{enabled=overrideBone,bonePath=bonePath,endpoint=endpoint,
+        private BoneAttachmentBinding CurrentBinding=>new BoneAttachmentBinding{enabled=IsBack || overrideBone,bonePath=bonePath,endpoint=endpoint,
             tailLocal=tailLocal,customLocal=customLocal,endpointProfile=HasCalibration?endpointProfile:null,useSharedTail=useSharedTail,socketName=socketName};
 
         [MenuItem("Tools/Scary Party/Wizards/Personagem & Interação/Attachment Studio",false,71)]
         public static void Open()=>OpenFor(null);
+        [MenuItem("Tools/Scary Party/Wizards/Personagem & Interação/Armas e Pizza",false,72)]
+        public static void OpenCombatAndPizza()
+        {
+            var profile = Resources.Load<ItemPresentationProfile>("CombatAssets/Profile_Pistol");
+            if (profile == null) profile = AssetDatabase.LoadAssetAtPath<ItemPresentationProfile>("Assets/Piaaria/ScriptableObjects/Pizzeria/Profiles/Profile_Pizza.asset");
+            OpenFor(profile);
+        }
+        [MenuItem("Tools/Scary Party/Armas/Ajustar pizza (duas mãos)",false,103)]
+        public static void OpenPizza() => OpenFor(AssetDatabase.LoadAssetAtPath<ItemPresentationProfile>("Assets/Piaaria/ScriptableObjects/Pizzeria/Profiles/Profile_Pizza.asset"));
         public static void OpenFor(ItemPresentationProfile profile)
         {
             var w=GetWindow<AttachmentStudioWindow>("Attachment Studio");
             w.minSize=new Vector2(850,580);
             if(profile!=null)w.Profile=profile;
             if(w.Character==null)w.Character=AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPath);
+            w.context=Context.RemoteRight;
             w.LoadDraft();w.Show();
+        }
+        public static void OpenBack(ItemPresentationProfile profile)
+        {
+            if(profile==null){Debug.LogWarning("Instale o perfil da arma no Armory Studio primeiro.");return;}
+            OpenFor(profile);
+            var w=GetWindow<AttachmentStudioWindow>();
+            w.context=Context.Back;
+            if(w.IsBackpack)w.backpackSource=BackAttachmentProfileEditor.FindSource();
+            w.LoadDraft();w.BackView();
+        }
+        [MenuItem("Tools/Scary Party/Armas/Ajustar mochila nas costas",false,104)]
+        public static void OpenBackpack()
+        {
+            OpenBack(BackAttachmentProfileEditor.GetBackpackProfile());
+        }
+        [MenuItem("Tools/Scary Party/Armas/Ajustar escopeta nas costas",false,105)]
+        public static void OpenSlungWeapon()
+        {
+            OpenBack(Resources.Load<ItemPresentationProfile>("CombatAssets/Profile_Shotgun"));
         }
         protected override void OnEnable()
         {
@@ -336,16 +391,23 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             var ctrl=characterInstance.GetComponentInChildren<CharacterVisualController>(true);
             rigRoot=ctrl!=null?ctrl.transform:characterInstance.transform;
             rigBones=BoneEndpointBaker.Bones(rigRoot);
+            if(IsBack && string.IsNullOrEmpty(bonePath))
+            {
+                var mount=BackAttachmentUtility.DefaultMount(rigRoot);
+                if(mount!=null && mount!=rigRoot)bonePath=BoneEndpointBaker.PathOf(mount,rigRoot);
+            }
             estimates=BoneEndpointBaker.Estimate(rigRoot).ToDictionary(e=>e.bonePath);
             foreach(var t in characterInstance.GetComponentsInChildren<Transform>(true))
             {restPositions[t]=t.localPosition;restRotations[t]=t.localRotation;restScales[t]=t.localScale;}
             var fp=new GameObject("Preview camera socket");fp.hideFlags=HideFlags.HideAndDontSave;preview.AddSingleGO(fp);fpRoot=fp.transform;
             fpHand=new GameObject("Hand").transform;fpHand.SetParent(fpRoot,false);fpHand.localPosition=new Vector3(IsLeft?-.32f:.32f,-.25f,.45f);
-            if(Profile!=null && Profile.visualPrefab!=null)
+            var previewModel = IsBackpack && backpackSource!=null ? BackAttachmentUtility.CreateBackpackModel(backpackSource) :
+                Profile!=null && Profile.visualPrefab!=null ? UnityEngine.Object.Instantiate(Profile.visualPrefab) : null;
+            if(previewModel!=null)
             {
                 var go=new GameObject("Attachment preview");go.hideFlags=HideFlags.HideAndDontSave;preview.AddSingleGO(go);
                 wrapper=go.AddComponent<ItemVisualWrapper>();
-                var model=UnityEngine.Object.Instantiate(Profile.visualPrefab);DisableScripts(model);wrapper.BindVisual(Profile,model);
+                DisableScripts(previewModel);wrapper.BindVisual(Profile,previewModel);
             }
             RefreshPose();FrameBounds();
         }
@@ -359,8 +421,9 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         }
         private Transform ResolveSocket()
         {
-            if(!IsRemote)return fpHand;
+            if(!IsCharacter)return fpHand;
             var selected=CurrentBinding.Resolve(rigRoot);if(selected!=null)return selected;
+            if(IsBack)return BackAttachmentUtility.DefaultMount(rigRoot);
             var ctrl=rigRoot.GetComponent<CharacterVisualController>();
             var hand=ctrl!=null?(IsLeft?ctrl.LeftHandBone:ctrl.RightHandBone):null;
             return hand!=null?hand:rigRoot;
@@ -372,11 +435,11 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             {kv.Key.localPosition=kv.Value;kv.Key.localRotation=restRotations[kv.Key];kv.Key.localScale=restScales[kv.Key];}
             if(Clip!=null)Clip.SampleAnimation(characterInstance,normalizedTime*Clip.length);
             foreach(var r in characterInstance.GetComponentsInChildren<Renderer>(true))
-                if(wrapper==null || !r.transform.IsChildOf(wrapper.transform))r.enabled=IsRemote;
+                if(wrapper==null || !r.transform.IsChildOf(wrapper.transform))r.enabled=IsCharacter;
             if(wrapper!=null)
             {
                 var p=pose;var socket=ResolveSocket();
-                if(IsRemote && CurrentBinding.Resolve(rigRoot)!=null)p.position+=CurrentBinding.Point;
+                if(IsCharacter && CurrentBinding.Resolve(rigRoot)!=null)p.position+=CurrentBinding.Point;
                 wrapper.AttachTo(socket,p,0);
             }
             Repaint();
@@ -387,13 +450,18 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
         {
             var rect=GUILayoutUtility.GetRect(180,10000,380,10000,GUILayout.ExpandWidth(true),GUILayout.ExpandHeight(true));
             if(preview==null || characterInstance==null){EditorGUI.HelpBox(rect,"Selecione um personagem.",MessageType.Info);return;}
+            if(IsBackpack && wrapper==null)
+            {
+                EditorGUI.HelpBox(rect,"Arraste uma mochila com DeliveryBagAuthoring para Mochila de referência e clique em Atualizar referência da mochila. Abra a cena da pizzaria ou seu prefab para selecionar a mochila.",MessageType.Info);
+                return;
+            }
             var e=Event.current;int id=GUIUtility.GetControlID(FocusType.Passive);
             if(e.type==EventType.MouseDown && rect.Contains(e.mousePosition) && e.button<=2)
             {
                 if(e.button==0 && !e.alt && !e.shift)
                 {
                     if(TryGizmo(rect,e.mousePosition)){GUIUtility.hotControl=id;e.Use();return;}
-                    if(IsRemote && ShowSkeleton && PickBone(rect,e.mousePosition)){e.Use();return;}
+                    if(IsCharacter && ShowSkeleton && PickBone(rect,e.mousePosition)){e.Use();return;}
                 }
                 GUIUtility.hotControl=id;e.Use();
             }
@@ -409,16 +477,16 @@ namespace ScaryParty.Pizzeria.Editor.Authoring
             if(e.type!=EventType.Repaint)return;
             preview.BeginPreview(rect,GUIStyle.none);
             var camera=preview.camera;camera.aspect=rect.width/Mathf.Max(1,rect.height);
-            if(IsRemote){var q=Quaternion.Euler(pitch,yaw,0);camera.transform.SetPositionAndRotation(target-q*Vector3.forward*distance,q);}
+            if(IsCharacter){var q=Quaternion.Euler(pitch,yaw,0);camera.transform.SetPositionAndRotation(target-q*Vector3.forward*distance,q);}
             else camera.transform.SetPositionAndRotation(fpRoot.position,fpRoot.rotation);
             preview.Render(true);GUI.DrawTexture(rect,preview.EndPreview(),ScaleMode.StretchToFill,false);
             GUI.BeginClip(rect);
             var local=new Rect(0,0,rect.width,rect.height);
-            if(IsRemote && ShowSkeleton)DrawSkeleton(local);
-            if(IsRemote && ShowMarkers)DrawMarkers(local);
+            if(IsCharacter && ShowSkeleton)DrawSkeleton(local);
+            if(IsCharacter && ShowMarkers)DrawMarkers(local);
             DrawGizmo(local);
-            GUI.Label(new Rect(8,8,local.width-16,22),IsRemote?"Clique: bone • Ctrl+clique: Tail • Alt+arrastar: orbitar • Scroll: zoom":"FP: câmera fixa (aproximação)",EditorStyles.whiteMiniLabel);
-            if(IsRemote && ShowSkeleton)GUI.Label(new Rect(8,local.height-24,local.width-16,20),"Head azul | Blender verde | estimado laranja | manual lilás",EditorStyles.whiteMiniLabel);
+            GUI.Label(new Rect(8,8,local.width-16,22),IsCharacter?"Clique: bone • Ctrl+clique: Tail • Alt+arrastar: orbitar • Scroll: zoom":"FP: câmera fixa (aproximação)",EditorStyles.whiteMiniLabel);
+            if(IsCharacter && ShowSkeleton)GUI.Label(new Rect(8,local.height-24,local.width-16,20),"Head azul | Blender verde | estimado laranja | manual lilás",EditorStyles.whiteMiniLabel);
             GUI.EndClip();
         }
         private bool Project(Rect r,Vector3 world,out Vector2 point)

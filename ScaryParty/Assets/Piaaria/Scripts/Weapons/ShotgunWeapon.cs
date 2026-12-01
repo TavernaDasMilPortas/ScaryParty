@@ -6,8 +6,8 @@ public class ShotgunWeapon : WeaponBase
 
     private void Awake()
     {
-        fireRate = 0.8f;
-        damage = 10; // 8 pellets x 10 = 80 dano máximo
+        fireRate = ScaryParty.Combat.WeaponRules.Cadence(2);
+        damage = ScaryParty.Combat.WeaponRules.Damage(2); // 8 pellets x 10 = 80 dano máximo
     }
 
     public override void Shoot()
