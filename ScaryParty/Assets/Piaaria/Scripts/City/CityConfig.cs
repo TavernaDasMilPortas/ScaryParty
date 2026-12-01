@@ -226,6 +226,18 @@ public class CityConfig : ScriptableObject
 
     // --- TRÂNSITO ---
     [TabGroup("Trânsito e Eventos")]
+    [ToggleLeft]
+    [LabelText("Habilitar Trânsito")]
+    [PropertyTooltip("Gera e sincroniza carros NPC. Semáforos, pedestres e motos dos jogadores continuam independentes.")]
+    public bool enableTraffic = true;
+
+    [TabGroup("Trânsito e Eventos")]
+    [ToggleLeft]
+    [LabelText("Habilitar Eventos Urbanos")]
+    [PropertyTooltip("Permite eventos aleatórios que bloqueiam ruas. Não desativa monstros normais ou a navegação.")]
+    public bool enableUrbanEvents = true;
+
+    [TabGroup("Trânsito e Eventos")]
     [LabelText("Máximo de Carros (NPC)")]
     [Range(0, 30)] public int maxTrafficVehicles = 10;
 
