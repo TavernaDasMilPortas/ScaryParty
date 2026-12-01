@@ -110,10 +110,10 @@ namespace ScaryParty.City.Structures
                         activeLib != null && !activeLib.ContainsTargetMaterial(source) &&
                         !activeLib.TryGetMappedMaterial(source, out _))
                     {
-                        if (source.HasProperty("_BaseColor") || source.HasProperty("_Color"))
+                        if (source.HasProperty("_MainColor") || source.HasProperty("_BaseColor") || source.HasProperty("_Color"))
                         {
                             if (fallbackTints == null) fallbackTints = new Color?[mats.Length];
-                            fallbackTints[i] = source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") : source.GetColor("_Color");
+                            fallbackTints[i] = source.HasProperty("_MainColor") ? source.GetColor("_MainColor") : source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") : source.GetColor("_Color");
                         }
                     }
                     mats[i] = resolved;
