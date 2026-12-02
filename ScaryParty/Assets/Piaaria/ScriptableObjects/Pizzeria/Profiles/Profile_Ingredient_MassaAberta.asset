@@ -53,6 +53,20 @@ MonoBehaviour:
     endpointProfile: {fileID: 11400000, guid: 1bb83b51a80902246b0b8e1c970c749e, type: 2}
     useSharedTail: 1
     socketName: 
+  useBackPose: 0
+  backPose:
+    position: {x: 0, y: 0, z: 0}
+    rotationEuler: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+  backAttachment:
+    enabled: 0
+    bonePath: 
+    endpoint: 0
+    tailLocal: {x: 0, y: 0, z: 0}
+    customLocal: {x: 0, y: 0, z: 0}
+    endpointProfile: {fileID: 0}
+    useSharedTail: 0
+    socketName: 
   stationSlotPose:
     position: {x: 0, y: 0, z: 0}
     rotationEuler: {x: 0, y: 0, z: 0}

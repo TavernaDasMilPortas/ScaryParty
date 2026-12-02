@@ -12620,7 +12620,7 @@ Transform:
   m_GameObject: {fileID: 629778428615974974}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.023554802, y: 7.1137567, z: -0.8677001}
+  m_LocalPosition: {x: -0.023554802, y: 7.6811786, z: -0.8677001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15232,7 +15232,7 @@ Transform:
   m_GameObject: {fileID: 911172939111212954}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.023554802, y: 7.1137567, z: -0.8677001}
+  m_LocalPosition: {x: -0.023554802, y: 7.6811786, z: -0.8677001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -25502,7 +25502,7 @@ Transform:
   m_GameObject: {fileID: 1749412464042426100}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.023555279, y: 7.1137567, z: 0.8676996}
+  m_LocalPosition: {x: -0.023555279, y: 7.6811786, z: 0.8676996}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -70601,7 +70601,7 @@ Transform:
   m_GameObject: {fileID: 4933760997864230123}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.023555279, y: 7.1137567, z: 0.8676996}
+  m_LocalPosition: {x: -0.023555279, y: 7.6811786, z: 0.8676996}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -89547,7 +89547,7 @@ Transform:
   m_GameObject: {fileID: 6306908216959270563}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.023555279, y: 7.1137567, z: -0.86770016}
+  m_LocalPosition: {x: -0.023555279, y: 7.6811786, z: -0.86770016}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -109071,6 +109071,15 @@ MonoBehaviour:
   phoneVisualPivot: {fileID: 0}
   ringingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   idleColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  restoreMaterialColorWhenIdle: 1
+  ringLiftHeight: 0.065
+  ringArcHeight: 0.025
+  ringArcSideAmplitude: 0.025
+  ringRattleAngle: 14
+  ringRattleFrequency: 42
+  rattleUpAxis: {x: 0, y: 1, z: 0}
+  rattleSideAxis: {x: 1, y: 0, z: 0}
+  rattleRollAxis: {x: 0, y: 0, z: 1}
 --- !u!1 &8290010139796526223
 GameObject:
   m_ObjectHideFlags: 0
@@ -117595,7 +117604,7 @@ Transform:
   m_GameObject: {fileID: 9062858351660890497}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.023554802, y: 7.1137567, z: 0.8677}
+  m_LocalPosition: {x: -0.023554802, y: 7.6811786, z: 0.8677}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
